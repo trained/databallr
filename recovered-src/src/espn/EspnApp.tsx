@@ -22,6 +22,7 @@ import { TeamView } from './TeamView';
 import { PlayerSheet } from './PlayerSheet';
 import { HomeView } from './HomeView';
 import { ToastStack, useAlertPrefs, useFollows, useGameAlerts } from './alerts';
+import { usePanelPrefs } from './panelPrefs';
 
 type Tab = 'home' | 'scores' | 'standings';
 
@@ -37,12 +38,20 @@ export default function EspnApp() {
   const [teamId, setTeamId] = useState<string | null>(null);
   const [player, setPlayer] = useState<PlayerTarget | null>(null);
   const lines = useBoardLines(!gameId && !teamId && tab !== 'standings');
+  const panel = usePanelPrefs();
+  const appliedStart = useRef(false);
   const { follows, toggleFollow } = useFollows();
   const alertPrefs = useAlertPrefs();
   const alerts = useGameAlerts(games, follows, alertPrefs.prefs);
 
   const dayKey = ymd(date);
   const lastDay = useRef(dayKey);
+
+  useEffect(() => {
+    if (!panel.ready || appliedStart.current) return;
+    appliedStart.current = true;
+    setTab(panel.startView);
+  }, [panel.ready, panel.startView]);
 
   useEffect(() => {
     if (lastDay.current !== dayKey) {
@@ -87,12 +96,12 @@ export default function EspnApp() {
   }, []);
 
   useEffect(() => {
-    if (gameId || teamId || tab === 'standings') return;
+    if (!panel.autoRefresh || gameId || teamId || tab === 'standings') return;
     const id = window.setInterval(() => {
       if (!document.hidden) setForce((value) => value + 1);
     }, 15000);
     return () => window.clearInterval(id);
-  }, [gameId, teamId, tab]);
+  }, [gameId, teamId, tab, panel.autoRefresh]);
 
   useEffect(() => {
     const chromeApi = (globalThis as any).chrome;

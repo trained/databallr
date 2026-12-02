@@ -13,6 +13,7 @@ import {
   polySlug,
 } from './odds';
 import { GameCard } from './types';
+import { usePanelPrefs } from './panelPrefs';
 
 /**
  * Secondary books and prediction markets. Scores render first: this hook fills
@@ -24,6 +25,7 @@ export function useGameMarkets(card: GameCard | null) {
   const [markets, setMarkets] = useState<ExchangeQuote[]>([]);
   const [loading, setLoading] = useState(false);
   const [delayed, setDelayed] = useState(false);
+  const { autoRefresh } = usePanelPrefs();
   const cardId = card?.id || '';
 
   useEffect(() => {
@@ -67,14 +69,14 @@ export function useGameMarkets(card: GameCard | null) {
 
     load();
     const interval = window.setInterval(() => {
-      if (!document.hidden) load();
+      if (!document.hidden && autoRefresh) load();
     }, TTL.odds);
 
     return () => {
       cancelled = true;
       window.clearInterval(interval);
     };
-  }, [cardId]);
+  }, [cardId, autoRefresh]);
 
   return { dkQuote, markets, loading, delayed };
 }
@@ -82,6 +84,7 @@ export function useGameMarkets(card: GameCard | null) {
 /** Inline spread/total for the scores list, sourced from one DraftKings league call. */
 export function useBoardLines(enabled = true) {
   const [lines, setLines] = useState<Record<string, BoardLine>>({});
+  const { autoRefresh } = usePanelPrefs();
   const alive = useRef(true);
 
   useEffect(() => {
@@ -102,13 +105,13 @@ export function useBoardLines(enabled = true) {
     };
     load();
     const interval = window.setInterval(() => {
-      if (!document.hidden) load();
+      if (!document.hidden && autoRefresh) load();
     }, TTL.odds);
     return () => {
       alive.current = false;
       window.clearInterval(interval);
     };
-  }, [enabled]);
+  }, [enabled, autoRefresh]);
 
   return lines;
 }

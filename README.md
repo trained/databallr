@@ -62,7 +62,8 @@ Alerts are computed locally from scoreboard deltas and shown as compact toasts i
 - A `SECTIONS` menu on the dashboard and game view
 - Settings switches for every alert type and dashboard block
 - Settings previews the real toast at side-panel width
-- Followed-game list with tip-off times, live scores and finals
+- **Favorite teams** — pin up to five teams; each row keeps the next tip-off, opponent, home/away and live score, so Settings no longer needs a daily games list
+- **Panel defaults** — choose the start screen (Home, Scores or Standings), the first game tab and whether live data auto-refreshes
 - Reduced-motion support for the winner animation, tab playhead and hover card
 
 ## Screenshots
@@ -84,7 +85,7 @@ Alerts are computed locally from scoreboard deltas and shown as compact toasts i
 | ![Team season profile with six factors and roster](docs/screenshots/season-factors.png) | ![Alert toasts in the side panel](docs/screenshots/alerts.png) |
 
 <p align="center">
-  <img src="docs/screenshots/settings.png" width="760" alt="Sideline settings: alerts, today's games and dashboard blocks">
+  <img src="docs/screenshots/settings.png" width="760" alt="Sideline settings: alerts, favorite teams, panel defaults and dashboard blocks">
 </p>
 
 ## Install
@@ -118,9 +119,9 @@ There is no test runner in the repository. The build is esbuild-only.
 - **No backend.** `api-proxy.js` runs in the extension service worker and fetches ESPN, sportsbook and market endpoints using the extension's host permissions.
 - **One fetch layer.** `client.ts` defines endpoints, TTLs and a small JSON cache; components share the same scoreboard and summary requests.
 - **Normalized data.** ESPN payloads are turned into small typed models in `normalize.ts`, `analysis.ts` and `factors.ts` before they reach the UI.
-- **Light polling.** The dashboard and live game views poll every 15 seconds, and skip a tick while the page is hidden. Odds have their own slower cadence. Season and roster data cache for much longer.
+- **Light polling.** The dashboard and live game views poll every 15 seconds, and skip a tick while the page is hidden. Live auto-refresh can be switched off in Settings. Odds have their own slower cadence, and season and roster data cache for much longer.
 - **Render only what is open.** The game deck mounts just the selected tab, which keeps the DOM and scroll length down.
-- **Preferences are local.** Followed games, alert switches and hidden blocks live in `chrome.storage.local` and sync live between the panel and Settings.
+- **Preferences are local.** Favorite teams, panel defaults, alert switches and hidden blocks live in `chrome.storage.local` and sync live between the panel and Settings.
 
 ## Repository layout
 

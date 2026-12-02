@@ -9,6 +9,9 @@ export const ENDPOINTS = {
     `https://site.api.espn.com/apis/site/v2/sports/${LEAGUE}/summary?event=${id}`,
   standings: () =>
     `https://site.api.espn.com/apis/v2/sports/${LEAGUE}/standings?region=us&lang=en&contentorigin=espn`,
+  teams: () => `https://site.api.espn.com/apis/site/v2/sports/${LEAGUE}/teams`,
+  teamSchedule: (teamId: string) =>
+    `https://site.api.espn.com/apis/site/v2/sports/${LEAGUE}/teams/${teamId}/schedule`,
   teamSeasonStats: (teamId: string, season: number) =>
     `https://sports.core.api.espn.com/v2/sports/${LEAGUE}/seasons/${season}/types/2/teams/${teamId}/statistics?lang=en&region=us`,
   teamStatsBasic: (teamId: string) =>
@@ -27,6 +30,8 @@ export const TTL = {
   scoreboard: 15_000,
   summary: 15_000,
   standings: 30 * 60_000,
+  teams: 24 * 60 * 60_000,
+  teamSchedule: 15 * 60_000,
   recent: 5 * 60_000,
   roster: 60 * 60_000,
   teamSeason: 2 * 60 * 60_000,

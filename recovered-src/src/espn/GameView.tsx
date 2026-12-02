@@ -23,6 +23,8 @@ import { GamePulseCard } from './GamePulse';
 import { SectionMenu } from './SectionMenu';
 import { GAME_SECTIONS, useSectionPrefs } from './prefs';
 import { normalizeFactors, normalizeRuns } from './factors';
+import { usePanelPrefs } from './panelPrefs';
+import type { GameTabId } from './panelPrefs';
 import {
   normalizeInjuries,
   normalizeMomentum,
@@ -31,8 +33,6 @@ import {
   normalizeShots,
   normalizeWinProb,
 } from './analysis';
-
-type GameTab = 'game' | 'shots' | 'stats' | 'plays' | 'line';
 
 const GAME_TABS = [
   { id: 'game', label: 'GAME', Icon: Activity },
@@ -200,9 +200,17 @@ export function GameView({
   const [force, setForce] = useState(0);
   const [view, setView] = useState<'box' | 'stats'>('box');
   const [boxIndex, setBoxIndex] = useState(0);
-  const [tab, setTab] = useState<GameTab>('game');
+  const [tab, setTab] = useState<GameTabId>('game');
   const dockRef = useRef<HTMLDivElement>(null);
+  const appliedDefaultTab = useRef(false);
   const sections = useSectionPrefs();
+  const panel = usePanelPrefs();
+
+  useEffect(() => {
+    if (!panel.ready || appliedDefaultTab.current) return;
+    appliedDefaultTab.current = true;
+    setTab(panel.gameTab);
+  }, [panel.ready, panel.gameTab]);
 
   useEffect(() => {
     let cancelled = false;
@@ -225,12 +233,12 @@ export function GameView({
   const live = data?.header?.competitions?.[0]?.status?.type?.state === 'in';
 
   useEffect(() => {
-    if (!live) return;
+    if (!live || !panel.autoRefresh) return;
     const id = window.setInterval(() => {
       if (!document.hidden) setForce((value) => value + 1);
     }, 15000);
     return () => window.clearInterval(id);
-  }, [live]);
+  }, [live, panel.autoRefresh]);
 
   const card = useMemo<GameCard | null>(() => {
     const competitions = data?.header?.competitions;
@@ -260,7 +268,7 @@ export function GameView({
   const hasGameFlow = (sections.on('pulse') && hasPulse) || (sections.on('momentum') && hasMomentum);
   const activeTab = Math.max(0, GAME_TABS.findIndex((entry) => entry.id === tab));
 
-  const selectTab = (next: GameTab) => {
+  const selectTab = (next: GameTabId) => {
     setTab(next);
     requestAnimationFrame(() => {
       const dock = dockRef.current;

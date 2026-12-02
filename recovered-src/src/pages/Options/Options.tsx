@@ -1,17 +1,14 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Bell, ExternalLink, RefreshCw, SlidersHorizontal } from 'lucide-react';
-import { ENDPOINTS, TTL, espnJson, ymd } from '@/espn/client';
-import { normalizeScoreboard } from '@/espn/normalize';
-import { AlertItem, AlertKind, GameCard } from '@/espn/types';
-import { EspnMark, LiveDot, Logo } from '@/espn/bits';
-import {
-  ALERT_META,
-  ToastStack,
-  previewAlert,
-  useAlertPrefs,
-  useFollows,
-} from '@/espn/alerts';
+import React, { useCallback, useEffect, useState } from 'react';
+import { Bell, ChevronDown, ExternalLink, Plus, RefreshCw, SlidersHorizontal, Star, X } from 'lucide-react';
+import { ENDPOINTS, TTL, clockLabel, dateHeading, espnJson, ordinal } from '@/espn/client';
+import { AlertItem, AlertKind } from '@/espn/types';
+import { EspnMark, Logo } from '@/espn/bits';
+import { ALERT_META, ToastStack, previewAlert, useAlertPrefs } from '@/espn/alerts';
 import { GAME_SECTIONS, HOME_SECTIONS, sectionOn, useSectionPrefs } from '@/espn/prefs';
+import type { FavoriteNextGame, FavoriteTeam } from '@/espn/favorites';
+import { MAX_FAVORITES, normalizeFavoriteTeams, nextGameFromSchedule, useFavorites } from '@/espn/favorites';
+import type { GameTabId, StartView } from '@/espn/panelPrefs';
+import { GAME_TAB_OPTIONS, START_VIEW_OPTIONS, usePanelPrefs } from '@/espn/panelPrefs';
 
 function Switch({
   on,
@@ -36,96 +33,301 @@ function Switch({
   );
 }
 
-function stateLabel(game: GameCard): string {
-  if (game.state === 'in') return `Q${game.period} · ${game.clock}`;
-  if (game.state === 'post') return 'FINAL';
+const dayKey = (date: Date): string => `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
+
+function whenLabel(game: FavoriteNextGame): string {
+  if (game.state === 'in') return game.period ? `LIVE · ${ordinal(game.period)} ${game.clock}` : 'LIVE';
   const date = new Date(game.date);
-  if (Number.isNaN(date.getTime())) return 'SCHEDULED';
-  return date.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+  if (Number.isNaN(date.getTime())) return game.detail || 'TBD';
+  const now = new Date();
+  if (dayKey(date) === dayKey(now)) return `TODAY · ${clockLabel(game.date)}`;
+  const tomorrow = new Date(now);
+  tomorrow.setDate(now.getDate() + 1);
+  if (dayKey(date) === dayKey(tomorrow)) return `TOMORROW · ${clockLabel(game.date)}`;
+  return `${dateHeading(date)} · ${clockLabel(game.date)}`;
 }
 
-function ActiveGames({ follows, toggleFollow }: { follows: Set<string>; toggleFollow: (id: string) => void }) {
-  const [games, setGames] = useState<GameCard[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [failed, setFailed] = useState(false);
+function FavoriteRow({
+  team,
+  next,
+  onRemove,
+}: {
+  team: FavoriteTeam;
+  next: FavoriteNextGame | 'error' | null | undefined;
+  onRemove: () => void;
+}) {
+  const live = next !== 'error' && next?.state === 'in';
+  return (
+    <div className="s-fav">
+      <Logo src={team.logo} size={30} />
+      <div className="s-fav-info">
+        <span className="s-fav-name">
+          <b>{team.abbr}</b>
+          <span>{team.name}</span>
+        </span>
+        {next === 'error' ? (
+          <span className="s-fav-next is-error">Next game unavailable · refresh to retry</span>
+        ) : next === undefined ? (
+          <span className="s-fav-next s-quiet">Checking next game…</span>
+        ) : next === null ? (
+          <span className="s-fav-next s-quiet">No upcoming games on the schedule</span>
+        ) : (
+          <span className={`s-fav-next${live ? ' is-live' : ''}`}>
+            <span className="s-fav-vs">{next.home ? 'vs' : 'at'}</span>
+            <Logo src={next.opponentLogo} size={14} />
+            <b>{next.opponentAbbr}</b>
+            <em>{whenLabel(next)}</em>
+          </span>
+        )}
+      </div>
+      {live && next.teamScore && next.opponentScore ? (
+        <span className="s-fav-score">
+          {next.teamScore}–{next.opponentScore}
+        </span>
+      ) : null}
+      <button className="s-fav-remove" type="button" onClick={onRemove} aria-label={`Remove ${team.name}`}>
+        <X size={13} />
+      </button>
+    </div>
+  );
+}
 
-  const load = useCallback(() => {
-    setLoading(true);
-    setFailed(false);
-    espnJson(ENDPOINTS.scoreboard(ymd(new Date())), TTL.scoreboard, true)
-      .then((payload) => setGames(normalizeScoreboard(payload)))
-      .catch(() => setFailed(true))
-      .finally(() => setLoading(false));
+function FavoritesCard() {
+  const { ids, toggleFavorite, clearFavorites } = useFavorites();
+  const [teams, setTeams] = useState<FavoriteTeam[]>([]);
+  const [teamsLoading, setTeamsLoading] = useState(true);
+  const [teamsError, setTeamsError] = useState(false);
+  const [nextGames, setNextGames] = useState<Record<string, FavoriteNextGame | 'error' | null>>({});
+  const [schedulesLoading, setSchedulesLoading] = useState(false);
+  const [reload, setReload] = useState(0);
+
+  const loadTeams = useCallback((force = false) => {
+    setTeamsLoading(true);
+    setTeamsError(false);
+    espnJson(ENDPOINTS.teams(), TTL.teams, force)
+      .then((payload) => setTeams(normalizeFavoriteTeams(payload)))
+      .catch(() => setTeamsError(true))
+      .finally(() => setTeamsLoading(false));
   }, []);
 
   useEffect(() => {
-    load();
-  }, [load]);
+    loadTeams();
+  }, [loadTeams]);
 
-  const sorted = useMemo(() => {
-    const weight = (game: GameCard) => (game.state === 'in' ? 0 : game.state === 'pre' ? 1 : 2);
-    return games.slice().sort((a, b) => weight(a) - weight(b));
-  }, [games]);
+  useEffect(() => {
+    let cancelled = false;
+    if (!ids.length) {
+      setNextGames({});
+      setSchedulesLoading(false);
+      return () => {
+        cancelled = true;
+      };
+    }
+    setSchedulesLoading(true);
+    Promise.all(
+      ids.map(async (id) => {
+        try {
+          const payload = await espnJson(ENDPOINTS.teamSchedule(id), TTL.teamSchedule, reload > 0);
+          return [id, nextGameFromSchedule(payload, id)] as const;
+        } catch {
+          return [id, 'error'] as const;
+        }
+      }),
+    )
+      .then((entries) => {
+        if (!cancelled) setNextGames(Object.fromEntries(entries));
+      })
+      .finally(() => {
+        if (!cancelled) setSchedulesLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [ids, reload]);
 
-  const live = sorted.filter((game) => game.state === 'in').length;
+  const refresh = useCallback(() => {
+    setReload((value) => value + 1);
+    loadTeams(true);
+  }, [loadTeams]);
+
+  const byId = new Map(teams.map((team) => [team.id, team]));
+  const selected = ids.map((id) => byId.get(id)).filter((team): team is FavoriteTeam => Boolean(team));
+  const available = teams.filter((team) => !ids.includes(team.id));
+  const atLimit = ids.length >= MAX_FAVORITES;
+
+  const addTeam = (event: React.ChangeEvent<HTMLSelectElement>) => {
+    const id = event.currentTarget.value;
+    event.currentTarget.value = '';
+    if (id) toggleFavorite(id);
+  };
 
   return (
     <section className="s-card">
       <header className="s-card-head">
         <span className="s-card-icon">
-          <RefreshCw size={13} />
+          <Star size={13} />
         </span>
-        <h2>Today&apos;s games</h2>
-        <span className={`s-badge${live ? ' is-live' : ''}`}>{live ? `${live} LIVE` : `${sorted.length} GAMES`}</span>
-        <button className="s-icon" type="button" onClick={load} aria-label="Refresh games" title="Refresh games">
+        <h2>Favorite teams</h2>
+        <span className="s-badge">{ids.length ? `${ids.length}/${MAX_FAVORITES}` : 'NONE'}</span>
+        <button
+          className="s-icon"
+          type="button"
+          onClick={refresh}
+          disabled={teamsLoading || schedulesLoading}
+          aria-label="Refresh favorite teams and schedules"
+          title="Refresh teams and schedules"
+        >
           <RefreshCw size={12} />
         </button>
       </header>
-      <p className="s-note">Follow a game here and its alerts are live in the side panel.</p>
+      <p className="s-note">
+        Pin up to five teams. Sideline keeps the next tip-off here, so you don&apos;t have to rebuild a games list every
+        day.
+      </p>
 
-      {loading && !sorted.length && <p className="s-note s-quiet">Loading today&apos;s board…</p>}
-      {failed && !sorted.length && (
+      {teamsLoading && !teams.length ? (
+        <p className="s-note s-quiet">Loading the NBA team directory…</p>
+      ) : teamsError && !teams.length ? (
         <p className="s-note s-quiet">
-          The scoreboard couldn&apos;t be loaded.{' '}
-          <button className="s-link" type="button" onClick={load}>
+          The team directory couldn&apos;t be loaded.{' '}
+          <button className="s-link" type="button" onClick={() => loadTeams(true)}>
             Try again
           </button>
         </p>
-      )}
-      {!loading && !failed && !sorted.length && <p className="s-note s-quiet">No NBA games on today&apos;s board.</p>}
-
-      <div className="s-games">
-        {sorted.map((game) => {
-          const followed = follows.has(game.id);
-          return (
-            <div className="s-game" key={game.id}>
-              <span className={`s-game-state${game.state === 'in' ? ' is-live' : ''}`}>
-                {game.state === 'in' && <LiveDot />}
-                {stateLabel(game)}
-              </span>
-              <span className="s-game-teams">
-                <span>
-                  <Logo src={game.away.logo} size={16} />
-                  {game.away.abbr}
-                  {game.state !== 'pre' && <b>{game.away.score}</b>}
-                </span>
-                <span>
-                  <Logo src={game.home.logo} size={16} />
-                  {game.home.abbr}
-                  {game.state !== 'pre' && <b>{game.home.score}</b>}
-                </span>
-              </span>
-              <button
-                type="button"
-                className={`s-follow${followed ? ' is-on' : ''}`}
-                aria-pressed={followed}
-                onClick={() => toggleFollow(game.id)}
-              >
-                {followed ? 'FOLLOWING' : 'FOLLOW'}
-              </button>
+      ) : (
+        <>
+          {ids.length === 0 ? (
+            <div className="s-fav-empty">
+              <Star size={16} />
+              <b>No favorite teams yet</b>
+              <span>Add a team and its next game will stay pinned here.</span>
             </div>
-          );
-        })}
+          ) : (
+            <div className="s-fav-list">
+              {selected.map((team) => (
+                <FavoriteRow
+                  key={team.id}
+                  team={team}
+                  next={nextGames[team.id]}
+                  onRemove={() => toggleFavorite(team.id)}
+                />
+              ))}
+            </div>
+          )}
+
+          {teamsError ? (
+            <p className="s-note s-quiet">
+              The team list is stale.{' '}
+              <button className="s-link" type="button" onClick={() => loadTeams(true)}>
+                Reload directory
+              </button>
+            </p>
+          ) : available.length > 0 ? (
+            <div className="s-team-add">
+              <Plus size={14} aria-hidden="true" />
+              <select
+                value=""
+                onChange={addTeam}
+                disabled={atLimit}
+                aria-label="Add a favorite team"
+                title={atLimit ? `You can follow up to ${MAX_FAVORITES} teams` : 'Add a favorite team'}
+              >
+                <option value="">{atLimit ? 'Five-team limit reached' : 'Add a favorite team…'}</option>
+                {available.map((team) => (
+                  <option key={team.id} value={team.id}>
+                    {team.name} ({team.abbr})
+                  </option>
+                ))}
+              </select>
+              <ChevronDown size={13} aria-hidden="true" />
+            </div>
+          ) : null}
+
+          <div className="s-fav-foot">
+            <span className="s-note s-quiet">
+              {atLimit
+                ? `Up to ${MAX_FAVORITES} teams. Remove one to add another.`
+                : 'Next games are checked from each team’s ESPN schedule.'}
+            </span>
+            {ids.length > 0 ? (
+              <button className="s-link s-clear" type="button" onClick={clearFavorites}>
+                Clear all
+              </button>
+            ) : null}
+          </div>
+        </>
+      )}
+    </section>
+  );
+}
+
+function PanelPreferences() {
+  const panel = usePanelPrefs();
+
+  return (
+    <section className="s-card s-card-wide">
+      <header className="s-card-head">
+        <span className="s-card-icon">
+          <SlidersHorizontal size={13} />
+        </span>
+        <h2>Panel preferences</h2>
+        <span className="s-badge">SAVED LOCALLY</span>
+      </header>
+      <p className="s-note">
+        Set the panel up once. Start screen and game tab apply the next time you open them; auto-refresh takes effect
+        immediately.
+      </p>
+
+      <div className="s-preferences">
+        <label className="s-field">
+          <span className="s-field-label">START SCREEN</span>
+          <span className="s-select-wrap">
+            <select
+              className="s-select"
+              value={panel.startView}
+              onChange={(event) => panel.setStartView(event.target.value as StartView)}
+            >
+              {START_VIEW_OPTIONS.map((option) => (
+                <option key={option.id} value={option.id}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
+            <ChevronDown size={14} aria-hidden="true" />
+          </span>
+          <em>Where Sideline lands when the side panel opens.</em>
+        </label>
+
+        <label className="s-field">
+          <span className="s-field-label">DEFAULT GAME TAB</span>
+          <span className="s-select-wrap">
+            <select
+              className="s-select"
+              value={panel.gameTab}
+              onChange={(event) => panel.setGameTab(event.target.value as GameTabId)}
+            >
+              {GAME_TAB_OPTIONS.map((option) => (
+                <option key={option.id} value={option.id}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
+            <ChevronDown size={14} aria-hidden="true" />
+          </span>
+          <em>The first deck panel for a live or finished game.</em>
+        </label>
+
+        <div className="s-field s-field-switch">
+          <div className="s-field-head">
+            <span className="s-field-label">LIVE AUTO-REFRESH</span>
+            <Switch
+              on={panel.autoRefresh}
+              label="Auto-refresh live data"
+              onClick={() => panel.setAutoRefresh(!panel.autoRefresh)}
+            />
+          </div>
+          <em>Scores and game data refresh every 15 seconds; markets use their own slower cadence.</em>
+        </div>
       </div>
     </section>
   );
@@ -134,7 +336,6 @@ function ActiveGames({ follows, toggleFollow }: { follows: Set<string>; toggleFo
 export default function Options({ title }: { title?: string }) {
   const alerts = useAlertPrefs();
   const sections = useSectionPrefs();
-  const { follows, toggleFollow } = useFollows();
   const [toasts, setToasts] = useState<AlertItem[]>([]);
   const [note, setNote] = useState('');
   const [version, setVersion] = useState('');
@@ -179,7 +380,7 @@ export default function Options({ title }: { title?: string }) {
               Sideline settings
               {version ? <span className="s-version">v{version}</span> : null}
             </h1>
-            <p>Second-screen NBA data. Alerts, dashboard blocks and the games you follow.</p>
+            <p>Second-screen NBA data. Alerts, favorite teams, panel defaults and the blocks you use.</p>
           </div>
         </div>
         <button className="s-primary" type="button" onClick={openPanel}>
@@ -196,10 +397,12 @@ export default function Options({ title }: { title?: string }) {
               <Bell size={13} />
             </span>
             <h2>Alerts</h2>
-            <span className="s-badge">{onAlerts}/{ALERT_META.length} ON</span>
+            <span className="s-badge">
+              {onAlerts}/{ALERT_META.length} ON
+            </span>
           </header>
           <p className="s-note">
-            Alerts are generated from scoreboard changes in the games you follow — no extra permissions, no push
+            Follow a game in the panel and its scoreboard changes become alerts — no extra permissions, no push
             service. Turn kinds on or off; changes apply to an open panel immediately.
           </p>
 
@@ -232,7 +435,9 @@ export default function Options({ title }: { title?: string }) {
           </div>
         </section>
 
-        <ActiveGames follows={follows} toggleFollow={toggleFollow} />
+        <FavoritesCard />
+
+        <PanelPreferences />
 
         <section className="s-card s-card-wide">
           <header className="s-card-head">
