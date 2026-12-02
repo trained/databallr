@@ -12,7 +12,7 @@ Sideline turns the space beside the game into a live control room: scores, win p
 It is an unofficial fan project built on ESPN's public endpoints. No account, no API key, no separate server.
 
 <p align="center">
-  <img src="docs/screenshots/game-tabs.png" width="420" alt="ESPN Sideline game view with sticky GAME, SHOTS, STATS, PLAYS and LINE tabs">
+  <img src="docs/screenshots/hero.webp" width="920" alt="ESPN Sideline side panel beside a live NBA broadcast, showing the MEM–PHI game view, game pulse and momentum">
 </p>
 
 ## What it does
