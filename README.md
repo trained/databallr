@@ -3,7 +3,7 @@
 **A second-screen NBA dashboard that lives in your browser's side panel.**
 
 
-Data from ESPN's public endpoints. No account, no payment, no API key, no tracking.
+****Data from ESPN's public endpoints. No account, no payment, no API key, no tracking.****
 
 
 
