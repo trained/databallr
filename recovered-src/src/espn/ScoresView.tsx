@@ -1,0 +1,153 @@
+import React from 'react';
+import { ChevronRight } from 'lucide-react';
+import { GameCard } from './types';
+import { clockLabel, ordinal } from './client';
+import { BoardLine, formatSpread } from './odds';
+import { EmptyState, ErrorState, LiveDot, Logo, SkeletonRows } from './bits';
+
+const LEADER_LABELS: Record<string, string> = {
+  Points: 'PTS',
+  Rebounds: 'REB',
+  Assists: 'AST',
+  Steals: 'STL',
+  Blocks: 'BLK',
+};
+
+function statusText(game: GameCard): string {
+  if (game.state === 'in') {
+    return `${ordinal(game.period)} · ${game.clock || game.detail}`;
+  }
+  if (game.state === 'post') return 'FINAL';
+  return clockLabel(game.date);
+}
+
+function GameRow({
+  game,
+  line,
+  onOpen,
+}: {
+  game: GameCard;
+  line?: BoardLine;
+  onOpen: (id: string) => void;
+}) {
+  const isPre = game.state === 'pre';
+  const showLine = isPre && line && (line.spread !== null || line.total !== null);
+  return (
+    <button className={`e-game e-game-${game.state}`} onClick={() => onOpen(game.id)} type="button">
+      <div className="e-game-head">
+        <span className={`e-state e-state-${game.state}`}>
+          {game.state === 'in' && <LiveDot />}
+          {statusText(game)}
+        </span>
+        {game.note && <span className="e-game-note">{game.note}</span>}
+        {showLine && (
+          <span className="e-game-line">
+            {line?.spread !== null && line?.spread !== undefined && (
+              <span>
+                {game.home.abbr} {formatSpread(line.spread)}
+              </span>
+            )}
+            {line?.total !== null && line?.total !== undefined && <span>O/U {line.total}</span>}
+          </span>
+        )}
+      </div>
+      <div className="e-game-body">
+        <div className="e-game-teams">
+          {[game.away, game.home].map((team, index) => (
+            <div
+              key={`${team.id}-${index}`}
+              className={`e-game-team${team.winner ? ' is-winner' : ''}${isPre ? ' is-pre' : ''}`}
+            >
+              <Logo src={team.logo} size={22} />
+              <span className="e-abbr">{team.abbr}</span>
+              <span className="e-record">{team.record}</span>
+              <span className="e-score">{team.score || ''}</span>
+            </div>
+          ))}
+        </div>
+        <ChevronRight className="e-chev" size={16} />
+      </div>
+      {game.state !== 'pre' && game.leaders.length > 0 && (
+        <div className="e-leaders">
+          {game.leaders.slice(0, 2).map((leader, index) => (
+            <span key={`${leader.name}-${index}`} className="e-leader">
+              <b>{leader.teamAbbr}</b> {leader.name} {leader.value}{' '}
+              <span className="e-leader-label">{LEADER_LABELS[leader.label] || leader.label}</span>
+            </span>
+          ))}
+        </div>
+      )}
+    </button>
+  );
+}
+
+export function ScoresView({
+  games,
+  lines,
+  loading,
+  error,
+  onOpen,
+  onRetry,
+  isToday,
+}: {
+  games: GameCard[];
+  lines: Record<string, BoardLine>;
+  loading: boolean;
+  error: string | null;
+  onOpen: (id: string) => void;
+  onRetry: () => void;
+  isToday: boolean;
+}) {
+  if (loading && games.length === 0) {
+    return (
+      <div className="e-pad">
+        <SkeletonRows count={6} height={92} />
+      </div>
+    );
+  }
+
+  if (error && games.length === 0) {
+    return <ErrorState message={error} onRetry={onRetry} />;
+  }
+
+  if (games.length === 0) {
+    return (
+      <EmptyState
+        title="No games on this date"
+        text={isToday ? 'Check the date arrows for the rest of the schedule.' : 'Pick another date above to see that night’s games.'}
+      />
+    );
+  }
+
+  const groups = [
+    { key: 'live', label: 'LIVE NOW', items: games.filter((game) => game.state === 'in') },
+    { key: 'pre', label: 'UPCOMING', items: games.filter((game) => game.state === 'pre') },
+    { key: 'post', label: 'FINAL', items: games.filter((game) => game.state === 'post') },
+  ].filter((group) => group.items.length > 0);
+
+  return (
+    <div className="e-scores">
+      {groups.map((group) => (
+        <section key={group.key} className="e-score-group">
+          <div className="e-section-label">
+            <span className={group.key === 'live' ? 'is-live' : ''}>
+              {group.key === 'live' && <LiveDot />}
+              {group.label}
+            </span>
+            <span className="e-section-count">{group.items.length}</span>
+          </div>
+          <div className="e-game-list">
+            {group.items.map((game) => (
+              <GameRow
+                key={game.id}
+                game={game}
+                line={lines[`${game.away.abbr}-${game.home.abbr}`]}
+                onOpen={onOpen}
+              />
+            ))}
+          </div>
+        </section>
+      ))}
+    </div>
+  );
+}

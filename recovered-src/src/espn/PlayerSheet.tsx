@@ -1,0 +1,424 @@
+import React, { useEffect, useMemo, useState } from 'react';
+import { ExternalLink, X } from 'lucide-react';
+import { ENDPOINTS, TTL, espnJson, fmtNum, fmtPct, withAlpha } from './client';
+import { normalizeBio, normalizePlayerSeason } from './normalize';
+import { ComputedStats, PlayerBio, PlayerSeason, PlayerTarget } from './types';
+import { ErrorState, Logo, Skeleton } from './bits';
+import { CourtSvg } from './CourtChart';
+import { zoneSummary } from './analysis';
+
+type AdvRow = { label: string; value: string; pct: number | null; note: string };
+
+const clampPct = (value: number | null, max: number): number | null => {
+  if (value === null || !Number.isFinite(value) || max <= 0) return null;
+  return Math.max(2, Math.min(100, (value / max) * 100));
+};
+
+function advancedRows(stats: ComputedStats): AdvRow[] {
+  return [
+    {
+      label: 'True Shooting %',
+      value: fmtPct(stats.ts),
+      pct: clampPct(stats.ts, 70),
+      note: 'Points per shot attempt, weighting 3s and free throws. League average is ~57%.',
+    },
+    {
+      label: 'Effective FG %',
+      value: fmtPct(stats.efg),
+      pct: clampPct(stats.efg, 65),
+      note: 'Field goal % with 3-pointers counted 1.5x. Strips out free throws.',
+    },
+    {
+      label: 'Points / 36',
+      value: fmtNum(stats.pts36),
+      pct: clampPct(stats.pts36, 40),
+      note: 'Scoring rate normalized to 36 minutes, so bench and starter minutes compare evenly.',
+    },
+    {
+      label: 'Rebounds / 36',
+      value: fmtNum(stats.reb36),
+      pct: clampPct(stats.reb36, 16),
+      note: 'Rebounding rate per 36 minutes.',
+    },
+    {
+      label: 'Assists / 36',
+      value: fmtNum(stats.ast36),
+      pct: clampPct(stats.ast36, 14),
+      note: 'Playmaking rate per 36 minutes.',
+    },
+    {
+      label: 'Assist / Turnover',
+      value: stats.astTo !== null ? fmtNum(stats.astTo, 2) : '—',
+      pct: clampPct(stats.astTo, 5),
+      note: 'Assists per turnover. Above 3.0 is strong for a primary ball handler.',
+    },
+    {
+      label: 'Steal / Turnover',
+      value: stats.stlTo !== null ? fmtNum(stats.stlTo, 2) : '—',
+      pct: clampPct(stats.stlTo, 2),
+      note: 'Deflections that turn into steals relative to giveaways.',
+    },
+    {
+      label: '3PA Rate',
+      value: fmtPct(stats.tpaRate, 1),
+      pct: clampPct(stats.tpaRate, 60),
+      note: 'Share of shot attempts taken from three.',
+    },
+    {
+      label: 'Free Throw Rate',
+      value: fmtPct(stats.ftr, 1),
+      pct: clampPct(stats.ftr, 60),
+      note: 'Free throw attempts per field goal attempt — how often he draws contact.',
+    },
+    {
+      label: 'Scoring Efficiency',
+      value: stats.scEff !== null ? fmtNum(stats.scEff, 3) : '—',
+      pct: clampPct(stats.scEff, 2),
+      note: "ESPN's SC-EFF: points produced per shot attempt.",
+    },
+    {
+      label: 'Shot Efficiency',
+      value: stats.shEff !== null ? fmtPct(stats.shEff * 100, 1) : '—',
+      pct: clampPct(stats.shEff !== null ? stats.shEff * 100 : null, 100),
+      note: "ESPN's SH-EFF: shooting efficiency on the shots he takes.",
+    },
+    {
+      label: 'Double-Doubles',
+      value: stats.dd2 !== null ? fmtNum(stats.dd2, 0) : '—',
+      pct: clampPct(stats.dd2, 30),
+      note: 'Games this season with 10+ in two stat categories.',
+    },
+    {
+      label: 'Triple-Doubles',
+      value: stats.td3 !== null ? fmtNum(stats.td3, 0) : '—',
+      pct: clampPct(stats.td3, 10),
+      note: 'Games this season with 10+ in three stat categories.',
+    },
+  ];
+}
+
+function StatTile({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="e-stat">
+      <span className="e-stat-value">{value}</span>
+      <span className="e-stat-label">{label}</span>
+    </div>
+  );
+}
+
+function ShootingSplits({ season }: { season: PlayerSeason }) {
+  const rows = [
+    { label: 'FG', made: season.totals['FG'], pct: season.stats.fgPct },
+    { label: '3PT', made: season.totals['3PT'], pct: season.stats.tpPct },
+    { label: 'FT', made: season.totals['FT'], pct: season.stats.ftPct },
+  ].filter((row) => row.pct !== null || row.made);
+  if (!rows.length) return null;
+  return (
+    <div className="e-split">
+      <div className="e-block-title">SHOOTING</div>
+      {rows.map((row) => (
+        <div key={row.label} className="e-split-row">
+          <span className="e-split-label">{row.label}</span>
+          <span className="e-split-made">{row.made || '—'}</span>
+          <span className="e-split-bar">
+            <span style={{ width: `${Math.max(2, Math.min(100, row.pct ?? 0))}%` }} />
+          </span>
+          <span className="e-split-pct">{fmtPct(row.pct)}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function TonightLine({ target }: { target: PlayerTarget }) {
+  const line = target.gameLine;
+  if (!line) return null;
+  const wanted = ['MIN', 'PTS', 'REB', 'AST', 'STL', 'BLK', 'TO', '+/-'];
+  const cells = wanted
+    .map((label) => {
+      const index = line.labels.indexOf(label);
+      return index >= 0 ? { label, value: line.stats[index] } : null;
+    })
+    .filter((cell): cell is { label: string; value: string } => Boolean(cell && cell.value !== undefined));
+  if (!cells.length) return null;
+  return (
+    <div className="e-night">
+      <div className="e-block-title">TONIGHT</div>
+      <div className="e-night-row">
+        {cells.map((cell) => (
+          <div key={cell.label} className="e-night-cell">
+            <span>{cell.value}</span>
+            <em>{cell.label}</em>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export function PlayerSheet({ target, onClose }: { target: PlayerTarget; onClose: () => void }) {
+  const [season, setSeason] = useState<PlayerSeason | null>(null);
+  const [bio, setBio] = useState<Partial<PlayerBio>>({});
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [attempt, setAttempt] = useState(0);
+  const [tab, setTab] = useState<'season' | 'advanced' | 'shots'>('season');
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      document.body.style.overflow = previous;
+    };
+  }, [onClose]);
+
+  useEffect(() => {
+    let cancelled = false;
+    setLoading(true);
+    setError(null);
+    setSeason(null);
+    setBio({});
+    setTab('season');
+
+    const statsRequest = espnJson(ENDPOINTS.athleteStats(target.id), TTL.athlete)
+      .then((payload) => (cancelled ? null : normalizePlayerSeason(payload, target.teamId)))
+      .catch(() => null);
+    const bioRequest = espnJson(ENDPOINTS.athlete(target.id), TTL.athlete)
+      .then((payload) => (cancelled ? null : normalizeBio(payload)))
+      .catch(() => ({}));
+
+    Promise.all([statsRequest, bioRequest])
+      .then(([seasonData, bioData]) => {
+        if (cancelled) return;
+        setSeason(seasonData);
+        setBio(bioData || {});
+        if (!seasonData) setError('No season stats are published for this player yet.');
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [target.id, target.teamId, attempt]);
+
+  const identity = useMemo(() => {
+    return {
+      name: bio.name || target.name,
+      jersey: bio.jersey || target.jersey,
+      position: bio.position || target.position,
+      headshot: bio.headshot || target.headshot,
+      height: bio.height || '',
+      weight: bio.weight || '',
+      age: bio.age || '',
+      experience: bio.experience || '',
+      college: bio.college || '',
+      draft: bio.draft || '',
+    };
+  }, [bio, target]);
+
+  const chips = [
+    identity.age && { label: 'AGE', value: identity.age },
+    identity.height && { label: 'HT', value: identity.height },
+    identity.weight && { label: 'WT', value: identity.weight },
+    identity.experience && { label: 'EXP', value: identity.experience },
+    identity.college && { label: 'COLLEGE', value: identity.college },
+    identity.draft && { label: 'DRAFT', value: identity.draft },
+  ].filter(Boolean) as { label: string; value: string }[];
+
+  const stats = season?.stats;
+  const advRows = stats ? advancedRows(stats) : [];
+
+  return (
+    <div className="e-sheet-overlay" onClick={onClose} role="presentation">
+      <div
+        className="e-sheet"
+        onClick={(event) => event.stopPropagation()}
+        role="dialog"
+        aria-modal="true"
+        aria-label={`${identity.name} player card`}
+      >
+        <div
+          className="e-sheet-hero"
+          style={{
+            backgroundImage: `radial-gradient(120% 100% at 100% 0%, ${withAlpha(
+              target.teamColor,
+              0.95,
+            )} 0%, ${withAlpha(target.teamColor, 0.35)} 42%, #0b0b0d 100%)`,
+          }}
+        >
+          {target.teamLogo && <img className="e-sheet-watermark" src={target.teamLogo} alt="" />}
+          <button className="e-sheet-close" onClick={onClose} type="button" aria-label="Close player card">
+            <X size={16} />
+          </button>
+          <div className="e-sheet-identity">
+            <Logo src={identity.headshot} size={92} className="e-sheet-head" />
+            <div className="e-sheet-id-text">
+              <div className="e-sheet-team">
+                <Logo src={target.teamLogo} size={16} />
+                <span>{target.teamAbbr}</span>
+              </div>
+              <h2 className="e-sheet-name">{identity.name}</h2>
+              <div className="e-sheet-meta">
+                {identity.jersey ? `#${identity.jersey}` : ''}
+                {identity.position ? ` · ${identity.position}` : ''}
+                {season?.seasonLabel ? ` · ${season.seasonLabel}` : ''}
+              </div>
+            </div>
+          </div>
+          {chips.length > 0 && (
+            <div className="e-bio-row">
+              {chips.map((chip) => (
+                <span key={chip.label} className="e-chip">
+                  <em>{chip.label}</em>
+                  {chip.value}
+                </span>
+              ))}
+            </div>
+          )}
+        </div>
+
+        <div className="e-sheet-tabs">
+          <button
+            type="button"
+            className={tab === 'season' ? 'is-active' : ''}
+            onClick={() => setTab('season')}
+          >
+            SEASON
+          </button>
+          <button
+            type="button"
+            className={tab === 'advanced' ? 'is-active' : ''}
+            onClick={() => setTab('advanced')}
+          >
+            ADVANCED
+          </button>
+          {target.shots && target.shots.length > 0 && (
+            <button
+              type="button"
+              className={tab === 'shots' ? 'is-active' : ''}
+              onClick={() => setTab('shots')}
+            >
+              SHOTS
+            </button>
+          )}
+        </div>
+
+        <div className="e-sheet-body">
+          {loading && (
+            <div className="e-pad">
+              <div className="e-stat-grid">
+                {Array.from({ length: 8 }).map((_, index) => (
+                  <Skeleton key={index} height={56} radius={8} />
+                ))}
+              </div>
+              <div style={{ height: 14 }} />
+              <Skeleton height={96} radius={10} />
+            </div>
+          )}
+
+          {!loading && error && !season && (
+            <ErrorState message={error} onRetry={() => setAttempt((value) => value + 1)} />
+          )}
+
+          {!loading && season && tab === 'season' && (
+            <>
+              <TonightLine target={target} />
+              <div className="e-stat-grid">
+                <StatTile label="PTS" value={fmtNum(stats?.pts)} />
+                <StatTile label="REB" value={fmtNum(stats?.reb)} />
+                <StatTile label="AST" value={fmtNum(stats?.ast)} />
+                <StatTile label="STL" value={fmtNum(stats?.stl)} />
+                <StatTile label="BLK" value={fmtNum(stats?.blk)} />
+                <StatTile label="TO" value={fmtNum(stats?.to)} />
+                <StatTile label="MIN" value={fmtNum(stats?.min)} />
+                <StatTile label="GP" value={stats?.gp !== null && stats?.gp !== undefined ? String(stats.gp) : '—'} />
+              </div>
+              <ShootingSplits season={season} />
+              <div className="e-season-note">
+                {season.seasonLabel || 'Season'} averages
+                {stats?.gs ? ` · ${stats.gs} starts` : ''}
+                {stats?.pts ? ` · ${fmtNum(stats.pts * (stats.gp ?? 0), 0)} total points` : ''}
+              </div>
+            </>
+          )}
+
+          {!loading && season && tab === 'advanced' && (
+            <>
+              <div className="e-adv-list">
+                {advRows.map((row) => (
+                  <div key={row.label} className="e-adv-row" title={row.note}>
+                    <div className="e-adv-head">
+                      <span className="e-adv-label">{row.label}</span>
+                      <span className="e-adv-value">{row.value}</span>
+                    </div>
+                    <div className="e-adv-meter">
+                      <span className="e-adv-fill" style={{ width: `${row.pct ?? 0}%` }} />
+                    </div>
+                    <p className="e-adv-note">{row.note}</p>
+                  </div>
+                ))}
+              </div>
+              <p className="e-sheet-foot">
+                Advanced metrics computed from ESPN season totals · True shooting, effective FG, per-36 rates and
+                shot distribution.
+              </p>
+            </>
+          )}
+
+          {!loading && tab === 'shots' && target.shots && target.shots.length > 0 && (
+            <>
+              <div className="e-sheet-court">
+                <CourtSvg
+                  shots={target.shots}
+                  color={target.teamColor}
+                  label={`${identity.name} shot chart, ${target.shots.length} attempts`}
+                />
+              </div>
+              <div className="e-shot-zones">
+                {zoneSummary(target.shots).map((zone) => (
+                  <div key={zone.zone} className="e-shot-zone">
+                    <span className="e-shot-zone-label">
+                      {zone.zone === 'paint' ? 'PAINT' : zone.zone === 'mid' ? 'MIDRANGE' : 'THREE'}
+                    </span>
+                    <span className="e-shot-zone-value">
+                      {zone.made}/{zone.att}
+                      {zone.pct !== null && <em>{zone.pct}%</em>}
+                    </span>
+                    <span className="e-shot-zone-bar">
+                      <span style={{ width: `${zone.pct ?? 0}%` }} />
+                    </span>
+                  </div>
+                ))}
+              </div>
+              <p className="e-sheet-foot">
+                Every field goal attempt in this game, plotted on ESPN&apos;s shot coordinates. Filled dots are
+                makes.
+              </p>
+            </>
+          )}
+        </div>
+
+        <div className="e-sheet-actions">
+          <a
+            className="e-btn e-btn-ghost"
+            href={`https://www.espn.com/nba/player/_/id/${target.id}`}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            ESPN profile <ExternalLink size={12} />
+          </a>
+          <button className="e-btn" onClick={onClose} type="button">
+            Close
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}

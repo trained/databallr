@@ -1,0 +1,22 @@
+{
+  "compilerOptions": {
+    "target": "ES2020",
+    "module": "ESNext",
+    "jsx": "react-jsx",
+    "moduleResolution": "Node",
+    "baseUrl": "./recovered-src/src",
+    "paths": {
+      "@/*": ["./*"],
+      "ui/*": ["./components/ui/*"],
+      "utils": ["./lib/utils.ts"],
+      "lib/*": ["./lib/*"],
+      "types/*": ["./types/*"],
+      "hooks/*": ["./hooks/*"],
+      "data/*": ["./data/*"]
+    },
+    "allowJs": true,
+    "checkJs": false,
+    "skipLibCheck": true
+  },
+  "include": ["recovered-src/src"]
+}

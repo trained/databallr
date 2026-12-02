@@ -1,0 +1,196 @@
+import { parseNum } from './client';
+import { zoneOf } from './court';
+import {
+  GameCard,
+  InjuryRow,
+  MomentumFacts,
+  PlayRow,
+  SeriesInfo,
+  Shot,
+  ShotZone,
+  TopPerformer,
+  WinProbPoint,
+  ZoneStat,
+} from './types';
+
+const asArray = (value: any): any[] => (Array.isArray(value) ? value : []);
+
+/**
+ * Shot attempts with a real coordinate. ESPN stores free throws as sentinel
+ * coordinates near INT_MIN, so "shootingPlay" alone is not enough.
+ */
+export function normalizeShots(payload: any): Shot[] {
+  return asArray(payload?.plays)
+    .filter((play: any) => {
+      const attempted = Number(play?.pointsAttempted || 0);
+      const coord = play?.coordinate;
+      return Boolean(play?.shootingPlay) && attempted > 0 && attempted <= 3 && coord && coord.x > -1000 && coord.y > -1000;
+    })
+    .map((play: any): Shot => {
+      const attempted = Number(play?.pointsAttempted || 0);
+      const shot: Shot = {
+        id: String(play.id || ''),
+        x: Number(play.coordinate.x),
+        y: Number(play.coordinate.y),
+        made: Number(play.scoreValue || 0) > 0,
+        three: attempted === 3,
+        points: attempted,
+        zone: 'mid',
+        teamId: String(play.team?.id || ''),
+        period: Number(play.period?.number || 0),
+        clock: String(play.clock?.displayValue || ''),
+        shotType: String(play.type?.text || ''),
+        text: String(play.text || ''),
+        // ESPN lists the shooter first, then helpers on the play.
+        athleteId: String(asArray(play.participants)[0]?.athlete?.id || ''),
+        athleteName: String(asArray(play.participants)[0]?.athlete?.displayName || ''),
+      };
+      shot.zone = zoneOf(shot);
+      return shot;
+    });
+}
+
+export function zoneSummary(shots: Shot[]): ZoneStat[] {
+  const zones: ShotZone[] = ['paint', 'mid', 'three'];
+  return zones.map((zone) => {
+    const list = shots.filter((shot) => shot.zone === zone);
+    const made = list.filter((shot) => shot.made).length;
+    return {
+      zone,
+      made,
+      att: list.length,
+      pct: list.length ? Math.round((made / list.length) * 100) : null,
+    };
+  });
+}
+
+/** One point per play, so the chart has the same shape ESPN's own win graph has. */
+export function normalizeWinProb(payload: any): WinProbPoint[] {
+  const periods = new Map<string, number>();
+  asArray(payload?.plays).forEach((play: any) => periods.set(String(play?.id || ''), Number(play?.period?.number || 0)));
+  return asArray(payload?.winprobability)
+    .map((entry: any): WinProbPoint | null => {
+      const home = Number(entry?.homeWinPercentage);
+      if (!Number.isFinite(home)) return null;
+      const tie = Number(entry?.tiePercentage || 0);
+      return {
+        homePct: Math.min(100, Math.max(0, (home + (Number.isFinite(tie) ? tie : 0) / 2) * 100)),
+        period: periods.get(String(entry?.playId || '')) ?? 0,
+      };
+    })
+    .filter((point): point is WinProbPoint => point !== null);
+}
+
+export function normalizePlays(payload: any, limit = 10): PlayRow[] {
+  return asArray(payload?.plays)
+    .filter((play: any) => String(play?.text || '').trim())
+    .slice(-limit)
+    .reverse()
+    .map((play: any) => ({
+      id: String(play.id || ''),
+      text: String(play.text || ''),
+      clock: String(play.clock?.displayValue || ''),
+      period: Number(play.period?.number || 0),
+      awayScore: Number(play.awayScore || 0),
+      homeScore: Number(play.homeScore || 0),
+      scoring: Boolean(play.scoringPlay),
+      teamId: String(play.team?.id || ''),
+    }));
+}
+
+function statMap(team: any): Record<string, string> {
+  const map: Record<string, string> = {};
+  asArray(team?.statistics).forEach((stat: any) => {
+    if (stat?.name) map[String(stat.name)] = String(stat.displayValue ?? stat.value ?? '');
+  });
+  return map;
+}
+
+/** ESPN ships lead percentage as "35" on some payloads and "35%" on others. */
+function pctText(value: string | undefined): string {
+  const parsed = parseNum(String(value ?? '').replace(/%/g, ''));
+  return parsed === null ? '' : `${parsed}%`;
+}
+
+export function normalizeMomentum(payload: any): MomentumFacts | null {
+  const teams = asArray(payload?.boxscore?.teams);
+  if (teams.length < 2) return null;
+  const home = teams.find((team: any) => team?.homeAway === 'home') || teams[1];
+  const away = teams.find((team: any) => team?.homeAway === 'away') || teams[0];
+  const h = statMap(home);
+  const a = statMap(away);
+  // At tip-off ESPN reports zeros; a lead of 0 with no changes is not momentum yet.
+  const biggestLead = Math.max(parseNum(h.largestLead) ?? 0, parseNum(a.largestLead) ?? 0);
+  const leadChanges = parseNum(h.leadChanges) ?? parseNum(a.leadChanges) ?? 0;
+  if (biggestLead <= 0 && leadChanges <= 0) return null;
+  return {
+    awayBiggest: a.largestLead || '',
+    homeBiggest: h.largestLead || '',
+    leadChanges: h.leadChanges || a.leadChanges || '',
+    awayLeadTime: pctText(a.leadPercentage),
+    homeLeadTime: pctText(h.leadPercentage),
+  };
+}
+
+export function normalizeInjuries(payload: any): InjuryRow[] {
+  const rows: InjuryRow[] = [];
+  asArray(payload?.injuries).forEach((entry: any) => {
+    const teamAbbr = String(entry?.team?.abbreviation || '').toUpperCase();
+    asArray(entry?.injuries).forEach((row: any) => {
+      const athlete = row?.athlete || {};
+      const name = String(athlete.displayName || athlete.shortName || '');
+      const status = String(row?.status || '');
+      if (!name || !status) return;
+      rows.push({
+        teamAbbr,
+        name,
+        status,
+        detail: String(row?.details?.type || row?.shortComment || '').replace(/\s+/g, ' ').trim(),
+      });
+    });
+  });
+  return rows;
+}
+
+export function normalizeSeries(payload: any): SeriesInfo | null {
+  const series = asArray(payload?.seasonseries)[0];
+  if (!series) return null;
+  const summary = String(series.summary || series.shortSummary || '');
+  if (!summary) return null;
+  return { summary, score: String(series.seriesScore || '') };
+}
+
+/** ESPN's matchup predictor only exists before tip-off. */
+export function normalizePredictor(payload: any): number | null {
+  const parsed = parseNum(payload?.predictor?.homeTeam?.gameProjection);
+  if (parsed === null) return null;
+  return Math.min(100, Math.max(0, parsed));
+}
+
+/** Tonight's scoring leaders, pulled from the leaders ESPN attaches to each game. */
+export function topScorers(games: GameCard[], limit = 5): TopPerformer[] {
+  const rows: { name: string; teamAbbr: string; points: number }[] = [];
+  games.forEach((game) => {
+    game.leaders.forEach((leader) => {
+      if (!/^points$/i.test(leader.label)) return;
+      const value = parseNum(leader.value);
+      if (value === null) return;
+      rows.push({ name: leader.name, teamAbbr: leader.teamAbbr, points: value });
+    });
+  });
+  const seen = new Set<string>();
+  return rows
+    .sort((a, b) => b.points - a.points)
+    .filter((row) => {
+      if (seen.has(row.name)) return false;
+      seen.add(row.name);
+      return true;
+    })
+    .slice(0, limit)
+    .map((row) => ({ name: row.name, teamAbbr: row.teamAbbr, points: String(row.points) }));
+}
+
+export function shootingSplit(shots: Shot[]): { made: number; att: number; pct: number | null } {
+  const made = shots.filter((shot) => shot.made).length;
+  return { made, att: shots.length, pct: shots.length ? Math.round((made / shots.length) * 100) : null };
+}

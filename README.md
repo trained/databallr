@@ -1,2 +1,155 @@
-# databallr
-Databallr Chrome Extension (uses espn api)
+# ESPN Sideline
+
+**A second-screen NBA dashboard that lives in your browser's side panel.**
+
+Sideline turns the space beside the game into a live control room: scores, win probability, shot maps, six-factor rates, play-by-play, box scores and market lines — without leaving the tab you're watching.
+
+It is an unofficial fan project built on ESPN's public endpoints. No account, no API key, no separate server.
+
+<p align="center">
+  <img src="docs/screenshots/game-tabs.png" width="420" alt="ESPN Sideline game view with sticky GAME, SHOTS, STATS, PLAYS and LINE tabs">
+</p>
+
+## What it does
+
+### A focused game deck, not an endless scroll
+
+Every live or finished game is split into five sticky tabs:
+
+| Tab | What's inside |
+| --- | --- |
+| **GAME** | Game pulse (scoring runs, biggest lead, lead changes, time ahead) and momentum (win probability, biggest lead) |
+| **SHOTS** | Interactive shot chart with zones and a player scouting card on every attempt, plus six-factor rates |
+| **STATS** | Box score for either team and a side-by-side team comparison |
+| **PLAYS** | The latest possessions with score, clock and scoring runs |
+| **LINE** | Closing spread, total and moneyline, book comparison, fair price and edges |
+
+Only the active panel is mounted, the tab deck stays pinned under the scoreboard, and switching tabs pulls the new panel back under the deck. Pregame games keep a compact matchup-and-line page.
+
+### Follow the slate
+
+- Live, upcoming and final games on one dashboard
+- **Spotlight** for the closest line and **Also Today** for the rest of the slate
+- Top scorers, a six-team league snapshot and last night's results
+- One-tap follow on any game
+
+### Understand the game
+
+- **Game pulse** — live scoring runs and the biggest swing of the night
+- **Momentum** — ESPN win probability with biggest lead, lead changes and time ahead
+- **Shot chart** — makes and misses by zone; hover or focus a shot for the shooter's headshot, result, period, clock, zone, distance and game totals
+- **Six factors** — per-100 offensive rating, defensive rating, net rating, effective field-goal percentage, turnover rate and offensive-rebound rate, for both teams
+- **Season profile** — the same factors across a team's season, with league ranks and a basic-feed fallback
+- **Box score and team stats** — per-player lines, DNP handling, team comparison bars
+- **Play-by-play** — the latest possessions, scoring side and run context
+- **Player cards** — season averages, shooting splits and a player-specific shot chart
+- **Markets** — spread, total, moneyline, book prices and consensus fair value
+
+### Alerts that stay out of the way
+
+Follow a game and Sideline watches the scoreboard for changes:
+
+- **Tip-off**
+- **Lead changes**
+- **Clutch** — a five-point game or closer in the last five minutes
+- **Scoring runs** — a 6–0 run
+- **Final**
+
+Alerts are computed locally from scoreboard deltas and shown as compact toasts in the panel. There is no push service, no account and no notification permission. Every alert type can be toggled or previewed in Settings.
+
+### Make it yours
+
+- A `SECTIONS` menu on the dashboard and game view
+- Settings switches for every alert type and dashboard block
+- Settings previews the real toast at side-panel width
+- Followed-game list with tip-off times, live scores and finals
+- Reduced-motion support for the winner animation, tab playhead and hover card
+
+## Screenshots
+
+| Home dashboard | Game deck |
+| --- | --- |
+| ![Home dashboard with live game, spotlight and rest of slate](docs/screenshots/home.png) | ![Game view with five sticky tabs](docs/screenshots/game-tabs.png) |
+
+| Shot chart + scouting card | Box score |
+| --- | --- |
+| ![Shot chart with player scouting card](docs/screenshots/shot-hover.png) | ![Box score inside the STATS tab](docs/screenshots/stats.png) |
+
+| Play-by-play | Closing line |
+| --- | --- |
+| ![Play-by-play inside the PLAYS tab](docs/screenshots/plays.png) | ![Closing line inside the LINE tab](docs/screenshots/line.png) |
+
+| Season profile | In-panel alerts |
+| --- | --- |
+| ![Team season profile with six factors and roster](docs/screenshots/season-factors.png) | ![Alert toasts in the side panel](docs/screenshots/alerts.png) |
+
+<p align="center">
+  <img src="docs/screenshots/settings.png" width="760" alt="Sideline settings: alerts, today's games and dashboard blocks">
+</p>
+
+## Install
+
+Sideline is a Manifest V3 extension for Chromium browsers. The built extension is committed, so you do not need Node.js to try it.
+
+1. Clone or download this repository.
+2. Open `chrome://extensions` in Chrome, or `edge://extensions` in Edge.
+3. Turn on **Developer mode**.
+4. Choose **Load unpacked** and select the repository folder — the folder that contains `manifest.json`.
+5. Pin **ESPN Sideline** to the toolbar and click the icon. The side panel opens.
+6. Use the gear icon in the panel for Settings.
+
+Works best in a recent Chrome or Edge (Chromium 120+). The panel is designed for narrow widths and fits a 320 px side panel without horizontal overflow.
+
+## Build from source
+
+The source lives in `recovered-src/src`. The root-level `*.bundle.js` and `*.bundle.css` files are the build output loaded by the extension.
+
+```bash
+npm install
+npm run build
+```
+
+Then reload the unpacked extension from `chrome://extensions`.
+
+There is no test runner in the repository. The build is esbuild-only.
+
+## How it works
+
+- **No backend.** `api-proxy.js` runs in the extension service worker and fetches ESPN, sportsbook and market endpoints using the extension's host permissions.
+- **One fetch layer.** `client.ts` defines endpoints, TTLs and a small JSON cache; components share the same scoreboard and summary requests.
+- **Normalized data.** ESPN payloads are turned into small typed models in `normalize.ts`, `analysis.ts` and `factors.ts` before they reach the UI.
+- **Light polling.** The dashboard and live game views poll every 15 seconds, and skip a tick while the page is hidden. Odds have their own slower cadence. Season and roster data cache for much longer.
+- **Render only what is open.** The game deck mounts just the selected tab, which keeps the DOM and scroll length down.
+- **Preferences are local.** Followed games, alert switches and hidden blocks live in `chrome.storage.local` and sync live between the panel and Settings.
+
+## Repository layout
+
+```text
+manifest.json                 Extension manifest (MV3)
+sidepanel.html                Side panel shell
+options.html                  Settings shell
+devtools.html / panel.html    Devtools panel shell
+*.bundle.js / *.bundle.css    Built extension code and styles
+sideline-*.png                Extension icons
+build.mjs                     esbuild build script
+recovered-src/src/
+  espn/                       Dashboard, game deck, shot chart, factors, alerts
+  pages/Background/           Service worker and API proxy
+  pages/Options/              Settings page
+  pages/SidePanel/            Side panel entry
+  lib/, data/, badge/         Supporting services and utilities
+docs/screenshots/             README feature images
+```
+
+## Data and limitations
+
+- Data comes from ESPN's public endpoints and the linked sportsbook/market APIs. Those endpoints can change, rate-limit or go down without notice.
+- ESPN's advanced season feed sometimes returns a 404 for a team. Sideline falls back to the basic team feed, and the card labels which source it used.
+- Alerts are generated only while the side panel is open and polling. They are not background push notifications.
+- Pregame games do not show the five-tab deck; the game view unlocks at tip-off.
+- The box score and odds tables scroll horizontally on very narrow panels; this is intentional so the stat columns stay readable.
+- Team and player data are property of ESPN and their respective owners.
+
+## Disclaimer
+
+ESPN Sideline is an unofficial, independent project. It is not affiliated with, endorsed by or sponsored by ESPN. ESPN and team marks are the property of their owners. No license file is currently included in this repository.
