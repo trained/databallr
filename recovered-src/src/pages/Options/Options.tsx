@@ -35,6 +35,22 @@ function Switch({
 
 const dayKey = (date: Date): string => `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
 
+const REPO_URL = 'https://github.com/trained/databallr';
+const GITHUB_MANIFEST_URL = 'https://raw.githubusercontent.com/trained/databallr/main/manifest.json';
+
+type UpdateState = 'idle' | 'checking' | 'current' | 'available' | 'error';
+
+function isNewerVersion(candidate: string, installed: string): boolean {
+  const next = candidate.split('.').map((part) => Number.parseInt(part, 10) || 0);
+  const current = installed.split('.').map((part) => Number.parseInt(part, 10) || 0);
+  for (let i = 0; i < Math.max(next.length, current.length); i += 1) {
+    const nextPart = next[i] ?? 0;
+    const currentPart = current[i] ?? 0;
+    if (nextPart !== currentPart) return nextPart > currentPart;
+  }
+  return false;
+}
+
 function whenLabel(game: FavoriteNextGame): string {
   if (game.state === 'in') return game.period ? `LIVE · ${ordinal(game.period)} ${game.clock}` : 'LIVE';
   const date = new Date(game.date);
@@ -382,6 +398,8 @@ export default function Options({ title }: { title?: string }) {
   const [toasts, setToasts] = useState<AlertItem[]>([]);
   const [note, setNote] = useState('');
   const [version, setVersion] = useState('');
+  const [updateState, setUpdateState] = useState<UpdateState>('idle');
+  const [latestVersion, setLatestVersion] = useState('');
 
   useEffect(() => {
     if (title) document.title = `${title} · ESPN Sideline`;
@@ -391,6 +409,28 @@ export default function Options({ title }: { title?: string }) {
       // Not running as an extension page.
     }
   }, [title]);
+
+  const checkForUpdates = useCallback(async () => {
+    if (!version) return;
+    setUpdateState('checking');
+    setLatestVersion('');
+    try {
+      const response = await fetch(`${GITHUB_MANIFEST_URL}?t=${Date.now()}`, { cache: 'no-store' });
+      if (!response.ok) throw new Error(`GitHub returned ${response.status}`);
+      const data = (await response.json()) as { version?: unknown };
+      const candidate = typeof data.version === 'string' ? data.version.trim() : '';
+      if (!/^\d+(?:\.\d+){0,3}$/.test(candidate)) throw new Error('Invalid version');
+      setLatestVersion(candidate);
+      setUpdateState(isNewerVersion(candidate, version) ? 'available' : 'current');
+    } catch {
+      setUpdateState('error');
+    }
+  }, [version]);
+
+  useEffect(() => {
+    if (!version) return;
+    void checkForUpdates();
+  }, [version, checkForUpdates]);
 
   const dismissToast = useCallback((id: string) => {
     setToasts((current) => current.filter((item) => item.id !== id));
@@ -412,6 +452,16 @@ export default function Options({ title }: { title?: string }) {
   }, []);
 
   const onAlerts = ALERT_META.filter((meta) => alerts.prefs[meta.kind]).length;
+  const updateCopy =
+    updateState === 'checking'
+      ? 'Checking GitHub…'
+      : updateState === 'current'
+        ? 'Up to date with GitHub.'
+        : updateState === 'available'
+          ? `v${latestVersion} is available.`
+          : updateState === 'error'
+            ? "Couldn't reach GitHub. Try again."
+            : '';
 
   return (
     <div className="s-wrap">
@@ -424,6 +474,26 @@ export default function Options({ title }: { title?: string }) {
               {version ? <span className="s-version">v{version}</span> : null}
             </h1>
             <p>Second-screen NBA data. Alerts, favorite teams, panel defaults and the blocks you use.</p>
+            <div className="s-meta">
+              <button
+                className="s-update-link"
+                type="button"
+                onClick={() => void checkForUpdates()}
+                disabled={!version || updateState === 'checking'}
+                title="Check the public GitHub repository for a newer build"
+              >
+                <RefreshCw size={10} className={updateState === 'checking' ? 's-spin' : undefined} />
+                {updateState === 'checking' ? 'Checking…' : 'Check for updates'}
+              </button>
+              <span className={`s-update-state is-${updateState}`} aria-live="polite">
+                {updateCopy}
+              </span>
+              {updateState === 'available' ? (
+                <a className="s-update-link" href={REPO_URL} target="_blank" rel="noreferrer">
+                  View on GitHub <ExternalLink size={10} />
+                </a>
+              ) : null}
+            </div>
           </div>
         </div>
         <button className="s-primary" type="button" onClick={openPanel}>

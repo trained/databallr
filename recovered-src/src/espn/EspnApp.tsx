@@ -103,33 +103,6 @@ export default function EspnApp() {
     return () => window.clearInterval(id);
   }, [gameId, teamId, tab, panel.autoRefresh]);
 
-  useEffect(() => {
-    const chromeApi = (globalThis as any).chrome;
-    if (!chromeApi?.runtime?.onMessage) return;
-    const listener = (message: any) => {
-      if (message?.action === 'side_panel_mode' || message?.action === 'sidepanel_connect') {
-        if (message.gameId) {
-          setTab('scores');
-          setTeamId(null);
-          setGameId(String(message.gameId));
-        }
-      }
-    };
-    chromeApi.runtime.onMessage.addListener(listener);
-    try {
-      chromeApi.runtime.sendMessage({ action: 'side_panel_ready' });
-    } catch (err) {
-      // Background worker may be asleep; nothing to do.
-    }
-    return () => {
-      try {
-        chromeApi.runtime.onMessage.removeListener(listener);
-      } catch (err) {
-        // no-op
-      }
-    };
-  }, []);
-
   const liveCount = games.filter((game) => game.state === 'in').length;
   const drill = gameId ? 'game' : teamId ? 'team' : null;
   const seed = gameId ? games.find((game) => game.id === gameId) : undefined;

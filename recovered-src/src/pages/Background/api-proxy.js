@@ -1,7 +1,7 @@
 // src/pages/Background/api-proxy.js
 // Handle cross-origin API requests from the extension
 
-import { BACKEND_URL } from '../../lib/api';
+const BACKEND_URL = 'https://site.api.espn.com/apis/site/v2/sports/basketball/nba';
 
 console.log(`[API Proxy] Initializing with ESPN API base: ${BACKEND_URL}`);
 

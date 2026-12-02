@@ -1,0 +1,66 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Build and publish release
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out the tagged revision
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Verify tag matches the manifest
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          node -e '
+            const fs = require("fs");
+            const version = process.argv[1];
+            const manifest = JSON.parse(fs.readFileSync("manifest.json", "utf8"));
+            if (manifest.version !== version) {
+              console.error(`Tag v${version} does not match manifest version ${manifest.version}`);
+              process.exit(1);
+            }
+            console.log(`Releasing v${version}`);
+          ' "$VERSION"
+
+      - name: Build committed extension bundles
+        run: npm run build
+
+      - name: Package the extension
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          mkdir -p "dist/sideline"
+          cp manifest.json sidepanel.html options.html "dist/sideline/"
+          cp *.bundle.js *.bundle.css "dist/sideline/"
+          cp sideline-*.png "dist/sideline/"
+          cd "dist/sideline"
+          zip -qr "../espn-sideline-${VERSION}.zip" .
+
+      - name: Create the GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          gh release create "$GITHUB_REF_NAME" "dist/espn-sideline-${VERSION}.zip" \
+            --title "ESPN Sideline ${VERSION}" \
+            --generate-notes \
+            --verify-tag

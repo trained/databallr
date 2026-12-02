@@ -1,0 +1,32 @@
+# Changelog
+
+All notable changes to ESPN Sideline are documented here. Releases follow
+[Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+## [2.7.0] - 2026-12-02
+
+Initial release of ESPN Sideline.
+
+### Added
+
+- A Chrome/Edge side-panel NBA dashboard with live, upcoming and final games.
+- A five-tab game deck: GAME, SHOTS, STATS, PLAYS and LINE.
+- Game pulse, win-probability momentum, biggest lead, lead changes and time ahead.
+- Interactive shot charts with player scouting cards, zones, distance and game totals.
+- Six-factor team rates and season profiles with league ranks.
+- Box scores, team comparisons, play-by-play and closing market lines.
+- Local alerts for tip-off, lead changes, clutch games, scoring runs and finals.
+- Favorite teams, including the next opponent, tip-off, home/away and live score.
+- Panel defaults for the start screen, first game tab and live auto-refresh.
+- A dark team picker and settings for alerts, dashboard blocks and panel behavior.
+- A GitHub version check in Settings that reports whether a newer public build exists.
+
+### Notes
+
+- Data comes from ESPN's public endpoints. No account, API key or backend is required.
+- Preferences are stored locally in `chrome.storage.local`.
+- Only the API proxy runs in the service worker; there is no background game polling.
+- The packaged extension contains only the side panel, Settings and service-worker proxy. The inherited content script, devtools panel and their generated bundles were removed.
+- Packaged releases are built from source with `npm run build`.

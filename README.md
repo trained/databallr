@@ -2,10 +2,9 @@
 
 **A second-screen NBA dashboard that lives in your browser's side panel.**
 
+**Data from ESPN's public endpoints. No account, no payment, no API key, no tracking.**
 
-****Data from ESPN's public endpoints. No account, no payment, no API key, no tracking.****
-
-
+**Version 2.7.0** · Manifest V3 · Chromium 120+ · [Release notes](CHANGELOG.md)
 
 Sideline turns the space beside the game into a live control room: scores, win probability, shot maps, six-factor rates, play-by-play, box scores and market lines — without leaving the tab you're watching.
 
@@ -106,6 +105,16 @@ Sideline is a Manifest V3 extension for Chromium browsers. The built extension i
 
 Works best in a recent Chrome or Edge (Chromium 120+). The panel is designed for narrow widths and fits a 320 px side panel without horizontal overflow.
 
+## Version and updates
+
+Current release: **2.7.0** · [Changelog](CHANGELOG.md) · [Release process](docs/RELEASING.md)
+
+Sideline follows semantic versioning. Chrome Web Store installs update automatically after a new version is published and reviewed. Unpacked installs do not update themselves — pull the latest repository and click **Reload** on `chrome://extensions`. There is no background update service.
+
+Settings includes a GitHub version check. It reads `manifest.json` from the public `main` branch, compares it with the installed version, and links to the repository when a newer build exists. It only reports the result; it cannot download or install an update. The check runs when Settings opens and can be repeated with **Check for updates**.
+
+Release tags use `vX.Y.Z` and must match `manifest.json`. The Settings header shows the installed version. The only background code is the API proxy; closing the side panel stops all score, game and odds refreshes.
+
 ## Build from source
 
 The source lives in `recovered-src/src`. The root-level `*.bundle.js` and `*.bundle.css` files are the build output loaded by the extension.
@@ -121,7 +130,7 @@ There is no test runner in the repository. The build is esbuild-only.
 
 ## How it works
 
-- **No backend.** `api-proxy.js` runs in the extension service worker and fetches ESPN, sportsbook and market endpoints using the extension's host permissions.
+- **No backend.** `api-proxy.js` is the only service-worker code: it proxies ESPN, sportsbook and market requests using the extension's host permissions and opens the side panel from the toolbar button. There are no background game pollers.
 - **One fetch layer.** `client.ts` defines endpoints, TTLs and a small JSON cache; components share the same scoreboard and summary requests.
 - **Normalized data.** ESPN payloads are turned into small typed models in `normalize.ts`, `analysis.ts` and `factors.ts` before they reach the UI.
 - **Light polling.** The dashboard and live game views poll every 15 seconds, and skip a tick while the page is hidden. Live auto-refresh can be switched off in Settings. Odds have their own slower cadence, and season and roster data cache for much longer.
@@ -134,16 +143,17 @@ There is no test runner in the repository. The build is esbuild-only.
 manifest.json                 Extension manifest (MV3)
 sidepanel.html                Side panel shell
 options.html                  Settings shell
-devtools.html / panel.html    Devtools panel shell
 *.bundle.js / *.bundle.css    Built extension code and styles
 sideline-*.png                Extension icons
 build.mjs                     esbuild build script
+CHANGELOG.md                  Release history
+.github/workflows/release.yml Tagged release build
+docs/RELEASING.md             Release checklist
 recovered-src/src/
   espn/                       Dashboard, game deck, shot chart, factors, alerts
-  pages/Background/           Service worker and API proxy
+  pages/Background/           Service worker API proxy
   pages/Options/              Settings page
   pages/SidePanel/            Side panel entry
-  lib/, data/, badge/         Supporting services and utilities
 docs/screenshots/             README feature images
 ```
 
@@ -152,6 +162,7 @@ docs/screenshots/             README feature images
 - Data comes from ESPN's public endpoints and the linked sportsbook/market APIs. Those endpoints can change, rate-limit or go down without notice.
 - ESPN's advanced season feed sometimes returns a 404 for a team. Sideline falls back to the basic team feed, and the card labels which source it used.
 - Alerts are generated only while the side panel is open and polling. They are not background push notifications.
+- The version check reads `raw.githubusercontent.com` when Settings opens. It is informational; Chrome Web Store installs still update through the store.
 - Pregame games do not show the five-tab deck; the game view unlocks at tip-off.
 - The box score and odds tables scroll horizontally on very narrow panels; this is intentional so the stat columns stay readable.
 - Team and player data are property of ESPN and their respective owners.

@@ -72,6 +72,66 @@ body {
   vertical-align: 2px;
 }
 
+.s-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px 10px;
+  margin-top: 8px;
+  font-family: var(--e-mono);
+  font-size: 8.5px;
+  letter-spacing: 0.2px;
+  color: #6f7c8e;
+}
+
+.s-update-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: #8d9aad;
+  font: inherit;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.s-update-link:hover {
+  color: #ffd966;
+}
+
+.s-update-link:disabled {
+  color: #5f6c7e;
+  cursor: default;
+}
+
+.s-update-state {
+  color: #7d8a9c;
+}
+
+.s-update-state.is-current {
+  color: #8fd6a7;
+}
+
+.s-update-state.is-available {
+  color: #ffd966;
+}
+
+.s-update-state.is-error {
+  color: #f0a0a0;
+}
+
+.s-spin {
+  animation: s-spin 0.9s linear infinite;
+}
+
+@keyframes s-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 .s-primary {
   display: inline-flex;
   align-items: center;
