@@ -3,6 +3,12 @@
 All notable changes to ESPN Sideline are documented here. Releases follow
 [Semantic Versioning](https://semver.org/).
 
+## [2.7.2] - 2026-12-02
+
+### Changed
+
+- The Updated indicator now shows the panel's exact local fetch time, including milliseconds, instead of a rounded relative label.
+
 ## [2.7.1] - 2026-12-02
 
 ### Fixed

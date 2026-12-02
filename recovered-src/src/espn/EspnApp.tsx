@@ -8,7 +8,7 @@ import {
   dateHeading,
   espnJson,
   isToday,
-  relativeUpdated,
+  exactUpdated,
   ymd,
 } from './client';
 import { normalizeScoreboard } from './normalize';
@@ -37,7 +37,6 @@ export default function EspnApp() {
   const [updatedAt, setUpdatedAt] = useState<number | null>(null);
   const [reload, setReload] = useState(0);
   const [refreshToken, setRefreshToken] = useState(0);
-  const [, setClock] = useState(0);
   const [gameId, setGameId] = useState<string | null>(null);
   const [teamId, setTeamId] = useState<string | null>(null);
   const [player, setPlayer] = useState<PlayerTarget | null>(null);
@@ -111,7 +110,6 @@ export default function EspnApp() {
     if (!panel.autoRefresh || gameId || teamId || tab === 'standings') return;
     const tick = () => {
       if (document.hidden) return;
-      setClock((value) => value + 1); // Keeps the "Updated" label honest between fetches.
       if (isDue(lastRequest.current, pollDelay(gamesRef.current))) setReload((value) => value + 1);
     };
     tick();
@@ -183,7 +181,7 @@ export default function EspnApp() {
             STANDINGS
           </button>
           <span className="e-tabbar-meta">
-            {tab !== 'standings' && updatedAt ? `Updated ${relativeUpdated(updatedAt)}` : ''}
+            {tab !== 'standings' && updatedAt ? `Updated ${exactUpdated(updatedAt)}` : ''}
           </span>
         </nav>
       )}

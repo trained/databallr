@@ -287,14 +287,16 @@ export function headshotFor(id: string | undefined | null, provided?: string): s
   return `https://a.espncdn.com/i/headshots/nba/players/full/${id}.png`;
 }
 
-export function relativeUpdated(at: number | null): string {
+export function exactUpdated(at: number | null): string {
   if (!at) return '';
-  const seconds = Math.max(0, Math.round((Date.now() - at) / 1000));
-  if (seconds < 10) return 'just now';
-  if (seconds < 60) return `${seconds}s ago`;
-  const minutes = Math.round(seconds / 60);
-  if (minutes < 60) return `${minutes}m ago`;
-  return `${Math.round(minutes / 60)}h ago`;
+  const date = new Date(at);
+  const hours = date.getHours();
+  const minutes = String(date.getMinutes()).padStart(2, '0');
+  const seconds = String(date.getSeconds()).padStart(2, '0');
+  const milliseconds = String(date.getMilliseconds()).padStart(3, '0');
+  const suffix = hours >= 12 ? 'PM' : 'AM';
+  const hour = hours % 12 || 12;
+  return `${hour}:${minutes}:${seconds}.${milliseconds} ${suffix}`;
 }
 
 export function fmtPct(value: number | null, digits = 1): string {
