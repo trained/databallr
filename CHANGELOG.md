@@ -3,7 +3,7 @@
 All notable changes to ESPN Sideline are documented here. Releases follow
 [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [2.7.1] - 2026-12-02
 
 ### Fixed
 

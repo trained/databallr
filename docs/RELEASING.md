@@ -27,8 +27,8 @@ The release tag is the source of truth for the package version. It must match
 7. Create and push the matching tag:
 
    ```bash
-   git tag v2.7.0
-   git push origin v2.7.0
+   git tag v2.7.1
+   git push origin v2.7.1
    ```
 
 8. The **Release** GitHub Actions workflow verifies the tag, builds the extension
