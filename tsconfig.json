@@ -3,16 +3,9 @@
     "target": "ES2020",
     "module": "ESNext",
     "jsx": "react-jsx",
-    "moduleResolution": "Node",
-    "baseUrl": "./recovered-src/src",
+    "moduleResolution": "bundler",
     "paths": {
-      "@/*": ["./*"],
-      "ui/*": ["./components/ui/*"],
-      "utils": ["./lib/utils.ts"],
-      "lib/*": ["./lib/*"],
-      "types/*": ["./types/*"],
-      "hooks/*": ["./hooks/*"],
-      "data/*": ["./data/*"]
+      "@/*": ["./recovered-src/src/*"]
     },
     "allowJs": true,
     "checkJs": false,

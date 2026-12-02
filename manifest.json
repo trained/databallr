@@ -30,7 +30,6 @@
     "https://sportsbook-nash.draftkings.com/*",
     "https://api.elections.kalshi.com/*",
     "https://gamma-api.polymarket.com/*",
-    "https://cdn.nba.com/*",
     "https://raw.githubusercontent.com/trained/databallr/*"
   ]
 }

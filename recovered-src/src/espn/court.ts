@@ -20,7 +20,6 @@ export const COURT = {
   rimScreenY: 47 - (1 + 4.25),
 };
 
-const screenX = (x: number) => x;
 const screenY = (y: number) => COURT.depth - (y + COURT.baselineOffset);
 
 export function shotPoint(shot: Shot): { cx: number; cy: number } {

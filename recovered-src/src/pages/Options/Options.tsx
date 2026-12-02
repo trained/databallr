@@ -385,7 +385,7 @@ function PanelPreferences() {
               onClick={() => panel.setAutoRefresh(!panel.autoRefresh)}
             />
           </div>
-          <em>Scores and game data refresh every 15 seconds; markets use their own slower cadence.</em>
+          <em>Live data refreshes every 15 seconds and idle scoreboards less often; markets use their own cadence.</em>
         </div>
       </div>
     </section>

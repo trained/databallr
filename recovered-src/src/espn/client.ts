@@ -27,8 +27,9 @@ export const ENDPOINTS = {
 };
 
 export const TTL = {
-  scoreboard: 15_000,
-  summary: 15_000,
+  // Live data: kept below the 15s poll interval so every poll reaches the network.
+  scoreboard: 8_000,
+  summary: 8_000,
   standings: 30 * 60_000,
   teams: 24 * 60 * 60_000,
   teamSchedule: 15 * 60_000,
@@ -59,6 +60,7 @@ const inflight = new Map<string, Promise<any>>();
 // Hosts that asked us to slow down (403/429) are cooled off independently.
 const backoff = new Map<string, number>();
 const BACKOFF_MS = 5 * 60_000;
+const REQUEST_TIMEOUT_MS = 20_000;
 
 const hostOf = (url: string): string => {
   try {
@@ -104,7 +106,11 @@ function viaBackground(url: string): Promise<ProxyResponse> {
 
 async function directFetch(url: string): Promise<ProxyResponse> {
   try {
-    const response = await fetch(url, { credentials: 'omit', cache: 'no-store' });
+    const response = await fetch(url, {
+      credentials: 'omit',
+      cache: 'no-store',
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+    });
     if (!response.ok) {
       return { ok: false, status: response.status, error: `Request failed (${response.status})` };
     }
@@ -215,10 +221,6 @@ const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', '
 
 export function dateHeading(date: Date): string {
   return `${DAYS[date.getDay()]}, ${MONTHS[date.getMonth()]} ${date.getDate()}`;
-}
-
-export function shortDate(date: Date): string {
-  return `${MONTHS[date.getMonth()]} ${date.getDate()}`;
 }
 
 export function clockLabel(iso: string): string {

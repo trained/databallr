@@ -76,7 +76,8 @@ export function useGameMarkets(card: GameCard | null) {
       cancelled = true;
       window.clearInterval(interval);
     };
-  }, [cardId, autoRefresh]);
+    // card.state: a game that tips off or ends must stop being treated as it was.
+  }, [cardId, card?.state, autoRefresh]);
 
   return { dkQuote, markets, loading, delayed };
 }

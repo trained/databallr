@@ -121,19 +121,20 @@ The source lives in `recovered-src/src`. The root-level `*.bundle.js` and `*.bun
 
 ```bash
 npm install
+npm test
 npm run build
 ```
 
 Then reload the unpacked extension from `chrome://extensions`.
 
-There is no test runner in the repository. The build is esbuild-only.
+`npm test` runs the alert, polling and odds logic tests. The build is esbuild-only.
 
 ## How it works
 
 - **No backend.** `api-proxy.js` is the only service-worker code: it proxies ESPN, sportsbook and market requests using the extension's host permissions and opens the side panel from the toolbar button. There are no background game pollers.
 - **One fetch layer.** `client.ts` defines endpoints, TTLs and a small JSON cache; components share the same scoreboard and summary requests.
 - **Normalized data.** ESPN payloads are turned into small typed models in `normalize.ts`, `analysis.ts` and `factors.ts` before they reach the UI.
-- **Light polling.** The dashboard and live game views poll every 15 seconds, and skip a tick while the page is hidden. Live auto-refresh can be switched off in Settings. Odds have their own slower cadence, and season and roster data cache for much longer.
+- **Light polling.** Live games refresh every 15 seconds, as do scoreboards close to tip-off; idle scoreboards slow to every 5 minutes. Followed games are checked on every screen so alerts keep working. Polling skips while the page is hidden, and live auto-refresh can be switched off in Settings. Odds have their own slower cadence, and season and roster data cache for much longer.
 - **Render only what is open.** The game deck mounts just the selected tab, which keeps the DOM and scroll length down.
 - **Preferences are local.** Favorite teams, panel defaults, alert switches and hidden blocks live in `chrome.storage.local` and sync live between the panel and Settings.
 

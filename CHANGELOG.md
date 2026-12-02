@@ -5,6 +5,19 @@ All notable changes to ESPN Sideline are documented here. Releases follow
 
 ## [Unreleased]
 
+### Fixed
+
+- Alerts keep arriving while a game, team, standings or another date is open.
+- Odds stop treating a game as live after it ends.
+- Opening an alert for another game no longer carries over the previous game's data.
+- Stalled requests now time out, and a non-JSON response is reported as an error.
+
+### Changed
+
+- Idle scoreboards refresh less often, and navigation reuses fresh cached data.
+- Removed unused code, styles, dependencies and the `cdn.nba.com` host permission.
+- Added logic tests (`npm test`).
+
 ## [2.7.0] - 2026-12-02
 
 Initial release of ESPN Sideline.

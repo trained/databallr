@@ -1,5 +1,3 @@
-export type Json = any;
-
 export interface TeamInfo {
   id: string;
   abbr: string;

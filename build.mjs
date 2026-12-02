@@ -25,9 +25,6 @@ await Promise.all(entries.map(([outfile, entry]) => esbuild.build({
   define: {
     'process.env.NODE_ENV': '"production"',
   },
-  banner: {
-    js: 'var $RefreshSig$ = function () { return function (type) { return type; }; }; var $RefreshReg$ = function () {};',
-  },
 })));
 
 // The side panel stylesheet is authored by hand (no Tailwind build step).

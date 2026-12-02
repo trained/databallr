@@ -190,8 +190,6 @@ export function formatML(ml: number | null): string {
   return `${ml > 0 ? '+' : '−'}${Math.abs(ml)}`;
 }
 
-const priceLabel = (price: number | null): string => (price === null ? '' : formatML(price));
-
 function quoteFrom(
   bookId: string,
   bookName: string,
@@ -259,8 +257,6 @@ export function normalizeEspn(pickcenter: any[] | undefined, updatedAt: number):
   });
   return quotes;
 }
-
-const DK_MARKET_TYPES = { moneyline: 'Moneyline', spread: 'Spread', total: 'Total' };
 
 function findDkEvent(payload: any, card: GameCard): any | null {
   const events = Array.isArray(payload?.events) ? payload.events : [];

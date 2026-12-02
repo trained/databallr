@@ -42,6 +42,9 @@ jobs:
             console.log(`Releasing v${version}`);
           ' "$VERSION"
 
+      - name: Run tests
+        run: npm test
+
       - name: Build committed extension bundles
         run: npm run build
 

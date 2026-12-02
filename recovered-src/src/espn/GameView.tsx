@@ -24,6 +24,7 @@ import { SectionMenu } from './SectionMenu';
 import { GAME_SECTIONS, useSectionPrefs } from './prefs';
 import { normalizeFactors, normalizeRuns } from './factors';
 import { usePanelPrefs } from './panelPrefs';
+import { LIVE_INTERVAL } from './polling';
 import type { GameTabId } from './panelPrefs';
 import {
   normalizeInjuries,
@@ -197,7 +198,7 @@ export function GameView({
   const [data, setData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [force, setForce] = useState(0);
+  const [reload, setReload] = useState(0);
   const [view, setView] = useState<'box' | 'stats'>('box');
   const [boxIndex, setBoxIndex] = useState(0);
   const [tab, setTab] = useState<GameTabId>('game');
@@ -215,7 +216,7 @@ export function GameView({
   useEffect(() => {
     let cancelled = false;
     setError(null);
-    espnJson(ENDPOINTS.summary(gameId), TTL.summary, force > 0)
+    espnJson(ENDPOINTS.summary(gameId), TTL.summary)
       .then((json) => {
         if (!cancelled) setData(json);
       })
@@ -228,15 +229,15 @@ export function GameView({
     return () => {
       cancelled = true;
     };
-  }, [gameId, force]);
+  }, [gameId, reload]);
 
   const live = data?.header?.competitions?.[0]?.status?.type?.state === 'in';
 
   useEffect(() => {
     if (!live || !panel.autoRefresh) return;
     const id = window.setInterval(() => {
-      if (!document.hidden) setForce((value) => value + 1);
-    }, 15000);
+      if (!document.hidden) setReload((value) => value + 1);
+    }, LIVE_INTERVAL);
     return () => window.clearInterval(id);
   }, [live, panel.autoRefresh]);
 
@@ -296,7 +297,7 @@ export function GameView({
   }
 
   if (error && !data) {
-    return <ErrorState message={error} onRetry={() => setForce((value) => value + 1)} />;
+    return <ErrorState message={error} onRetry={() => setReload((value) => value + 1)} />;
   }
 
   if (!card) {
