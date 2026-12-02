@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Bell, ChevronDown, ExternalLink, Plus, RefreshCw, SlidersHorizontal, Star, X } from 'lucide-react';
 import { ENDPOINTS, TTL, clockLabel, dateHeading, espnJson, ordinal } from '@/espn/client';
 import { AlertItem, AlertKind } from '@/espn/types';
@@ -100,6 +100,8 @@ function FavoritesCard() {
   const [nextGames, setNextGames] = useState<Record<string, FavoriteNextGame | 'error' | null>>({});
   const [schedulesLoading, setSchedulesLoading] = useState(false);
   const [reload, setReload] = useState(0);
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const pickerRef = useRef<HTMLDivElement>(null);
 
   const loadTeams = useCallback((force = false) => {
     setTeamsLoading(true);
@@ -155,10 +157,29 @@ function FavoritesCard() {
   const available = teams.filter((team) => !ids.includes(team.id));
   const atLimit = ids.length >= MAX_FAVORITES;
 
-  const addTeam = (event: React.ChangeEvent<HTMLSelectElement>) => {
-    const id = event.currentTarget.value;
-    event.currentTarget.value = '';
-    if (id) toggleFavorite(id);
+  useEffect(() => {
+    if (!pickerOpen) return undefined;
+    const closeOnOutside = (event: PointerEvent) => {
+      if (!pickerRef.current?.contains(event.target as Node)) setPickerOpen(false);
+    };
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setPickerOpen(false);
+    };
+    document.addEventListener('pointerdown', closeOnOutside);
+    document.addEventListener('keydown', closeOnEscape);
+    return () => {
+      document.removeEventListener('pointerdown', closeOnOutside);
+      document.removeEventListener('keydown', closeOnEscape);
+    };
+  }, [pickerOpen]);
+
+  useEffect(() => {
+    if (atLimit) setPickerOpen(false);
+  }, [atLimit]);
+
+  const addTeam = (id: string) => {
+    toggleFavorite(id);
+    setPickerOpen(false);
   };
 
   return (
@@ -223,23 +244,45 @@ function FavoritesCard() {
               </button>
             </p>
           ) : available.length > 0 ? (
-            <div className="s-team-add">
-              <Plus size={14} aria-hidden="true" />
-              <select
-                value=""
-                onChange={addTeam}
+            <div className="s-team-picker" ref={pickerRef}>
+              <button
+                className={`s-team-trigger${pickerOpen ? ' is-open' : ''}`}
+                type="button"
+                onClick={() => setPickerOpen((value) => !value)}
+                onKeyDown={(event) => {
+                  if (event.key === 'ArrowDown' && !pickerOpen) {
+                    event.preventDefault();
+                    setPickerOpen(true);
+                  }
+                }}
                 disabled={atLimit}
+                aria-haspopup="listbox"
+                aria-expanded={pickerOpen}
                 aria-label="Add a favorite team"
                 title={atLimit ? `You can follow up to ${MAX_FAVORITES} teams` : 'Add a favorite team'}
               >
-                <option value="">{atLimit ? 'Five-team limit reached' : 'Add a favorite team…'}</option>
-                {available.map((team) => (
-                  <option key={team.id} value={team.id}>
-                    {team.name} ({team.abbr})
-                  </option>
-                ))}
-              </select>
-              <ChevronDown size={13} aria-hidden="true" />
+                <Plus size={14} aria-hidden="true" />
+                <span>{atLimit ? 'Five-team limit reached' : 'Add a favorite team…'}</span>
+                <ChevronDown size={13} aria-hidden="true" />
+              </button>
+              {pickerOpen && (
+                <div className="s-team-menu" role="listbox" aria-label="Available NBA teams">
+                  {available.map((team) => (
+                    <button
+                      className="s-team-option"
+                      key={team.id}
+                      type="button"
+                      role="option"
+                      aria-selected="false"
+                      onClick={() => addTeam(team.id)}
+                    >
+                      <Logo src={team.logo} size={20} />
+                      <b>{team.abbr}</b>
+                      <span>{team.name}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
           ) : null}
 

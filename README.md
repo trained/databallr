@@ -85,7 +85,7 @@ Alerts are computed locally from scoreboard deltas and shown as compact toasts i
 | ![Team season profile with six factors and roster](docs/screenshots/season-factors.png) | ![Alert toasts in the side panel](docs/screenshots/alerts.png) |
 
 <p align="center">
-  <img src="docs/screenshots/settings.png" width="760" alt="Sideline settings: alerts, favorite teams, panel defaults and dashboard blocks">
+  <img src="docs/screenshots/settings-favorites.png" width="760" alt="Sideline settings: alerts, favorite teams with the custom dark team picker, panel defaults and dashboard blocks">
 </p>
 
 ## Install
