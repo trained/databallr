@@ -3,6 +3,12 @@
 All notable changes to ESPN Sideline are documented here. Releases follow
 [Semantic Versioning](https://semver.org/).
 
+## [2.7.3] - 2026-12-02
+
+### Changed
+
+- The Updated indicator now counts elapsed hundredths of a second since the last fetch and resets on each update.
+
 ## [2.7.2] - 2026-12-02
 
 ### Changed

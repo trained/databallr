@@ -4,7 +4,7 @@ import { AlertSnapshot, computeAlerts } from '../recovered-src/src/espn/alertRul
 import { IDLE_INTERVAL, LIVE_INTERVAL, isDue, pollDelay } from '../recovered-src/src/espn/polling';
 import { OddsQuote, buildConsensus, coverFlags, formatML, formatSpread } from '../recovered-src/src/espn/odds';
 import { GameCard } from '../recovered-src/src/espn/types';
-import { exactUpdated } from '../recovered-src/src/espn/client';
+import { elapsedUpdated } from '../recovered-src/src/espn/client';
 
 const game = (over: Partial<GameCard>, away = '0', home = '0'): GameCard =>
   ({
@@ -75,7 +75,9 @@ test('odds: consensus is the median and cover flags use it', () => {
   assert.ok(formatSpread(-4).endsWith('4'));
 });
 
-test('updated label keeps milliseconds', () => {
-  const at = new Date(2026, 0, 2, 13, 4, 5, 6).getTime();
-  assert.equal(exactUpdated(at), '1:04:05.006 PM');
+test('updated label counts in hundredths', () => {
+  const at = 1_000;
+  assert.equal(elapsedUpdated(at, at + 10), '0.01s ago');
+  assert.equal(elapsedUpdated(at, at + 20), '0.02s ago');
+  assert.equal(elapsedUpdated(at, at + 1_230), '1.23s ago');
 });

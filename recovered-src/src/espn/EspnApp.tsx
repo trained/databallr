@@ -8,7 +8,7 @@ import {
   dateHeading,
   espnJson,
   isToday,
-  exactUpdated,
+  elapsedUpdated,
   ymd,
 } from './client';
 import { normalizeScoreboard } from './normalize';
@@ -27,6 +27,22 @@ import { LIVE_INTERVAL, isDue, pollDelay } from './polling';
 import { useAlertFeed } from './useAlertFeed';
 
 type Tab = 'home' | 'scores' | 'standings';
+
+function UpdatedClock({ at }: { at: number | null }) {
+  const [now, setNow] = useState(() => Date.now());
+
+  useEffect(() => {
+    if (!at) return;
+    setNow(Date.now());
+    const id = window.setInterval(() => {
+      if (!document.hidden) setNow(Date.now());
+    }, 10);
+    return () => window.clearInterval(id);
+  }, [at]);
+
+  if (!at) return null;
+  return <span className="e-tabbar-meta">Updated {elapsedUpdated(at, now)}</span>;
+}
 
 export default function EspnApp() {
   const [tab, setTab] = useState<Tab>('home');
@@ -181,7 +197,7 @@ export default function EspnApp() {
             STANDINGS
           </button>
           <span className="e-tabbar-meta">
-            {tab !== 'standings' && updatedAt ? `Updated ${exactUpdated(updatedAt)}` : ''}
+            {tab !== 'standings' && <UpdatedClock at={updatedAt} />}
           </span>
         </nav>
       )}
