@@ -2,6 +2,11 @@
 
 **A second-screen NBA dashboard that lives in your browser's side panel.**
 
+
+Data from ESPN's public endpoints. No account, no payment, no API key, no tracking.
+
+
+
 Sideline turns the space beside the game into a live control room: scores, win probability, shot maps, six-factor rates, play-by-play, box scores and market lines — without leaving the tab you're watching.
 
 It is an unofficial fan project built on ESPN's public endpoints. No account, no API key, no separate server.
