@@ -1,5 +1,6 @@
 import React from 'react';
 import { SeasonFactors } from './types';
+import { Signed } from './bits';
 
 type Row = {
   key: keyof SeasonFactors['ranks'] | null;
@@ -101,12 +102,8 @@ export function SeasonFactorsCard({ factors, color }: { factors: SeasonFactors; 
           return (
             <div className="e-season-row" key={row.label} title={row.note}>
               <span className="e-season-label">{row.label}</span>
-              <span
-                className={`e-season-value${
-                  row.signed && value !== null ? (value > 0 ? ' is-up' : value < 0 ? ' is-down' : '') : ''
-                }`}
-              >
-                {value === null ? '–' : row.format(value)}
+              <span className="e-season-value">
+                {value === null ? '–' : <Signed value={row.format(value)} />}
                 {row.label === 'DEF RTG' && value !== null ? <sup>*</sup> : null}
               </span>
               <span className={`e-season-rank${rank ? rankClass(rank) : ''}`}>{rank ? `#${rank}` : ''}</span>

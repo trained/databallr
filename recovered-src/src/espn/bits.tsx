@@ -49,6 +49,16 @@ export function TeamArt({
   );
 }
 
+/**
+ * A signed number reads as direction everywhere in the panel: positive blue,
+ * negative red. Unsigned values (totals, counts, "PK") stay in the body colour.
+ */
+export function Signed({ value, className = '' }: { value: string | number; className?: string }) {
+  const text = String(value ?? '');
+  const sign = text.startsWith('+') ? 'is-pos' : /^[−-]/.test(text) ? 'is-neg' : '';
+  return <span className={`e-signed${sign ? ` ${sign}` : ''}${className ? ` ${className}` : ''}`}>{text}</span>;
+}
+
 export function LiveDot({ className = '' }: { className?: string }) {
   return <span className={`e-live-dot ${className}`} aria-hidden="true" />;
 }

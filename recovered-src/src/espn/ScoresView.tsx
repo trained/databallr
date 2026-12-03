@@ -3,7 +3,7 @@ import { ChevronRight } from 'lucide-react';
 import { GameCard } from './types';
 import { clockLabel, ordinal, withAlpha } from './client';
 import { BoardLine, formatSpread } from './odds';
-import { EmptyState, ErrorState, LiveDot, Logo, SkeletonRows, TeamArt } from './bits';
+import { EmptyState, ErrorState, LiveDot, Logo, Signed, SkeletonRows, TeamArt } from './bits';
 
 const LEADER_LABELS: Record<string, string> = {
   Points: 'PTS',
@@ -60,7 +60,7 @@ function GameRow({
           <span className="e-game-line">
             {line?.spread !== null && line?.spread !== undefined && (
               <span>
-                {game.home.abbr} {formatSpread(line.spread)}
+                {game.home.abbr} <Signed value={formatSpread(line.spread)} />
               </span>
             )}
             {line?.total !== null && line?.total !== undefined && <span>O/U {line.total}</span>}

@@ -4,7 +4,7 @@
 
 **Data from ESPN's public endpoints. No account, no payment, no API key, no tracking.**
 
-**Version 2.17.0** · Manifest V3 · Chromium 120+ · [Release notes](CHANGELOG.md)
+**Version 2.18.0** · Manifest V3 · Chromium 120+ · [Release notes](CHANGELOG.md)
 
 Sideline turns the space beside the game into a live control room: scores, win probability, shot maps, six-factor rates, play-by-play, box scores and market lines — without leaving the tab you're watching.
 
@@ -42,6 +42,7 @@ There is no banner: the tabs sit at the top of the panel, and refresh, auto-refr
 - **Spotlight** for the closest line and **Also Today** for the rest of the slate
 - Top scorers, a six-team league snapshot and last night's results
 - Live games in the list wear the game header too: logo against logo with the score between them, a gradient from each team's colour and each team's logo tilted faintly behind its own side
+- Every signed number reads as direction rather than judgement: a plus is blue, a minus is red, on spreads, moneylines, prices, NET RTG and the +/- column alike — while a line that moved stays neutral, because a spread shifting is news, not good or bad
 - The home tab wears it as well — live games in LIVE NOW are lit by both teams' colours with their logos behind the row, and the spotlight card is lit from both corners the same way — and the game view hero carries both logos tilted behind the scoreline
 - One-tap follow on any game
 
@@ -121,7 +122,7 @@ Works best in a recent Chrome or Edge (Chromium 120+). The panel is designed for
 
 ## Version and updates
 
-Current release: **2.17.0** · [Changelog](CHANGELOG.md) · [Release process](docs/RELEASING.md)
+Current release: **2.18.0** · [Changelog](CHANGELOG.md) · [Release process](docs/RELEASING.md)
 
 Sideline follows semantic versioning. Chrome Web Store installs update automatically after a new version is published and reviewed. Unpacked installs do not update themselves — pull the latest repository and click **Reload** on `chrome://extensions`. There is no background update service.
 

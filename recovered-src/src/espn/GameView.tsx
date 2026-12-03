@@ -13,7 +13,7 @@ import {
 import { ENDPOINTS, TTL, espnJson, ordinal, withAlpha } from './client';
 import { boxColumns, normalizeBoxscore, normalizeCompare, normalizeScoreboard } from './normalize';
 import { BoxTeam, CompareRow, GameCard, PlayerTarget } from './types';
-import { EmptyState, ErrorState, LiveDot, Logo, SectionLabel, Skeleton, SkeletonRows, TeamArt } from './bits';
+import { EmptyState, ErrorState, LiveDot, Logo, SectionLabel, Signed, Skeleton, SkeletonRows, TeamArt } from './bits';
 import { OddsPanel } from './OddsPanel';
 import { ShotChart } from './CourtChart';
 import { WinProbChart } from './WinProbChart';
@@ -133,7 +133,9 @@ function BoxTable({
               </td>
               {columns.map((column) => {
                 const index = boxTeam.labels.indexOf(column);
-                return <td key={column}>{index >= 0 ? player.stats[index] : '–'}</td>;
+                return (
+                  <td key={column}>{index >= 0 ? <Signed value={player.stats[index]} /> : '–'}</td>
+                );
               })}
             </tr>
           ))}

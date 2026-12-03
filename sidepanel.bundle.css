@@ -3308,6 +3308,15 @@ a:focus-visible {
   }
 }
 
+/* ---------- signed numbers: direction, never judgement ---------- */
+.e-signed.is-pos {
+  color: #4da3ff;
+}
+
+.e-signed.is-neg {
+  color: #ff5c6c;
+}
+
 /* ---------- line movement + injuries on the LINE tab ---------- */
 .e-move,
 .e-line-injuries {
@@ -3388,14 +3397,7 @@ a:focus-visible {
   font-variant-numeric: tabular-nums;
 }
 
-.e-move-delta.is-up {
-  color: var(--e-accent);
-}
-
-.e-move-delta.is-down {
-  color: var(--e-red-bright);
-}
-
+/* A line that moved is news, not good or bad, so the delta stays neutral. */
 .e-line-injuries .e-injuries {
   margin: 0;
 }
@@ -4860,14 +4862,6 @@ a:focus-visible {
   margin-left: 1px;
   font-size: 8px;
   color: var(--e-faint);
-}
-
-.e-season-value.is-up {
-  color: var(--e-green);
-}
-
-.e-season-value.is-down {
-  color: var(--e-red-bright);
 }
 
 .e-season-rank {

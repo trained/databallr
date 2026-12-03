@@ -1,5 +1,6 @@
 import React from 'react';
 import { TeamFactors, TeamSide } from './types';
+import { Signed } from './bits';
 
 type Row = {
   label: string;
@@ -57,10 +58,12 @@ export function SixFactors({
         const signed = row.label === 'NET RTG';
         return (
           <div key={row.label} className="e-factor-row" title={row.note}>
-            <span className={`e-factor-value${better(row, row.away) ? ' is-best' : ''}`}>{row.format(row.away)}</span>
+            <span className={`e-factor-value${better(row, row.away) ? ' is-best' : ''}`}>
+              <Signed value={row.format(row.away)} />
+            </span>
             <span className="e-factor-label">{row.label}</span>
             <span className={`e-factor-value is-home${better(row, row.home) ? ' is-best' : ''}`}>
-              {row.format(row.home)}
+              <Signed value={row.format(row.home)} />
             </span>
             {!signed && (
               <span className="e-factor-bar">

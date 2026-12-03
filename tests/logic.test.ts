@@ -2,7 +2,15 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { AlertSnapshot, computeAlerts } from '../recovered-src/src/espn/alertRules';
 import { IDLE_INTERVAL, LIVE_INTERVAL, isDue, pollDelay } from '../recovered-src/src/espn/polling';
-import { OddsQuote, buildConsensus, coverFlags, formatML, formatSpread, matchTeam } from '../recovered-src/src/espn/odds';
+import {
+  OddsQuote,
+  buildConsensus,
+  coverFlags,
+  formatML,
+  formatSpread,
+  matchTeam,
+  normalizeCoreOdds,
+} from '../recovered-src/src/espn/odds';
 import { GameCard } from '../recovered-src/src/espn/types';
 import { elapsedUpdated } from '../recovered-src/src/espn/client';
 import { normalizePlays } from '../recovered-src/src/espn/analysis';
@@ -129,4 +137,67 @@ test('plays: points come from ESPN scoreValue and runs belong to the scoring pla
     ],
   );
   assert.equal(rows[1].playerId, '4594326');
+});
+
+test('core odds: the away open spread mirrors into the home line', () => {
+  // ESPN publishes the open on the away side: +7.5 away is -7.5 at home.
+  const payload = [
+    {
+      provider: { id: '100', name: 'DraftKings' },
+      spread: -3.5,
+      overUnder: 215.5,
+      overOdds: -108,
+      underOdds: -112,
+      awayTeamOdds: {
+        moneyLine: 145,
+        spreadOdds: -110,
+        open: { pointSpread: { alternateDisplayValue: '+7.5' }, moneyLine: { american: '+180' } },
+      },
+      homeTeamOdds: { moneyLine: -170, spreadOdds: -110 },
+      open: { total: { alternateDisplayValue: '218.5' } },
+    },
+  ];
+
+  const { quotes, moves } = normalizeCoreOdds(payload, 1700000000000);
+
+  assert.equal(quotes.length, 1);
+  assert.equal(quotes[0].spread, -3.5);
+  assert.equal(quotes[0].total, 215.5);
+  assert.equal(quotes[0].updatedAt, 1700000000000);
+
+  assert.equal(moves.length, 1);
+  assert.equal(moves[0].bookName, 'DraftKings');
+  assert.equal(moves[0].openSpread, -7.5);
+  assert.equal(moves[0].spread, -3.5);
+  assert.equal(moves[0].openTotal, 218.5);
+  assert.equal(moves[0].total, 215.5);
+  assert.equal(moves[0].openAwayML, 180);
+  assert.equal(moves[0].openHomeML, null);
+});
+
+test('core odds: a book with no open block leaves every open value empty', () => {
+  const payload = [
+    {
+      provider: { id: '58', name: 'ESPN BET' },
+      spread: 2.5,
+      overUnder: 221.5,
+      awayTeamOdds: { moneyLine: 110 },
+      homeTeamOdds: { moneyLine: -130 },
+    },
+  ];
+
+  const { moves } = normalizeCoreOdds(payload, 1700000000000);
+
+  assert.equal(moves.length, 1);
+  assert.deepEqual(
+    [moves[0].openSpread, moves[0].openTotal, moves[0].openAwayML, moves[0].openHomeML],
+    [null, null, null, null],
+  );
+  assert.equal(moves[0].spread, 2.5);
+  assert.equal(moves[0].homeML, -130);
+});
+
+test('core odds: an empty payload is quiet, not a crash', () => {
+  const { quotes, moves } = normalizeCoreOdds(undefined, 1700000000000);
+  assert.deepEqual([quotes.length, moves.length], [0, 0]);
 });

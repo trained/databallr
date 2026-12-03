@@ -5,7 +5,7 @@ import { normalizeScoreboard, normalizeStandings } from './normalize';
 import { normalizePredictor, topScorers } from './analysis';
 import { BoardLine } from './odds';
 import { GameCard, StandingRow, TeamSide } from './types';
-import { ErrorState, LiveDot, Logo, SectionLabel, SkeletonRows, TeamArt } from './bits';
+import { ErrorState, LiveDot, Logo, SectionLabel, Signed, SkeletonRows, TeamArt } from './bits';
 import { SectionMenu } from './SectionMenu';
 import { HOME_SECTIONS, useSectionPrefs, visibleSections } from './prefs';
 
@@ -63,11 +63,15 @@ function MiniRow({
             <Logo src={team.logo} size={15} />
             <b>{team.abbr}</b>
             <span className="e-mini-score">
-              {game.state === 'pre'
-                ? team.id === game.home.id
-                  ? spreadText(line) || team.record
-                  : team.record
-                : team.score}
+              {game.state === 'pre' ? (
+                team.id === game.home.id && spreadText(line) ? (
+                  <Signed value={spreadText(line)} />
+                ) : (
+                  team.record
+                )
+              ) : (
+                team.score
+              )}
             </span>
           </span>
         ))}
@@ -256,9 +260,13 @@ export function HomeView({
             <span className="e-spot-bottom">
               <span className="e-spot-line">
                 <b>
-                  {spotlightLine?.spread !== null && spotlightLine?.spread !== undefined
-                    ? `${spotlight.home.abbr} ${spreadText(spotlightLine)}`
-                    : 'Line not posted'}
+                  {spotlightLine?.spread !== null && spotlightLine?.spread !== undefined ? (
+                    <>
+                      {spotlight.home.abbr} <Signed value={spreadText(spotlightLine)} />
+                    </>
+                  ) : (
+                    'Line not posted'
+                  )}
                 </b>
                 {spotlightLine?.total !== null && spotlightLine?.total !== undefined && (
                   <em>{totalText(spotlightLine)}</em>

@@ -15,6 +15,7 @@ import {
   normalizeEspn,
 } from './odds';
 import { GameCard, InjuryRow } from './types';
+import { Signed } from './bits';
 
 function BookCell({ quote }: { quote: OddsQuote }) {
   const body = (
@@ -158,7 +159,13 @@ export function OddsPanel({
             <div className="e-consensus-cell">
               <em>SPREAD</em>
               <b>
-                {consensus.spread !== null ? `${card.home.abbr} ${formatSpread(consensus.spread)}` : '·'}
+                {consensus.spread !== null ? (
+                  <>
+                    {card.home.abbr} <Signed value={formatSpread(consensus.spread)} />
+                  </>
+                ) : (
+                  '·'
+                )}
               </b>
             </div>
             <div className="e-consensus-cell">
@@ -168,7 +175,8 @@ export function OddsPanel({
             <div className="e-consensus-cell">
               <em>MONEYLINE</em>
               <b>
-                {orDot(formatML(consensus.awayML))} / {orDot(formatML(consensus.homeML))}
+                <Signed value={orDot(formatML(consensus.awayML))} /> /{' '}
+                <Signed value={orDot(formatML(consensus.homeML))} />
               </b>
             </div>
           </div>
@@ -195,11 +203,11 @@ export function OddsPanel({
           {moveRows.map((row) => (
             <div key={row.label} className="e-move-row">
               <em>{row.label}</em>
-              <b className="is-open">{row.open}</b>
+              <b className="is-open">{row.label === 'SPREAD' ? <Signed value={row.open} /> : row.open}</b>
               <i aria-hidden="true">→</i>
-              <b className="is-now">{row.now}</b>
+              <b className="is-now">{row.label === 'SPREAD' ? <Signed value={row.now} /> : row.now}</b>
               {row.delta !== null && row.delta !== 0 && (
-                <span className={`e-move-delta${row.delta > 0 ? ' is-up' : ' is-down'}`}>
+                <span className="e-move-delta">
                   {`${row.delta > 0 ? '+' : '−'}${Math.abs(row.delta).toFixed(Math.abs(row.delta) % 1 ? 1 : 0)}`}
                 </span>
               )}
@@ -247,19 +255,31 @@ export function OddsPanel({
                       {quote.holdPct !== null && <em className="e-odds-hold">hold {fmtPct(quote.holdPct)}</em>}
                     </td>
                     <td className={bestClass(quote.spreadPrice, best.homeSpread)}>
-                      <b>{quote.spread !== null ? formatSpread(quote.spread) : ''}</b>
-                      {quote.spreadPrice !== null && <em>{formatML(quote.spreadPrice)}</em>}
+                      <b>{quote.spread !== null ? <Signed value={formatSpread(quote.spread)} /> : ''}</b>
+                      {quote.spreadPrice !== null && (
+                        <em>
+                          <Signed value={formatML(quote.spreadPrice)} />
+                        </em>
+                      )}
                     </td>
                     <td>
                       <b>{quote.total !== null ? quote.total : ''}</b>
-                      {quote.overPrice !== null && <em>O {formatML(quote.overPrice)}</em>}
-                      {quote.underPrice !== null && <em>U {formatML(quote.underPrice)}</em>}
+                      {quote.overPrice !== null && (
+                        <em>
+                          O <Signed value={formatML(quote.overPrice)} />
+                        </em>
+                      )}
+                      {quote.underPrice !== null && (
+                        <em>
+                          U <Signed value={formatML(quote.underPrice)} />
+                        </em>
+                      )}
                     </td>
                     <td className={bestClass(quote.awayML, best.awayML)}>
-                      <b>{quote.awayML !== null ? formatML(quote.awayML) : ''}</b>
+                      <b>{quote.awayML !== null ? <Signed value={formatML(quote.awayML)} /> : ''}</b>
                     </td>
                     <td className={bestClass(quote.homeML, best.homeML)}>
-                      <b>{quote.homeML !== null ? formatML(quote.homeML) : ''}</b>
+                      <b>{quote.homeML !== null ? <Signed value={formatML(quote.homeML)} /> : ''}</b>
                     </td>
 
                   </tr>

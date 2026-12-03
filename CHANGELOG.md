@@ -3,6 +3,22 @@
 All notable changes to ESPN Sideline are documented here. Releases follow
 [Semantic Versioning](https://semver.org/).
 
+## [2.18.0] - 2026-12-03
+
+### Added
+
+- Signed numbers read as direction across the whole panel: a plus is blue, a minus is red, wherever a number carries one — the consensus spread and moneyline, every price and line in the book table, the pregame spread on scores and home, NET RTG, and the +/- column in the box score.
+
+### Changed
+
+- Line movement deltas are neutral now. A spread that moved is news, not good or bad, so the +/− on LINE MOVEMENT no longer takes a colour.
+
+### Tests
+
+- Core odds: the away open spread mirrors into the home line.
+- Core odds: a book with no open block leaves every open value empty.
+- Core odds: an empty payload stays quiet instead of throwing.
+
 ## [2.17.0] - 2026-12-03
 
 ### Added
