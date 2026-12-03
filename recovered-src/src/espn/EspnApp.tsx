@@ -25,6 +25,7 @@ import { ToastStack, useAlertPrefs, useFollows, useGameAlerts } from './alerts';
 import { usePanelPrefs } from './panelPrefs';
 import { LIVE_INTERVAL, isDue, pollDelay } from './polling';
 import { useAlertFeed } from './useAlertFeed';
+import { useFavorites } from './favorites';
 
 type Tab = 'home' | 'scores' | 'standings';
 
@@ -163,6 +164,8 @@ export default function EspnApp() {
   const panel = usePanelPrefs();
   const appliedStart = useRef(false);
   const { follows, toggleFollow } = useFollows();
+  // Favorite teams come from the settings page; their games sit at the top.
+  const { ids: favoriteIds } = useFavorites();
   const alertPrefs = useAlertPrefs();
   const alertGames = useAlertFeed(follows, panel.autoRefresh, refreshToken);
   const alerts = useGameAlerts(alertGames, follows, alertPrefs.prefs);
@@ -362,6 +365,7 @@ export default function EspnApp() {
             onOpen={(id) => setGameId(id)}
             onRetry={refresh}
             isToday={isToday(date)}
+            favorites={favoriteIds}
           />
         )}
         {!drill && tab === 'standings' && <StandingsView onTeam={(id) => setTeamId(id)} />}

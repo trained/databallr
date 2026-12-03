@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { teamLogoFor } from './client';
+import { GameCard } from './types';
 
 export const FAVORITES_KEY = 'sideline.favorites.v1';
 export const MAX_FAVORITES = 5;
@@ -103,6 +104,17 @@ export function useFavorites() {
   }, []);
 
   return { ids, toggleFavorite, clearFavorites };
+}
+
+/**
+ * Favorite teams first, everything else in the order the board arrived. The
+ * sort is stable, so nothing else about the list moves.
+ */
+export function pinFavoriteGames(games: GameCard[], favoriteIds: string[]): GameCard[] {
+  if (!favoriteIds.length) return games;
+  const favorites = new Set(favoriteIds);
+  const isFavorite = (game: GameCard) => favorites.has(game.away.id) || favorites.has(game.home.id);
+  return [...games].sort((a, b) => Number(isFavorite(b)) - Number(isFavorite(a)));
 }
 
 function colorOf(team: any): string {

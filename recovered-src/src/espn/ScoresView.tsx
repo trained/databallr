@@ -1,8 +1,9 @@
 import React from 'react';
-import { ChevronRight } from 'lucide-react';
+import { ChevronRight, Star } from 'lucide-react';
 import { GameCard } from './types';
 import { clockLabel, ordinal, withAlpha } from './client';
 import { BoardLine, formatSpread } from './odds';
+import { pinFavoriteGames } from './favorites';
 import { EmptyState, ErrorState, LiveDot, Logo, Signed, SkeletonRows, TeamArt } from './bits';
 
 const LEADER_LABELS: Record<string, string> = {
@@ -24,10 +25,12 @@ function statusText(game: GameCard): string {
 function GameRow({
   game,
   line,
+  favorite,
   onOpen,
 }: {
   game: GameCard;
   line?: BoardLine;
+  favorite?: boolean;
   onOpen: (id: string) => void;
 }) {
   const isPre = game.state === 'pre';
@@ -55,6 +58,15 @@ function GameRow({
           {game.state === 'in' && <LiveDot />}
           {statusText(game)}
         </span>
+        {favorite && (
+          <span
+            title="A favorite team is playing"
+            aria-label="Favorite team"
+            style={{ display: 'inline-flex', alignItems: 'center', marginRight: 'auto', color: '#ffd966' }}
+          >
+            <Star size={9} fill="currentColor" strokeWidth={0} />
+          </span>
+        )}
         {game.note && <span className="e-game-note">{game.note}</span>}
         {showLine && (
           <span className="e-game-line">
@@ -126,6 +138,7 @@ export function ScoresView({
   onOpen,
   onRetry,
   isToday,
+  favorites,
 }: {
   games: GameCard[];
   lines: Record<string, BoardLine>;
@@ -134,6 +147,7 @@ export function ScoresView({
   onOpen: (id: string) => void;
   onRetry: () => void;
   isToday: boolean;
+  favorites?: string[];
 }) {
   if (loading && games.length === 0) {
     return (
@@ -156,10 +170,16 @@ export function ScoresView({
     );
   }
 
+  // Favorite teams (set in Settings) float to the top of whichever group their
+  // game belongs to, so LIVE NOW still leads with what is actually happening.
+  const favoriteIds = favorites || [];
+  const favoriteTeams = new Set(favoriteIds);
+  const isFavorite = (game: GameCard) => favoriteTeams.has(game.away.id) || favoriteTeams.has(game.home.id);
+
   const groups = [
-    { key: 'live', label: 'LIVE NOW', items: games.filter((game) => game.state === 'in') },
-    { key: 'pre', label: 'UPCOMING', items: games.filter((game) => game.state === 'pre') },
-    { key: 'post', label: 'FINAL', items: games.filter((game) => game.state === 'post') },
+    { key: 'live', label: 'LIVE NOW', items: pinFavoriteGames(games.filter((game) => game.state === 'in'), favoriteIds) },
+    { key: 'pre', label: 'UPCOMING', items: pinFavoriteGames(games.filter((game) => game.state === 'pre'), favoriteIds) },
+    { key: 'post', label: 'FINAL', items: pinFavoriteGames(games.filter((game) => game.state === 'post'), favoriteIds) },
   ].filter((group) => group.items.length > 0);
 
   return (
@@ -179,6 +199,7 @@ export function ScoresView({
                 key={game.id}
                 game={game}
                 line={lines[`${game.away.abbr}-${game.home.abbr}`]}
+                favorite={isFavorite(game)}
                 onOpen={onOpen}
               />
             ))}

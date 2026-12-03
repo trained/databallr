@@ -16,6 +16,7 @@ import { GameCard, PlayerLine } from '../recovered-src/src/espn/types';
 import { elapsedUpdated } from '../recovered-src/src/espn/client';
 import { normalizePlays } from '../recovered-src/src/espn/analysis';
 import { sortPlayers, statValue } from '../recovered-src/src/espn/boxSort';
+import { pinFavoriteGames } from '../recovered-src/src/espn/favorites';
 
 const game = (over: Partial<GameCard>, away = '0', home = '0'): GameCard =>
   ({
@@ -335,4 +336,24 @@ test('fanduel: a game that is not on the page has no quote', () => {
     home: { abbr: 'MIA', score: '0', color: '', winner: false, name: 'Heat', location: 'Miami' } as any,
   });
   assert.equal(normalizeFanDuel(fd, card, 1700000000000), null);
+});
+
+test('scores: favorite teams float to the top and nothing else moves', () => {
+  const board = [
+    game({ id: 'a', home: { abbr: 'BOS', score: '0', color: '', winner: false, id: '2' } as any }),
+    game({ id: 'b', away: { abbr: 'NYK', score: '0', color: '', winner: false, id: '20' } as any }),
+    game({ id: 'c', away: { abbr: 'LAL', score: '0', color: '', winner: false, id: '13' } as any }),
+  ];
+  // 13 is a favorite team, so game c leads; a and b keep their order.
+  assert.deepEqual(
+    pinFavoriteGames(board, ['13']).map((entry) => entry.id),
+    ['c', 'a', 'b'],
+  );
+  // Two favorites keep the order they had on the board.
+  assert.deepEqual(
+    pinFavoriteGames(board, ['2', '20']).map((entry) => entry.id),
+    ['a', 'b', 'c'],
+  );
+  // No favorites is the board untouched, same array.
+  assert.equal(pinFavoriteGames(board, []), board);
 });

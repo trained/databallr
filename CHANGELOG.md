@@ -3,6 +3,16 @@
 All notable changes to ESPN Sideline are documented here. Releases follow
 [Semantic Versioning](https://semver.org/).
 
+## [2.21.0] - 2026-12-03
+
+### Added
+
+- Games involving a favorite team float to the top of their section on the SCORES tab, wearing a small gold star. The pin respects the existing grouping, so LIVE NOW still comes before UPCOMING and FINAL, and everything else keeps the order the board arrived in.
+
+### Tests
+
+- Scores: favorite teams float to the top, ties keep their board order, and no favorites leaves the list untouched.
+
 ## [2.20.0] - 2026-12-03
 
 ### Added
