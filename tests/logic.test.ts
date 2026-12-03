@@ -18,6 +18,7 @@ import { normalizePlays, topScorers } from '../recovered-src/src/espn/analysis';
 import { normalizeScoreboard } from '../recovered-src/src/espn/normalize';
 import { sortPlayers, statValue } from '../recovered-src/src/espn/boxSort';
 import { pinFavoriteGames } from '../recovered-src/src/espn/favorites';
+import { readableTeamColor, solid } from '../recovered-src/src/espn/shotColor';
 
 const game = (over: Partial<GameCard>, away = '0', home = '0'): GameCard =>
   ({
@@ -112,6 +113,23 @@ test('odds: a book label names exactly one team', () => {
   assert.equal(matchTeam('Memphis', mem), 'away');
   assert.equal(matchTeam('76ers', mem), 'home');
   assert.equal(matchTeam('', mem), null);
+});
+
+test('a shot chart lifts a team colour the floor can carry', () => {
+  assert.equal(solid('007a33'), '#007a33');
+  assert.equal(solid('123'), '#112233');
+  assert.equal(solid('not a colour'), '#f0b429');
+  // A bright kit keeps the colour it arrived with.
+  assert.equal(readableTeamColor('d91244'), '#d91244');
+  // Brooklyn and San Antonio are literally black; Clippers navy is a shadow.
+  assert.equal(readableTeamColor('000000'), '#a9b8cd');
+  const lifted = readableTeamColor('12173f');
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(lifted.slice(i, i + 2), 16));
+  assert.ok(
+    (Math.max(r, g, b) + Math.min(r, g, b)) / 2 / 255 >= 0.41,
+    `expected a lighter navy, got ${lifted}`,
+  );
+  assert.ok(b > r && b > g, `expected the navy hue to survive, got ${lifted}`);
 });
 
 test('leaders keep both teams, so the away scorer reaches TOP SCORERS', () => {

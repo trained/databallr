@@ -3,6 +3,12 @@
 All notable changes to ESPN Sideline are documented here. Releases follow
 [Semantic Versioning](https://semver.org/).
 
+## [2.24.2] - 2026-12-03
+
+### Fixed
+
+- Shot charts for dark-kitted teams were drawn in the team's raw colour, and ESPN hands out near-black: Brooklyn and San Antonio are literally `000000`, Denver `0e2240`, the Clippers `12173f`. Made shots, the rim ring, the paint tint and the hover card were a black mark on a black court. Marks now take the team's hue lifted to a lightness the floor can carry — Clippers navy reads as indigo — while vivid kits keep their exact colour and a colour with no hue at all becomes a light slate. The court wash and the team chip in the shot-chart toggle follow the same colour, so both teams stay identifiable.
+
 ## [2.24.1] - 2026-12-03
 
 ### Fixed

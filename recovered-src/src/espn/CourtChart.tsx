@@ -4,6 +4,7 @@ import { COURT, COURT_PATHS, ZONE_PATHS, ZONE_ROWS, courtZone, shotDistance, sho
 import { shotSummary } from './analysis';
 import { Logo } from './bits';
 import { BoxTeam, PlayerLine, Shot, TeamInfo, TeamSide } from './types';
+import { hexToRgb, readableTeamColor, tint } from './shotColor';
 
 type HoverState = {
   shot: Shot;
@@ -68,35 +69,6 @@ function shortName(name: string): string {
   return `${parts[0][0]}. ${last}`;
 }
 
-/**
- * Team colours arrive from the feed as bare hex ("007a33"), which is not a CSS
- * colour. Everything on the court leans on this, so it has to give back a real
- * one or the chart falls back to gold whatever team is on screen.
- */
-function solid(color: string, fallback = '#f0b429'): string {
-  const clean = String(color || '')
-    .replace('#', '')
-    .trim();
-  if (/^[0-9a-f]{6}$/i.test(clean)) return `#${clean}`;
-  if (/^[0-9a-f]{3}$/i.test(clean))
-    return `#${clean
-      .split('')
-      .map((c) => c + c)
-      .join('')}`;
-  return fallback;
-}
-
-function hexToRgb(hex: string): [number, number, number] {
-  const clean = solid(hex, '#f0b429').slice(1);
-  const full = clean.length === 3 ? clean.split('').map((c) => c + c).join('') : clean;
-  return [0, 2, 4].map((i) => parseInt(full.slice(i, i + 2), 16)) as [number, number, number];
-}
-
-/** A team colour at a given strength, for washes, paint and rings. */
-function tint(hex: string, alpha: number): string {
-  const [r, g, b] = hexToRgb(hex);
-  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
-}
 
 /**
  * Bands, not a blend: interpolating blue through amber makes every zone a
@@ -207,7 +179,7 @@ export function CourtSvg({
 }) {
   const interactive = Boolean(onHover);
   const uid = useId().replace(/[^a-zA-Z0-9]/g, '');
-  const base = solid(color);
+  const base = readableTeamColor(color);
   const made = shots.filter((shot) => shot.made);
   return (
     <svg
@@ -326,7 +298,7 @@ function ZoneCourt({
 }) {
   const rows = useMemo(() => zoneTable(shots), [shots]);
   const uid = useId().replace(/[^a-zA-Z0-9]/g, '');
-  const base = solid(color);
+  const base = readableTeamColor(color);
   return (
     <svg
       className="e-court is-zones"
@@ -529,7 +501,8 @@ export function ShotChart({
   };
 
   const player = hover ? roster.get(hover.shot.athleteId) : undefined;
-  const color = player?.team.color || team.color;
+  // The pop's accent has to read against the same floor the marks sit on.
+  const color = readableTeamColor(player?.team.color || team.color);
   const stat = (label: string): string => {
     if (!player) return '—';
     const index = player.labels.indexOf(label);
@@ -538,7 +511,7 @@ export function ShotChart({
   const hoverZone = hover ? ZONE_ROWS.find((zone) => zone.id === courtZone(hover.shot)) : undefined;
 
   return (
-    <div className="e-shot" style={{ ['--e-shot-color' as any]: solid(team.color) }}>
+    <div className="e-shot" style={{ ['--e-shot-color' as any]: readableTeamColor(team.color) }}>
       <div className="e-shot-head">
         <div className="e-team-toggle">
           {([['away', away], ['home', home]] as const).map(([key, entry]) => (
@@ -551,7 +524,7 @@ export function ShotChart({
               }}
               type="button"
             >
-              <span className="e-shot-swatch" style={{ background: solid(entry.color) }} />
+              <span className="e-shot-swatch" style={{ background: readableTeamColor(entry.color) }} />
               <span>{entry.abbr}</span>
             </button>
           ))}
