@@ -189,7 +189,6 @@ interface TeamState {
   teamId: string;
   abbr: string;
   onCourt: string[];
-  startSecond: number;
   live: LineupStint;
   stints: LineupStint[];
 }
@@ -202,7 +201,6 @@ function closeStint(state: TeamState, second: number, clip: (value: number) => n
     seconds: Math.max(0, clip(second) - clip(live.startSecond)),
     players: live.players,
   });
-  state.startSecond = second;
   state.live = {
     players: [...state.onCourt],
     startSecond: second,
@@ -219,7 +217,30 @@ function closeStint(state: TeamState, second: number, clip: (value: number) => n
  * The walk: starters from the box score, every substitution closes a stint. This
  * is the shared truth under the lineup tables and the run attribution.
  */
+/**
+ * One walk per payload, shared by everything that needs stints: the lineup
+ * tables, the run attribution, and the empty state in the game view. A panel
+ * render used to walk the same 529-play log six times.
+ */
+const stintCache = new WeakMap<object, Map<number, TeamStints[]>>();
+const lineupCache = new WeakMap<object, Map<string, TeamLineups[]>>();
+
 export function buildStints(payload: any, period?: number): TeamStints[] {
+  const key = period ?? 0;
+  const shareable = payload && typeof payload === 'object';
+  if (shareable) {
+    const perPayload = stintCache.get(payload) || new Map<number, TeamStints[]>();
+    const hit = perPayload.get(key);
+    if (hit) return hit;
+    const built = walkStints(payload, period);
+    perPayload.set(key, built);
+    stintCache.set(payload, perPayload);
+    return built;
+  }
+  return walkStints(payload, period);
+}
+
+function walkStints(payload: any, period?: number): TeamStints[] {
   const box: any[] = asArray(payload?.boxscore?.players);
   const plays: any[] = asArray(payload?.plays);
   if (box.length < 2 || plays.length < 2) return [];
@@ -257,7 +278,6 @@ export function buildStints(payload: any, period?: number): TeamStints[] {
       teamId,
       abbr: String(entry?.team?.abbreviation || '').toUpperCase(),
       onCourt,
-      startSecond: 0,
       stints: [],
       live: {
         players: onCourt,
@@ -344,9 +364,10 @@ export function fiveDuring(
   teamId: string,
   from: number,
   to: number,
-): string[] | null {
+): { players: string[]; share: number } | null {
   const team = teams.find((entry) => entry.teamId === teamId);
   if (!team || team.stints.length === 0) return null;
+  const span = Math.max(1, to - from);
   let best: LineupStint | null = null;
   let bestOverlap = 0;
   team.stints.forEach((stint) => {
@@ -356,10 +377,14 @@ export function fiveDuring(
       best = stint;
     }
   });
-  if (best) return best.players;
   // Runs that start and end on the same possession have no overlap to measure.
-  const atEnd = team.stints.filter((stint) => stint.startSecond <= to).pop();
-  return atEnd ? atEnd.players : null;
+  if (!best) {
+    const atEnd = team.stints.filter((stint) => stint.startSecond <= to).pop();
+    return atEnd ? { players: atEnd.players, share: 1 } : null;
+  }
+  // A run that crosses a substitution belongs to more than one five; the share
+  // says how much of it the listed group actually played.
+  return { players: best.players, share: Math.min(1, bestOverlap / span) };
 }
 
 function aggregate(stints: LineupStint[], size: number): LineupUnit[] {
@@ -394,7 +419,22 @@ function aggregate(stints: LineupStint[], size: number): LineupUnit[] {
 
 export function buildLineups(payload: any, period?: number, size = 5): TeamLineups[] {
   const unitSize = Math.max(2, Math.min(5, Math.round(size) || 5));
-  return buildStints(payload, period).map((team) => ({
+  const key = `${period ?? 0}|${unitSize}`;
+  const shareable = payload && typeof payload === 'object';
+  if (shareable) {
+    const perPayload = lineupCache.get(payload) || new Map<string, TeamLineups[]>();
+    const hit = perPayload.get(key);
+    if (hit) return hit;
+    const built = buildLineupsFrom(buildStints(payload, period), unitSize);
+    perPayload.set(key, built);
+    lineupCache.set(payload, perPayload);
+    return built;
+  }
+  return buildLineupsFrom(buildStints(payload, period), unitSize);
+}
+
+function buildLineupsFrom(teams: TeamStints[], unitSize: number): TeamLineups[] {
+  return teams.map((team) => ({
     teamId: team.teamId,
     abbr: team.abbr,
     units: aggregate(team.stints, unitSize),

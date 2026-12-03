@@ -36,15 +36,18 @@ function buildFacts(run: ScoringRun): string {
   return parts.join(' · ');
 }
 
-function RunBuild({ run, compact = false }: { run: ScoringRun; compact?: boolean }) {
+function RunBuild({ run }: { run: ScoringRun }) {
   const facts = buildFacts(run);
   const lineup = (run.lineup || []).filter(Boolean);
+  // A run that crossed a substitution belongs to more than one five; the label
+  // says so rather than implying one group did all of it.
+  const partial = typeof run.lineupShare === 'number' && run.lineupShare > 0 && run.lineupShare < 0.85;
   return (
     <>
       {facts && <span className="e-pulse-build">{facts}</span>}
       {lineup.length === 5 && (
-        <span className={`e-pulse-five${compact ? ' is-compact' : ''}`}>
-          <i>WITH</i>
+        <span className="e-pulse-five">
+          <i>{partial ? 'MOSTLY WITH' : 'WITH'}</i>
           <b>{lineup.join(' · ')}</b>
         </span>
       )}
@@ -56,7 +59,9 @@ export function GamePulseCard({ pulse, live = true }: { pulse: GamePulse; live?:
   if (!pulse.current && !pulse.biggest) return null;
   const biggest = pulse.biggest;
   const current = pulse.current;
-  const rows = pulse.runs.filter((run) => run !== current);
+  // The runs list is the biggest and latest, minus whatever is already shown
+  // above it: enrichment returns one object per run, so identity works.
+  const rows = pulse.runs.filter((run) => run !== current && run !== biggest);
   return (
     <div className="e-pulse">
       <div className={`e-pulse-top${current ? '' : ' is-solo'}`}>
@@ -83,12 +88,12 @@ export function GamePulseCard({ pulse, live = true }: { pulse: GamePulse; live?:
       </div>
       {rows.length > 1 && (
         <ol className="e-pulse-list">
-          {rows.slice(1, 4).map((run, index) => (
+          {rows.slice(0, 3).map((run, index) => (
             <li key={`${run.teamId}-${run.startPeriod}-${run.startClock}-${index}`}>
               <span className="e-pulse-dot" style={{ background: readableTeamColor(run.color) }} />
               <b>{runLabel(run)}</b>
               <span>{spanOf(run)}</span>
-              <RunBuild run={run} compact />
+              <RunBuild run={run} />
             </li>
           ))}
         </ol>

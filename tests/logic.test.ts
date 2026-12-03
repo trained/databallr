@@ -25,6 +25,7 @@ import { normalizeRuns } from '../recovered-src/src/espn/factors';
 import { boxColumns, normalizeScoreboard } from '../recovered-src/src/espn/normalize';
 import {
   buildLineups,
+  buildStints,
   gameSecond,
   lineupRatings,
   periodBounds,
@@ -887,6 +888,83 @@ test('runs: a scoring run knows its trips, its stops and its five', () => {
   // Two opponent misses inside the run are two stops.
   assert.equal(run.stops, 2);
   assert.deepEqual(run.lineup, ['A11', 'A12', 'A13', 'A14', 'A15']);
+});
+
+test('runs: a putback is one trip, not two', () => {
+  const athlete = (id: string) => ({ starter: true, athlete: { id, shortName: `A${id}` } });
+  const roster = (ids: string[]) => ({ statistics: [{ athletes: ids.map(athlete) }] });
+  const play = (id: string, clock: string, kind: string, points: number, away: number) => ({
+    id,
+    period: { number: 1 },
+    clock: { displayValue: clock },
+    type: { text: kind },
+    shootingPlay: kind !== 'Offensive Rebound',
+    pointsAttempted: kind === 'Offensive Rebound' ? 0 : 2,
+    scoringPlay: points > 0,
+    scoreValue: points,
+    team: { id: '1' },
+    awayScore: away,
+    homeScore: 0,
+  });
+  const payload = {
+    boxscore: {
+      teams: [
+        { homeAway: 'away', team: { id: '1', abbreviation: 'AAA', color: '1d428a' } },
+        { homeAway: 'home', team: { id: '2', abbreviation: 'BBB', color: 'c8102e' } },
+      ],
+      players: [
+        { team: { id: '1', abbreviation: 'AAA' }, ...roster(['11', '12', '13', '14', '15']) },
+        { team: { id: '2', abbreviation: 'BBB' }, ...roster(['21', '22', '23', '24', '25']) },
+      ],
+    },
+    plays: [
+      play('0', '12:00', 'Missed Shot', 0, 0),
+      play('1', '11:00', 'Missed Shot', 0, 0),
+      play('2', '10:58', 'Offensive Rebound', 0, 0),
+      play('3', '10:55', 'Made Shot', 2, 2),
+      play('4', '10:20', 'Made Shot', 2, 4),
+    ],
+  };
+
+  const run = normalizeRuns(payload).current!;
+  assert.equal(run.points, 4);
+  // Miss, rebound and putback are the same trip; the last bucket is the second.
+  assert.equal(run.possessions, 2);
+  assert.equal(Number((run.points / run.possessions!).toFixed(2)), 2);
+});
+
+test('lineups: one payload is walked once, however many views ask', () => {
+  const payload = {
+    boxscore: {
+      teams: [
+        { homeAway: 'away', team: { id: '1', abbreviation: 'AAA', color: '1d428a' } },
+        { homeAway: 'home', team: { id: '2', abbreviation: 'BBB', color: 'c8102e' } },
+      ],
+      players: [
+        {
+          team: { id: '1', abbreviation: 'AAA' },
+          statistics: [
+            {
+              athletes: ['11', '12', '13', '14', '15'].map((id) => ({
+                starter: true,
+                athlete: { id, shortName: `A${id}` },
+              })),
+            },
+          ],
+        },
+      ],
+    },
+    plays: [{ id: '0', period: { number: 1 }, clock: { displayValue: '12:00' } }],
+  };
+
+  const first = buildStints(payload);
+  assert.equal(buildStints(payload), first);
+  assert.equal(normalizeRuns(payload) && buildStints(payload), first);
+  // A different payload is a different walk, not a stale one.
+  const other = { ...payload, plays: [...payload.plays] };
+  assert.notEqual(buildStints(other), first);
+  // Five and two-man boards come off the same walk.
+  assert.equal(buildLineups(payload).length, buildLineups(payload, undefined, 2).length);
 });
 
 test('momentum: a win-prob point carries the play that moved it', () => {

@@ -3,6 +3,18 @@
 All notable changes to ESPN Sideline are documented here. Releases follow
 [Semantic Versioning](https://semver.org/).
 
+## [2.29.1] - 2026-12-03
+
+### Fixed
+
+- A run that included an offensive rebound counted the putback as a second trip, which inflated its trips and made its points per possession read low. Own rebounds now un-end the trip they belong to, the same rule the lineup ratings use.
+- The live run could appear twice in the GamePulse list, and its five was labelled as if one group played a run that crossed a substitution; runs are now collected by identity and a split run reads "most with".
+- The momentum readout no longer indexes past the win-probability series if a poll returns a shorter one.
+
+### Changed
+
+- One stint walk per payload, shared by the lineup tables, the run attribution and the game view, instead of walking the same log up to six times per render.
+
 ## [2.29.0] - 2026-12-03
 
 ### Added

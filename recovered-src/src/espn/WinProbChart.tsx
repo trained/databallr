@@ -43,7 +43,8 @@ export function WinProbChart({
     }
   }
 
-  const shown = hover ?? peak;
+  // The feed can shrink between polls; never index past the array.
+  const shown = Math.max(0, Math.min(last, hover ?? peak));
   const point = points[shown];
   const previous = shown > 0 ? points[shown - 1] : null;
   const swing = previous ? point.homePct - previous.homePct : null;
@@ -115,7 +116,7 @@ export function WinProbChart({
           {hover !== null ? (
             <>
               <line x1={x(hover)} x2={x(hover)} y1="0" y2={H} className="e-wp-guide" vectorEffect="non-scaling-stroke" />
-              <circle cx={x(hover)} cy={y(points[hover].homePct)} r="3" fill="#fff" />
+              <circle cx={x(hover)} cy={y(points[Math.min(last, hover)].homePct)} r="3" fill="#fff" />
             </>
           ) : (
             <circle cx={W - 1.5} cy={y(current)} r="2.2" fill="#fff" />

@@ -295,6 +295,9 @@ export interface ScoringRun {
   stops?: number;
   /** Short names of the five on the floor for most of the run. */
   lineup?: string[];
+  /** How much of the run that five actually played, 0-1: a run across a sub is
+   * one group's majority, not a five that stayed out there. */
+  lineupShare?: number;
 }
 
 export interface SeasonFactors {

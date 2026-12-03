@@ -271,39 +271,62 @@ export function normalizeRuns(payload: any): GamePulse {
   const all = pending ? [...closed, pending] : [...closed];
   const ranked = all.slice().sort((a, b) => b.points - a.points);
 
-  // How a run was built: trips it took, trips it stopped, who was on the floor.
+  // How a run was built: trips it took, trips it stopped, and the five that
+  // played most of it. One pass over the log fills every window, and each run
+  // is enriched exactly once so the view can dedupe by identity.
   const stints = buildStints(payload);
   const names = new Map(stints.map((team) => [team.teamId, team.names]));
-  const enrich = (run: RunWindow): ScoringRun => {
-    const from = Math.min(run.from, run.to);
-    const to = Math.max(run.from, run.to);
-    let possessions = 0;
-    let tripsAgainst = 0;
-    let scoredAgainst = 0;
-    plays.forEach((play: any) => {
-      const second = gameSecond(play?.period?.number, play?.clock?.displayValue);
-      if (second < from || second > to) return;
-      const teamId = String(play?.team?.id || '');
-      if (!teamId) return;
-      const trip = possessionDelta(play);
-      if (trip <= 0) return;
-      if (teamId === run.teamId) {
-        possessions += trip;
-        return;
+  const interesting = [pending, ranked[0], ...ranked.slice(0, 3)].filter((run): run is RunWindow => Boolean(run));
+  const windows = [...new Set(interesting)];
+  const bounds = new Map(windows.map((run) => [run, { from: Math.min(run.from, run.to), to: Math.max(run.from, run.to) }]));
+  const totals = new Map(windows.map((run) => [run, { for: 0, against: 0, scoredAgainst: 0 }]));
+
+  plays.forEach((play: any) => {
+    const trip = possessionDelta(play);
+    if (trip === 0) return;
+    const teamId = String(play?.team?.id || '');
+    if (!teamId) return;
+    const second = gameSecond(play?.period?.number, play?.clock?.displayValue);
+    const scoring = Boolean(play?.scoringPlay);
+    windows.forEach((run) => {
+      const span = bounds.get(run)!;
+      if (second < span.from || second > span.to) return;
+      const bucket = totals.get(run)!;
+      if (teamId === run.teamId) bucket.for += trip;
+      else {
+        // An offensive rebound is a -1 delta: it un-ends a trip for its side,
+        // so it has to land in the same bucket as the putback did.
+        bucket.against += trip;
+        if (scoring) bucket.scoredAgainst += trip;
       }
-      tripsAgainst += trip;
-      if (Boolean(play?.scoringPlay)) scoredAgainst += trip;
     });
-    const five = fiveDuring(stints, run.teamId, from, to);
+  });
+
+  const enriched = new Map<RunWindow, ScoringRun>();
+  const enrich = (run: RunWindow): ScoringRun => {
+    const cached = enriched.get(run);
+    if (cached) return cached;
+    const span = bounds.get(run)!;
+    const bucket = totals.get(run) || { for: 0, against: 0, scoredAgainst: 0 };
+    const five = fiveDuring(stints, run.teamId, span.from, span.to);
     const lookup = names.get(run.teamId) || {};
-    const { from: _from, to: _to, ...rest } = run;
-    return {
-      ...rest,
-      seconds: Math.max(0, to - from),
-      possessions: Number(possessions.toFixed(1)),
-      stops: Math.max(0, Math.round(tripsAgainst - scoredAgainst)),
-      lineup: five ? five.map((id) => lookup[id] || '') : [],
+    const result: ScoringRun = {
+      teamId: run.teamId,
+      abbr: run.abbr,
+      color: run.color,
+      points: run.points,
+      startClock: run.startClock,
+      startPeriod: run.startPeriod,
+      endClock: run.endClock,
+      endPeriod: run.endPeriod,
+      seconds: Math.max(0, span.to - span.from),
+      possessions: Number(Math.max(0, bucket.for).toFixed(1)),
+      stops: Math.max(0, Math.round(bucket.against - bucket.scoredAgainst)),
+      lineup: five ? five.players.map((id) => lookup[id] || '') : [],
+      lineupShare: five ? Number(five.share.toFixed(2)) : 0,
     };
+    enriched.set(run, result);
+    return result;
   };
 
   return {
