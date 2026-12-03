@@ -4,7 +4,7 @@
 
 **Data from ESPN's public endpoints, book pages and prediction markets. No account, no payment, no API key, no tracking.**
 
-**Version 2.29.2** · Manifest V3 · Chromium 120+ · [Release notes](CHANGELOG.md)
+**Version 2.29.3** · Manifest V3 · Chromium 120+ · [Release notes](CHANGELOG.md)
 
 Sideline turns the space beside the game into a live control room: scores, win probability, shot maps, six-factor rates, play-by-play, box scores and market lines — without leaving the tab you're watching.
 
@@ -56,13 +56,13 @@ There is no banner: the tabs sit at the top of the panel, and refresh, auto-refr
 - **Live score flashes** — a score that moves pulses and floats the points above it, so the panel tells you what changed
 - **Game pulse** — scoring runs with how they were built: the clock it took, trips used, points per possession, opponent stops, and the five on the floor for it
 - **Momentum** — ESPN win probability with biggest lead, lead changes and time ahead, and a readout under the chart: peak swing at rest, and on hover (or arrow keys) the clock, score, both probabilities, the swing and the play that moved it
-- **Shot chart** — makes and misses by zone, in the selected team's colours: the floor wash, the paint, the made dots and the legend all follow the team, with its logo translucent behind the action. Hover or focus a shot for the shooter's headshot, result, period, clock, zone, distance and game totals
+- **Shot chart** — makes and misses by zone, in the selected team's colours: the floor wash, the paint, the made dots and the legend all follow the team, with its logo translucent behind the action. Hover a shot for the shooter's headshot, result, period, clock, zone, distance and game totals; the chart is one keyboard stop, with arrow keys stepping through attempts and Shift for ten at a time
 - **Shot lab filters** — pick a shooter, dim everything but assisted or blocked attempts, and switch to a zone map shaded by FG%
 - **Zone table** — Rim, Paint, Mid, Corner 3 and Above-break 3 with makes, attempts, FG% and shot share, next to a shooting line for the night (FG, points and eFG%)
 - **Chart export** — download the chart as a PNG or copy it to the clipboard
 - **Six factors** — per-100 offensive rating, defensive rating, net rating, effective field-goal percentage, turnover rate and offensive-rebound rate, for both teams
 - **Season profile** — the same factors across a team's season, with league ranks and a basic-feed fallback
-- **Box score and team stats** — per-player lines you can sort by any column (tap a header for high-to-low, again for low-to-high, again for the lineup order), DNP handling and team comparison bars
+- **Box score and team stats** — per-player lines you can sort by any column (tap a header for high-to-low, again for low-to-high, again for the lineup order), DNP handling and team comparison bars. Rows open the player card by click or Enter, and the card takes focus, keeps Tab inside itself and hands focus back when it closes
 - **Lineups** — every group ESPN's starters and substitution log can reconstruct, at 2, 3, 4 or 5 men, with minutes and OFF/DEF/NET per 100 possessions, a quarter window, sortable columns and player filters to see what the groups they share actually do together
 - **Play-by-play** — the latest possessions as team-tinted tiles that slide in as they arrive; hover (or focus) one for the player's headshot, his line so far, the points on the play and the run it belongs to
 - **Player cards** — tonight's line led by points, rebounds and assists, season averages in their own block, a live badge when the player is on the floor, shooting splits and a player-specific shot chart
@@ -164,7 +164,7 @@ Works best in a recent Chrome or Edge (Chromium 120+). The panel is designed for
 
 ## Version and updates
 
-Current release: **2.29.2** · [Changelog](CHANGELOG.md) · [Release process](docs/RELEASING.md)
+Current release: **2.29.3** · [Changelog](CHANGELOG.md) · [Release process](docs/RELEASING.md)
 
 Sideline follows semantic versioning. Chrome Web Store installs update automatically after a new version is published and reviewed. Unpacked installs do not update themselves — pull the latest repository and click **Reload** on `chrome://extensions`. There is no background update service.
 

@@ -151,6 +151,10 @@ export async function requestJson<T = any>(url: string, ttl: number, force = fal
   }
   const hit = cache.get(url);
   if (!force && hit && Date.now() - hit.at < ttl) {
+    // Re-insert so the eviction below drops the least recently used entry, not
+    // the first one ever cached.
+    cache.delete(url);
+    cache.set(url, hit);
     return hit.data as T;
   }
   const flying = inflight.get(url);

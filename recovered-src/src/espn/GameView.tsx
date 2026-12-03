@@ -149,6 +149,14 @@ function BoxTable({
             <tr
               key={player.id}
               className={player.played ? '' : 'is-dnp'}
+              tabIndex={0}
+              role="button"
+              aria-label={`Open ${player.name}'s player card`}
+              onKeyDown={(event) => {
+                if (event.key !== 'Enter' && event.key !== ' ') return;
+                event.preventDefault();
+                event.currentTarget.click();
+              }}
               onClick={() =>
                 onPlayer({
                   id: player.id,
@@ -403,13 +411,14 @@ export function GameView({
     setTab(next);
     requestAnimationFrame(() => {
       const dock = dockRef.current;
-      const panel = document.getElementById('game-tabpanel');
+      // Not the `panel` prefs beside it: this is the tab's scroll anchor.
+      const tabPanel = document.getElementById('game-tabpanel') || document.querySelector('[role="tabpanel"]');
       const main = dock?.closest('.e-main') as HTMLElement | null;
-      if (!dock || !panel || !main) return;
+      if (!dock || !tabPanel || !main) return;
       // The dock is sticky, so use the panel's layout position rather than the
       // dock's current viewport position. This also pulls a deep scroll up to
       // the start of the new tab.
-      const panelTop = panel.getBoundingClientRect().top - main.getBoundingClientRect().top + main.scrollTop;
+      const panelTop = tabPanel.getBoundingClientRect().top - main.getBoundingClientRect().top + main.scrollTop;
       main.scrollTo({ top: Math.max(0, panelTop - dock.offsetHeight), behavior: 'smooth' });
     });
   };

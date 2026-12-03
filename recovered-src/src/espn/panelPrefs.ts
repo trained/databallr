@@ -65,7 +65,7 @@ function storage(): any {
   }
 }
 
-function sanitize(value: unknown): PanelPrefs {
+export function sanitize(value: unknown): PanelPrefs {
   if (!value || typeof value !== 'object') return DEFAULTS;
   const entry = value as Record<string, unknown>;
   return {

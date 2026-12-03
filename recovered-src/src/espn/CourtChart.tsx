@@ -181,13 +181,39 @@ export function CourtSvg({
   const uid = useId().replace(/[^a-zA-Z0-9]/g, '');
   const base = readableTeamColor(color);
   const made = shots.filter((shot) => shot.made);
+  // One tab stop for the whole chart, steered with the arrow keys: a finished
+  // game has 150+ attempts and tabbing through each dot is unusable.
+  const svgRef = useRef<SVGSVGElement | null>(null);
+  const [cursor, setCursor] = useState(0);
+  const activeDot = Math.min(cursor, Math.max(0, shots.length - 1));
   return (
     <svg
       className={`e-court${interactive ? ' is-interactive' : ''}${hoveredId ? ' is-hovering' : ''}`}
       viewBox={`0 0 ${COURT.width} ${COURT.depth}`}
       preserveAspectRatio="xMidYMid meet"
-      role="img"
-      aria-label={label || `${shots.length} shot attempts`}
+      role={interactive ? 'group' : 'img'}
+      aria-label={
+        interactive
+          ? `${label || `${shots.length} shot attempts`}. Use the arrow keys to step through them.`
+          : label || `${shots.length} shot attempts`
+      }
+      ref={svgRef}
+      onKeyDown={
+        interactive
+          ? (event) => {
+              const step = event.shiftKey ? 10 : 1;
+              let next = activeDot;
+              if (event.key === 'ArrowRight' || event.key === 'ArrowDown') next = Math.min(shots.length - 1, activeDot + step);
+              else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') next = Math.max(0, activeDot - step);
+              else if (event.key === 'Home') next = 0;
+              else if (event.key === 'End') next = shots.length - 1;
+              else return;
+              event.preventDefault();
+              setCursor(next);
+              svgRef.current?.querySelector<SVGElement>(`[data-shot="${next}"]`)?.focus();
+            }
+          : undefined
+      }
     >
       <CourtDefs uid={uid} color={base} />
       <rect width={COURT.width} height={COURT.depth} fill={`url(#${uid}-floor)`} />
@@ -211,7 +237,7 @@ export function CourtSvg({
           })}
         </g>
       )}
-      {shots.map((shot) => {
+      {shots.map((shot, index) => {
         const { cx, cy } = shotPoint(shot);
         const active = hoveredId === shot.id;
         const muted = (Boolean(hoveredId) && !active) || Boolean(dimIds?.has(shot.id));
@@ -227,7 +253,8 @@ export function CourtSvg({
                 muted ? ' is-muted' : ''
               }`}
               style={shot.made ? { fill: base } : undefined}
-              tabIndex={interactive ? 0 : undefined}
+              data-shot={index}
+              tabIndex={interactive ? (index === activeDot ? 0 : -1) : undefined}
               role={interactive ? 'img' : undefined}
               aria-label={
                 interactive
@@ -237,7 +264,14 @@ export function CourtSvg({
                   : undefined
               }
               onMouseEnter={interactive ? (event) => onHover?.(shot, event.currentTarget) : undefined}
-              onFocus={interactive ? (event) => onHover?.(shot, event.currentTarget) : undefined}
+              onFocus={
+                interactive
+                  ? (event) => {
+                      setCursor(index);
+                      onHover?.(shot, event.currentTarget);
+                    }
+                  : undefined
+              }
               onMouseLeave={interactive ? () => onHover?.(null) : undefined}
               onBlur={interactive ? () => onHover?.(null) : undefined}
             />

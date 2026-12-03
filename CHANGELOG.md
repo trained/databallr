@@ -3,6 +3,21 @@
 All notable changes to ESPN Sideline are documented here. Releases follow
 [Semantic Versioning](https://semver.org/).
 
+## [2.29.3] - 2026-12-03
+
+### Fixed
+
+- The shot chart was one tab stop per attempt — 100 of them on a normal game. It is now a single stop with arrow keys (Shift for ten at a time, Home/End for the ends), and each step still opens the attempt's scouting card.
+- Box-score rows opened the player card on click only. They are now focusable buttons that answer Enter and Space.
+- The player card took `aria-modal` without honouring it: focus now moves into the card, Tab stays inside, and closing returns focus to the row that opened it.
+- A Kalshi market with no posted bid or ask no longer borrows an old last trade as a live price.
+- The cached request map evicted the first URL ever fetched instead of the least recently used one.
+- Table headers carried a sticky rule that could never take effect inside the horizontal scroll wrapper.
+
+### Changed
+
+- A player's panel preferences are covered by the test suite, since the two lineup selects are validated there.
+
 ## [2.29.2] - 2026-12-03
 
 ### Fixed

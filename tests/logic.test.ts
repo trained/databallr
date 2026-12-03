@@ -22,6 +22,7 @@ import {
   topScorers,
 } from '../recovered-src/src/espn/analysis';
 import { normalizeRuns } from '../recovered-src/src/espn/factors';
+import { sanitize } from '../recovered-src/src/espn/panelPrefs';
 import { boxColumns, normalizeScoreboard } from '../recovered-src/src/espn/normalize';
 import {
   buildLineups,
@@ -931,6 +932,27 @@ test('runs: a putback is one trip, not two', () => {
   // Miss, rebound and putback are the same trip; the last bucket is the second.
   assert.equal(run.possessions, 2);
   assert.equal(Number((run.points / run.possessions!).toFixed(2)), 2);
+});
+
+test('prefs: a stored panel setting is validated before it is used', () => {
+  // A stale or hand-edited store must fall back, not leak into the ratings.
+  const junk = sanitize({
+    startView: 'nowhere',
+    gameTab: 'shots',
+    autoRefresh: 'yes',
+    lineupPad: 999,
+    lineupMinSeconds: 'lots',
+  });
+  assert.equal(junk.startView, 'home');
+  assert.equal(junk.gameTab, 'shots');
+  assert.equal(junk.autoRefresh, true);
+  assert.equal(junk.lineupPad, 8);
+  assert.equal(junk.lineupMinSeconds, 0);
+
+  const kept = sanitize({ lineupPad: 16, lineupMinSeconds: 120 });
+  assert.equal(kept.lineupPad, 16);
+  assert.equal(kept.lineupMinSeconds, 120);
+  assert.equal(sanitize(null).lineupPad, 8);
 });
 
 test('lineups: one payload is walked once, however many views ask', () => {

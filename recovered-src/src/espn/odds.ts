@@ -571,8 +571,11 @@ export function normalizeKalshi(payload: any, card: GameCard, updatedAt: number)
     const bid = num(market.yes_bid_dollars);
     const ask = num(market.yes_ask_dollars);
     const last = num(market.last_price_dollars);
-    // A 0 bid against a 1 ask means nobody has posted: no quote, not a 50/50.
-    const price = bid !== null && ask !== null && bid > 0 && ask < 1 ? (bid + ask) / 2 : last;
+    // A 0 bid against a 1 ask means nobody has posted: no quote, not a 50/50,
+    // and a last trade from hours ago is not a live price either.
+    const posted = bid !== null && ask !== null && bid > 0 && ask < 1;
+    const quoted = bid !== null || ask !== null;
+    const price = posted ? (bid! + ask!) / 2 : quoted ? last : null;
     if (price === null || price <= 0 || price >= 1) return;
     if (side === 'away') awayPct = price * 100;
     else homePct = price * 100;

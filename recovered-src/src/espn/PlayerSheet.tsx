@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ExternalLink, X } from 'lucide-react';
 import { ENDPOINTS, TTL, espnJson, fmtNum, fmtPct, withAlpha } from './client';
 import { normalizeBio, normalizePlayerSeason } from './normalize';
@@ -210,6 +210,36 @@ export function PlayerSheet({ target, onClose }: { target: PlayerTarget; onClose
     };
   }, [onClose]);
 
+  // aria-modal promises the panel behind is inert, so the card has to take
+  // focus, keep Tab inside it, and hand focus back to the row that opened it.
+  const sheetRef = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    const opener = document.activeElement as HTMLElement | null;
+    const node = sheetRef.current;
+    node?.querySelector<HTMLElement>('.e-sheet-close')?.focus();
+    const trap = (event: KeyboardEvent) => {
+      if (event.key !== 'Tab' || !node) return;
+      const items = [...node.querySelectorAll<HTMLElement>('button, a[href], [tabindex]:not([tabindex="-1"])')].filter(
+        (el) => !el.hasAttribute('disabled') && el.offsetParent !== null,
+      );
+      if (!items.length) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      } else if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      }
+    };
+    node?.addEventListener('keydown', trap);
+    return () => {
+      node?.removeEventListener('keydown', trap);
+      if (opener && document.contains(opener)) opener.focus();
+    };
+  }, []);
+
   useEffect(() => {
     let cancelled = false;
     setLoading(true);
@@ -273,6 +303,8 @@ export function PlayerSheet({ target, onClose }: { target: PlayerTarget; onClose
       <div
         className={`e-sheet${target.game?.state === 'in' ? ' is-live' : ''}`}
         onClick={(event) => event.stopPropagation()}
+        ref={sheetRef}
+        tabIndex={-1}
         role="dialog"
         aria-modal="true"
         aria-label={`${identity.name} player card`}
