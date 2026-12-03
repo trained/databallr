@@ -4,7 +4,7 @@
 
 **Data from ESPN's public endpoints. No account, no payment, no API key, no tracking.**
 
-**Version 2.8.0** · Manifest V3 · Chromium 120+ · [Release notes](CHANGELOG.md)
+**Version 2.9.0** · Manifest V3 · Chromium 120+ · [Release notes](CHANGELOG.md)
 
 Sideline turns the space beside the game into a live control room: scores, win probability, shot maps, six-factor rates, play-by-play, box scores and market lines — without leaving the tab you're watching.
 
@@ -30,6 +30,8 @@ Every live or finished game is split into five sticky tabs:
 
 Only the active panel is mounted, the tab deck stays pinned under the scoreboard, and switching tabs pulls the new panel back under the deck. Pregame games keep a compact matchup-and-line page.
 
+There is no banner: the tabs sit at the top of the panel, and refresh, auto-refresh and Settings live behind one menu button beside them.
+
 ### Follow the slate
 
 - Live, upcoming and final games on one dashboard
@@ -39,6 +41,7 @@ Only the active panel is mounted, the tab deck stays pinned under the scoreboard
 
 ### Understand the game
 
+- **Live score flashes** — a score that moves pulses and floats the points above it, so the panel tells you what changed
 - **Game pulse** — live scoring runs and the biggest swing of the night
 - **Momentum** — ESPN win probability with biggest lead, lead changes and time ahead
 - **Shot chart** — makes and misses by zone; hover or focus a shot for the shooter's headshot, result, period, clock, zone, distance and game totals
@@ -110,7 +113,7 @@ Works best in a recent Chrome or Edge (Chromium 120+). The panel is designed for
 
 ## Version and updates
 
-Current release: **2.8.0** · [Changelog](CHANGELOG.md) · [Release process](docs/RELEASING.md)
+Current release: **2.9.0** · [Changelog](CHANGELOG.md) · [Release process](docs/RELEASING.md)
 
 Sideline follows semantic versioning. Chrome Web Store installs update automatically after a new version is published and reviewed. Unpacked installs do not update themselves — pull the latest repository and click **Reload** on `chrome://extensions`. There is no background update service.
 

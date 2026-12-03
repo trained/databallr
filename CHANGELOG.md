@@ -3,6 +3,17 @@
 All notable changes to ESPN Sideline are documented here. Releases follow
 [Semantic Versioning](https://semver.org/).
 
+## [2.9.0] - 2026-12-03
+
+### Changed
+
+- The panel no longer has a top banner: the ESPN mark, the wordmark and the live pill are gone, so the tabs and the dashboard sit at the very top. Refresh, auto-refresh and Settings now live behind one menu button beside the tabs, and the Settings page header is plain text.
+- Every shooter on the SHOTS tab is reachable: the chip row wraps onto extra lines instead of hiding players past the right edge.
+
+### Added
+
+- A score that moves while a game is live now flashes the team's score and floats the points (`+2`, `+3`) above it, and the hero catches a slow sheen while the game runs.
+
 ## [2.8.0] - 2026-12-03
 
 ### Added

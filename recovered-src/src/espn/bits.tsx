@@ -1,13 +1,5 @@
 import React from 'react';
 
-export function EspnMark({ className = '' }: { className?: string }) {
-  return (
-    <span className={`e-mark ${className}`} aria-label="ESPN">
-      <span className="e-mark-text">ESPN</span>
-    </span>
-  );
-}
-
 export function Logo({
   src,
   alt = '',

@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight, RefreshCw, Settings } from 'lucide-react';
+import { ChevronDown, ChevronLeft, ChevronRight, RefreshCw, Settings, SlidersHorizontal } from 'lucide-react';
 import {
   ENDPOINTS,
   TTL,
@@ -14,7 +14,7 @@ import {
 import { normalizeScoreboard } from './normalize';
 import { useBoardLines } from './useOdds';
 import { GameCard, PlayerTarget } from './types';
-import { EspnMark, LiveDot } from './bits';
+import { LiveDot } from './bits';
 import { ScoresView } from './ScoresView';
 import { GameView } from './GameView';
 import { StandingsView } from './StandingsView';
@@ -42,6 +42,109 @@ function UpdatedClock({ at }: { at: number | null }) {
 
   if (!at) return null;
   return <>Updated {elapsedUpdated(at, now)}</>;
+}
+
+/**
+ * The panel's only chrome: refresh, auto-refresh and a way into Settings, kept
+ * behind one button so the dashboard opens straight onto data.
+ */
+function PanelMenu({
+  liveCount,
+  autoRefresh,
+  onToggleAuto,
+  onRefresh,
+  onSettings,
+}: {
+  liveCount: number;
+  autoRefresh: boolean;
+  onToggleAuto: () => void;
+  onRefresh: () => void;
+  onSettings: () => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const wrap = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (event: MouseEvent) => {
+      if (wrap.current && !wrap.current.contains(event.target as Node)) setOpen(false);
+    };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setOpen(false);
+    };
+    document.addEventListener('mousedown', onDown);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', onDown);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [open]);
+
+  return (
+    <div className={`e-panel-menu${open ? ' is-open' : ''}`} ref={wrap}>
+      <button
+        className="e-menu-btn"
+        type="button"
+        onClick={() => setOpen((value) => !value)}
+        aria-expanded={open}
+        aria-haspopup="menu"
+        aria-label="Panel settings"
+        title="Refresh and settings"
+      >
+        <Settings size={13} />
+        <ChevronDown size={10} className="e-menu-chevron" />
+      </button>
+      {open && (
+        <div className="e-menu-pop" role="menu" aria-label="Panel settings">
+          <div className="e-menu-head">
+            <span>PANEL</span>
+            {liveCount > 0 && (
+              <em className="e-menu-live">
+                <LiveDot />
+                {liveCount} live
+              </em>
+            )}
+          </div>
+          <button
+            type="button"
+            role="menuitem"
+            className="e-menu-item"
+            onClick={() => {
+              onRefresh();
+              setOpen(false);
+            }}
+          >
+            <RefreshCw size={12} />
+            <span>Refresh now</span>
+          </button>
+          <button
+            type="button"
+            role="menuitemcheckbox"
+            aria-checked={autoRefresh}
+            className={`e-menu-item${autoRefresh ? ' is-on' : ''}`}
+            onClick={onToggleAuto}
+          >
+            <span>Auto-refresh</span>
+            <span className="e-switch" aria-hidden="true">
+              <span />
+            </span>
+          </button>
+          <button
+            type="button"
+            role="menuitem"
+            className="e-menu-item"
+            onClick={() => {
+              onSettings();
+              setOpen(false);
+            }}
+          >
+            <SlidersHorizontal size={12} />
+            <span>All settings…</span>
+          </button>
+        </div>
+      )}
+    </div>
+  );
 }
 
 export default function EspnApp() {
@@ -149,27 +252,6 @@ export default function EspnApp() {
 
   return (
     <div className="e-app">
-      <header className="e-top">
-        <div className="e-top-left">
-          <EspnMark />
-          <span className="e-league">SIDELINE</span>
-        </div>
-        <div className="e-top-right">
-          {!drill && tab !== 'standings' && liveCount > 0 && (
-            <span className="e-live-pill">
-              <LiveDot />
-              {liveCount} LIVE
-            </span>
-          )}
-          <button className="e-icon-btn" onClick={refresh} type="button" aria-label="Refresh data" title="Refresh">
-            <RefreshCw size={14} />
-          </button>
-          <button className="e-icon-btn" onClick={openSettings} type="button" aria-label="Settings" title="Settings">
-            <Settings size={14} />
-          </button>
-        </div>
-      </header>
-
       {!drill && (
         <nav className="e-tabbar">
           <button
@@ -196,11 +278,20 @@ export default function EspnApp() {
           >
             STANDINGS
           </button>
-          {tab !== 'standings' && (
-            <span className="e-tabbar-meta">
-              <UpdatedClock at={updatedAt} />
-            </span>
-          )}
+          <div className="e-tabbar-right">
+            {tab !== 'standings' && (
+              <span className="e-tabbar-meta">
+                <UpdatedClock at={updatedAt} />
+              </span>
+            )}
+            <PanelMenu
+              liveCount={liveCount}
+              autoRefresh={panel.autoRefresh}
+              onToggleAuto={() => panel.setAutoRefresh(!panel.autoRefresh)}
+              onRefresh={refresh}
+              onSettings={openSettings}
+            />
+          </div>
         </nav>
       )}
 

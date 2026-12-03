@@ -252,6 +252,32 @@ export function GameView({
     return seed || null;
   }, [data, gameId, seed]);
 
+  // A score that jumps while the game is live gets a flash and a floating "+2".
+  const prevScore = useRef<{ away: number; home: number } | null>(null);
+  const [bump, setBump] = useState<{ id: number; away: number; home: number } | null>(null);
+  const scoreSig = card ? `${card.away.score}|${card.home.score}|${card.state}` : '';
+
+  useEffect(() => {
+    if (!card) return;
+    const away = Number(card.away.score) || 0;
+    const home = Number(card.home.score) || 0;
+    const before = prevScore.current;
+    prevScore.current = { away, home };
+    if (!before || card.state !== 'in') return;
+    const dAway = away - before.away;
+    const dHome = home - before.home;
+    // A jump of more than one possession means the first read was stale, not a basket.
+    if (dAway > 5 || dHome > 5 || (dAway <= 0 && dHome <= 0)) return;
+    const stamp = Date.now();
+    setBump({ id: stamp, away: Math.max(0, dAway), home: Math.max(0, dHome) });
+    const timer = window.setTimeout(() => {
+      setBump((current) => (current && current.id === stamp ? null : current));
+    }, 2300);
+    return () => window.clearTimeout(timer);
+  }, [scoreSig]);
+
+  const bumpKey = (side: 'away' | 'home') => (bump && bump[side] ? `${side}-${bump.id}` : `${side}-rest`);
+
   const box = useMemo<BoxTeam[]>(() => (data ? normalizeBoxscore(data) : []), [data]);
   const compare = useMemo<CompareRow[]>(() => (data ? normalizeCompare(data) : []), [data]);
   const shots = useMemo(() => (data ? normalizeShots(data) : []), [data]);
@@ -313,7 +339,7 @@ export function GameView({
   return (
     <div className="e-game-view">
       <section
-        className={`e-hero${card.state === 'post' ? ' is-final' : ''}`}
+        className={`e-hero${card.state === 'post' ? ' is-final' : ''}${card.state === 'in' ? ' is-live' : ''}`}
         style={{
           backgroundImage: `linear-gradient(130deg, ${withAlpha(card.away.color, 0.85)} 0%, #0b0b0d 46%, ${withAlpha(
             card.home.color,
@@ -346,8 +372,12 @@ export function GameView({
             <span className="e-hero-abbr">{card.away.abbr}</span>
             <span className="e-hero-record">{card.away.record}</span>
             {!isPre && (
-              <span className={`e-hero-team-score${card.away.winner ? ' is-win' : ''}`}>
+              <span
+                key={bumpKey('away')}
+                className={`e-hero-team-score${card.away.winner ? ' is-win' : ''}${bump && bump.away ? ' is-bumped' : ''}`}
+              >
                 {card.away.score || '–'}
+                {bump && bump.away ? <em className="e-score-bump">+{bump.away}</em> : null}
               </span>
             )}
           </div>
@@ -371,8 +401,12 @@ export function GameView({
             <span className="e-hero-abbr">{card.home.abbr}</span>
             <span className="e-hero-record">{card.home.record}</span>
             {!isPre && (
-              <span className={`e-hero-team-score${card.home.winner ? ' is-win' : ''}`}>
+              <span
+                key={bumpKey('home')}
+                className={`e-hero-team-score${card.home.winner ? ' is-win' : ''}${bump && bump.home ? ' is-bumped' : ''}`}
+              >
                 {card.home.score || '–'}
+                {bump && bump.home ? <em className="e-score-bump">+{bump.home}</em> : null}
               </span>
             )}
           </div>

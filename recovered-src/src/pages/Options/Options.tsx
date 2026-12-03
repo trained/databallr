@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Bell, ChevronDown, ExternalLink, Plus, RefreshCw, SlidersHorizontal, Star, X } from 'lucide-react';
 import { ENDPOINTS, TTL, clockLabel, dateHeading, espnJson, ordinal } from '@/espn/client';
 import { AlertItem, AlertKind } from '@/espn/types';
-import { EspnMark, Logo } from '@/espn/bits';
+import { Logo } from '@/espn/bits';
 import { ALERT_META, ToastStack, previewAlert, useAlertPrefs } from '@/espn/alerts';
 import { GAME_SECTIONS, HOME_SECTIONS, sectionOn, useSectionPrefs } from '@/espn/prefs';
 import type { FavoriteNextGame, FavoriteTeam } from '@/espn/favorites';
@@ -467,7 +467,6 @@ export default function Options({ title }: { title?: string }) {
     <div className="s-wrap">
       <header className="s-head">
         <div className="s-brand">
-          <EspnMark />
           <div>
             <h1>
               Sideline settings
