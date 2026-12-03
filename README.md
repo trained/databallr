@@ -4,14 +4,14 @@
 
 **Data from ESPN's public endpoints. No account, no payment, no API key, no tracking.**
 
-**Version 2.10.0** · Manifest V3 · Chromium 120+ · [Release notes](CHANGELOG.md)
+**Version 2.11.0** · Manifest V3 · Chromium 120+ · [Release notes](CHANGELOG.md)
 
 Sideline turns the space beside the game into a live control room: scores, win probability, shot maps, six-factor rates, play-by-play, box scores and market lines — without leaving the tab you're watching.
 
 It is an unofficial fan project built on ESPN's public endpoints. No account, no API key, no separate server.
 
 <p align="center">
-  <img src="docs/screenshots/hero.webp" width="920" alt="ESPN Sideline side panel beside a live NBA broadcast, showing the MEM–PHI game view, game pulse and momentum">
+  <img src="docs/screenshots/hero.png" width="920" alt="ESPN Sideline side panel showing the MEM–DET game view with game pulse and momentum, next to the shot lab for the same game">
 </p>
 
 ## What it does
@@ -25,7 +25,7 @@ Every live or finished game is split into five sticky tabs:
 | **GAME** | Game pulse (scoring runs, biggest lead, lead changes, time ahead) and momentum (win probability, biggest lead) |
 | **SHOTS** | Shot lab: shooter chips, shots or shaded-zones view, assisted and blocked filters, a five-zone table, PNG/copy export, a scouting card on every attempt, plus six-factor rates |
 | **STATS** | Box score for either team and a side-by-side team comparison |
-| **PLAYS** | The latest possessions with score, clock and scoring runs |
+| **PLAYS** | Team-tinted play tiles with clock, score and points, and a hover line for the player involved |
 | **LINE** | Closing spread, total and moneyline, book comparison, fair price and edges |
 
 Only the active panel is mounted, the tab deck stays pinned under the scoreboard, and switching tabs pulls the new panel back under the deck. Pregame games keep a compact matchup-and-line page.
@@ -51,7 +51,7 @@ There is no banner: the tabs sit at the top of the panel, and refresh, auto-refr
 - **Six factors** — per-100 offensive rating, defensive rating, net rating, effective field-goal percentage, turnover rate and offensive-rebound rate, for both teams
 - **Season profile** — the same factors across a team's season, with league ranks and a basic-feed fallback
 - **Box score and team stats** — per-player lines, DNP handling, team comparison bars
-- **Play-by-play** — the latest possessions, scoring side and run context
+- **Play-by-play** — the latest possessions as team-tinted tiles that slide in as they arrive; hover (or focus) one for the player's headshot, his line so far, the points on the play and the run it belongs to
 - **Player cards** — tonight's line led by points, rebounds and assists, season averages in their own block, a live badge when the player is on the floor, shooting splits and a player-specific shot chart
 - **Markets** — spread, total, moneyline, book prices and consensus fair value
 
@@ -78,24 +78,26 @@ Alerts are computed locally from scoreboard deltas and shown as compact toasts i
 
 ## Screenshots
 
-| Home dashboard | Game deck |
-| --- | --- |
-| ![Home dashboard with live game, spotlight and rest of slate](docs/screenshots/home.png) | ![Game view with five sticky tabs](docs/screenshots/game-tabs.png) |
+Every shot below is the real panel at 320 px, rendered against live ESPN data.
 
-| Shot chart + scouting card | Box score |
+| Home dashboard | Shot lab |
 | --- | --- |
-| ![Shot chart with player scouting card](docs/screenshots/shot-hover.png) | ![Box score inside the STATS tab](docs/screenshots/stats.png) |
+| ![Home dashboard with the live slate, spotlight, top scorers and league snapshot](docs/screenshots/home.png) | ![Shot lab with shooter chips, the half court and the five-zone table](docs/screenshots/shots.png) |
 
-| Play-by-play | Closing line |
+| Game deck | Closing line |
 | --- | --- |
-| ![Play-by-play inside the PLAYS tab](docs/screenshots/plays.png) | ![Closing line inside the LINE tab](docs/screenshots/line.png) |
+| ![Game view with the hero score, game pulse and win-probability momentum](docs/screenshots/game.png) | ![Closing spread, total, moneyline and fair price inside the LINE tab](docs/screenshots/line.png) |
 
-| Season profile | In-panel alerts |
+| Play-by-play | Box score |
 | --- | --- |
-| ![Team season profile with six factors and roster](docs/screenshots/season-factors.png) | ![Alert toasts in the side panel](docs/screenshots/alerts.png) |
+| ![Play tiles with a hover line showing the player, his stats and the run](docs/screenshots/plays.png) | ![Box score inside the STATS tab](docs/screenshots/stats.png) |
 
 <p align="center">
-  <img src="docs/screenshots/settings-favorites.png" width="760" alt="Sideline settings: alerts, favorite teams with the custom dark team picker, panel defaults and dashboard blocks">
+  <img src="docs/screenshots/player.png" width="330" alt="Player card with a live badge, tonight's line and the season averages beneath it">
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/settings.png" width="760" alt="Sideline settings: alerts, favorite teams with the custom dark team picker, panel preferences and dashboard blocks">
 </p>
 
 ## Install
@@ -107,13 +109,13 @@ Sideline is a Manifest V3 extension for Chromium browsers. The built extension i
 3. Turn on **Developer mode**.
 4. Choose **Load unpacked** and select the repository folder — the folder that contains `manifest.json`.
 5. Pin **ESPN Sideline** to the toolbar and click the icon. The side panel opens.
-6. Use the gear icon in the panel for Settings.
+6. Use the settings menu beside the panel tabs for Settings.
 
 Works best in a recent Chrome or Edge (Chromium 120+). The panel is designed for narrow widths and fits a 320 px side panel without horizontal overflow.
 
 ## Version and updates
 
-Current release: **2.10.0** · [Changelog](CHANGELOG.md) · [Release process](docs/RELEASING.md)
+Current release: **2.11.0** · [Changelog](CHANGELOG.md) · [Release process](docs/RELEASING.md)
 
 Sideline follows semantic versioning. Chrome Web Store installs update automatically after a new version is published and reviewed. Unpacked installs do not update themselves — pull the latest repository and click **Reload** on `chrome://extensions`. There is no background update service.
 

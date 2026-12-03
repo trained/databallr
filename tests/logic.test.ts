@@ -5,6 +5,7 @@ import { IDLE_INTERVAL, LIVE_INTERVAL, isDue, pollDelay } from '../recovered-src
 import { OddsQuote, buildConsensus, coverFlags, formatML, formatSpread, matchTeam } from '../recovered-src/src/espn/odds';
 import { GameCard } from '../recovered-src/src/espn/types';
 import { elapsedUpdated } from '../recovered-src/src/espn/client';
+import { normalizePlays } from '../recovered-src/src/espn/analysis';
 
 const game = (over: Partial<GameCard>, away = '0', home = '0'): GameCard =>
   ({
@@ -106,4 +107,26 @@ test('updated label counts in hundredths', () => {
   assert.equal(elapsedUpdated(at, at + 10), '0.01s ago');
   assert.equal(elapsedUpdated(at, at + 20), '0.02s ago');
   assert.equal(elapsedUpdated(at, at + 1_230), '1.23s ago');
+});
+
+test('plays: points come from ESPN scoreValue and runs belong to the scoring play', () => {
+  const payload = {
+    plays: [
+      { id: '1', text: 'A makes layup', scoringPlay: true, scoreValue: 2, awayScore: 2, homeScore: 0, team: { id: '29' }, period: { number: 1 }, clock: { displayValue: '11:40' } },
+      { id: '2', text: 'A misses jumper', scoringPlay: false, awayScore: 2, homeScore: 0, team: { id: '29' }, period: { number: 1 }, clock: { displayValue: '11:10' } },
+      { id: '3', text: 'A makes three', scoringPlay: true, scoreValue: 3, awayScore: 5, homeScore: 0, team: { id: '29' }, period: { number: 1 }, clock: { displayValue: '10:40' }, participants: [{ athlete: { id: '4594326' } }] },
+      { id: '4', text: 'H makes free throw', scoringPlay: true, scoreValue: 1, awayScore: 5, homeScore: 1, team: { id: '8' }, period: { number: 1 }, clock: { displayValue: '10:10' } },
+    ],
+  };
+  const rows = normalizePlays(payload, 10);
+  assert.deepEqual(
+    rows.map((row) => [row.id, row.points, row.runPoints, row.runCount]),
+    [
+      ['4', 1, 0, 0],
+      ['3', 3, 5, 2],
+      ['2', 0, 0, 0],
+      ['1', 2, 0, 0],
+    ],
+  );
+  assert.equal(rows[1].playerId, '4594326');
 });

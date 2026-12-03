@@ -195,6 +195,15 @@ export interface PlayRow {
   homeScore: number;
   scoring: boolean;
   teamId: string;
+  /** The athlete ESPN credits with the play, when it names one. */
+  playerId: string;
+  /** ESPN's own label for the play, e.g. "Free Throw - 1 of 2". */
+  kind: string;
+  /** Points on the play, read from the score change rather than ESPN's scoreValue. */
+  points: number;
+  /** Consecutive scoring by the same team, ending on this play. */
+  runPoints: number;
+  runCount: number;
 }
 
 export interface MomentumFacts {

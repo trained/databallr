@@ -87,20 +87,52 @@ export function normalizeWinProb(payload: any): WinProbPoint[] {
 }
 
 export function normalizePlays(payload: any, limit = 10): PlayRow[] {
-  return asArray(payload?.plays)
-    .filter((play: any) => String(play?.text || '').trim())
-    .slice(-limit)
-    .reverse()
-    .map((play: any) => ({
-      id: String(play.id || ''),
-      text: String(play.text || ''),
-      clock: String(play.clock?.displayValue || ''),
-      period: Number(play.period?.number || 0),
-      awayScore: Number(play.awayScore || 0),
-      homeScore: Number(play.homeScore || 0),
-      scoring: Boolean(play.scoringPlay),
-      teamId: String(play.team?.id || ''),
-    }));
+  const all = asArray(payload?.plays).filter((play: any) => String(play?.text || '').trim());
+  const rows: PlayRow[] = [];
+  let prevTotal = 0;
+  let runTeam = '';
+  let runPoints = 0;
+  let runCount = 0;
+  // Walk forward so each play can carry the points it produced and the run it belongs to.
+  for (const play of all) {
+    const awayScore = Number(play?.awayScore || 0);
+    const homeScore = Number(play?.homeScore || 0);
+    const total = awayScore + homeScore;
+    const teamId = String(play?.team?.id || '');
+    const scoring = Boolean(play?.scoringPlay);
+    // ESPN repeats the running score on most plays, so trust its scoreValue first.
+    const stated = Number(play?.scoreValue);
+    const points = !scoring ? 0 : Number.isFinite(stated) && stated > 0 ? stated : Math.max(0, total - prevTotal);
+    prevTotal = Math.max(prevTotal, total);
+    if (scoring && points > 0 && teamId) {
+      if (teamId === runTeam) {
+        runPoints += points;
+        runCount += 1;
+      } else {
+        runTeam = teamId;
+        runPoints = points;
+        runCount = 1;
+      }
+    }
+    const runBelongsHere = scoring && points > 0 && runCount > 1;
+    rows.push({
+      id: String(play?.id || ''),
+      text: String(play?.text || ''),
+      clock: String(play?.clock?.displayValue || ''),
+      period: Number(play?.period?.number || 0),
+      awayScore,
+      homeScore,
+      scoring,
+      teamId,
+      playerId: String(play?.participants?.[0]?.athlete?.id || ''),
+      kind: String(play?.type?.text || ''),
+      points,
+      // A miss inherits whatever run came before it; only the scoring play owns the run.
+      runPoints: runBelongsHere ? runPoints : 0,
+      runCount: runBelongsHere ? runCount : 0,
+    });
+  }
+  return rows.slice(-limit).reverse();
 }
 
 function statMap(team: any): Record<string, string> {

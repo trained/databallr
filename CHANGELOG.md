@@ -3,6 +3,15 @@
 All notable changes to ESPN Sideline are documented here. Releases follow
 [Semantic Versioning](https://semver.org/).
 
+## [2.11.0] - 2026-12-03
+
+### Changed
+
+- Play-by-play is now a stack of team-tinted play tiles: clock, team, points and score along the top and the play underneath, with away plays on the left and home plays on the right. Tiles slide in as plays arrive.
+- Hovering or focusing a tile opens the player's headshot, his line for the game so far, the points on the play and the run it belongs to.
+- The feed keeps 18 plays instead of 12, so recent scoring stays in view through a run of dead balls.
+- README screenshots were regenerated at panel width from the real UI, and the old composite hero was replaced with a two-panel shot.
+
 ## [2.10.0] - 2026-12-03
 
 ### Changed

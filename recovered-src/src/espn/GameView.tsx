@@ -283,7 +283,7 @@ export function GameView({
   const shots = useMemo(() => (data ? normalizeShots(data) : []), [data]);
   const winProb = useMemo(() => (data ? normalizeWinProb(data) : []), [data]);
   const momentum = useMemo(() => (data ? normalizeMomentum(data) : null), [data]);
-  const plays = useMemo(() => (data ? normalizePlays(data, 12) : []), [data]);
+  const plays = useMemo(() => (data ? normalizePlays(data, 18) : []), [data]);
   const injuries = useMemo(() => (data ? normalizeInjuries(data) : []), [data]);
   const series = useMemo(() => (data ? normalizeSeries(data) : null), [data]);
   const factors = useMemo(() => (data ? normalizeFactors(data) : []), [data]);
@@ -716,7 +716,7 @@ export function GameView({
                 <section className="e-block">
                   <SectionLabel right={<span className="e-meta">LATEST</span>}>PLAY BY PLAY</SectionLabel>
                   <div className="e-card">
-                    <PlaysFeed plays={plays} away={card.away} home={card.home} />
+                    <PlaysFeed plays={plays} away={card.away} home={card.home} box={box} />
                   </div>
                 </section>
               ) : (
