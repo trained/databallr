@@ -1,4 +1,4 @@
-# ESPN Sideline
+# Sideline
 
 **A second-screen NBA dashboard that lives in your browser's side panel.**
 
