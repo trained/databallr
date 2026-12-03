@@ -11,9 +11,10 @@ import {
   matchTeam,
   normalizeCoreOdds,
 } from '../recovered-src/src/espn/odds';
-import { GameCard } from '../recovered-src/src/espn/types';
+import { GameCard, PlayerLine } from '../recovered-src/src/espn/types';
 import { elapsedUpdated } from '../recovered-src/src/espn/client';
 import { normalizePlays } from '../recovered-src/src/espn/analysis';
+import { sortPlayers, statValue } from '../recovered-src/src/espn/boxSort';
 
 const game = (over: Partial<GameCard>, away = '0', home = '0'): GameCard =>
   ({
@@ -200,4 +201,62 @@ test('core odds: a book with no open block leaves every open value empty', () =>
 test('core odds: an empty payload is quiet, not a crash', () => {
   const { quotes, moves } = normalizeCoreOdds(undefined, 1700000000000);
   assert.deepEqual([quotes.length, moves.length], [0, 0]);
+});
+
+test('box sort: a column reads minutes, shooting and plain numbers', () => {
+  assert.equal(statValue('29:20'), 29 + 20 / 60);
+  assert.equal(statValue('4-10'), 4);
+  assert.equal(statValue('+12'), 12);
+  assert.equal(statValue('−9'), -9);
+  assert.equal(statValue('12'), 12);
+  assert.equal(statValue(''), null);
+  assert.equal(statValue('–'), null);
+});
+
+test('box sort: high to low, then low to high, with the bench last', () => {
+  const labels = ['PLAYER', 'MIN', 'PTS'];
+  const player = (name: string, pts: string, played = true): PlayerLine => ({
+    id: name,
+    name,
+    shortName: name,
+    headshot: '',
+    jersey: '',
+    position: 'G',
+    starter: false,
+    played,
+    // ESPN's stats array lines up with the labels, PLAYER and all.
+    stats: [name, '10:00', pts],
+  });
+  const roster = [player('a', '4'), player('b', '22'), player('c', '9'), player('dnp', '–', false)];
+
+  assert.deepEqual(
+    sortPlayers(roster, labels, { column: 'PTS', dir: 'desc' }).map((p) => p.name),
+    ['b', 'c', 'a', 'dnp'],
+  );
+  assert.deepEqual(
+    sortPlayers(roster, labels, { column: 'PTS', dir: 'asc' }).map((p) => p.name),
+    ['a', 'c', 'b', 'dnp'],
+  );
+  // No sort keeps the lineup order the box score arrived in.
+  assert.deepEqual(sortPlayers(roster, labels, null).map((p) => p.name), ['a', 'b', 'c', 'dnp']);
+});
+
+test('box sort: a column the table does not show leaves the order alone', () => {
+  const labels = ['PLAYER', 'PTS'];
+  const player = (name: string, pts: string): PlayerLine => ({
+    id: name,
+    name,
+    shortName: name,
+    headshot: '',
+    jersey: '',
+    position: 'G',
+    starter: false,
+    played: true,
+    stats: [name, pts],
+  });
+  const roster = [player('a', '4'), player('b', '22')];
+  assert.deepEqual(
+    sortPlayers(roster, labels, { column: 'REB', dir: 'desc' }).map((p) => p.name),
+    ['a', 'b'],
+  );
 });

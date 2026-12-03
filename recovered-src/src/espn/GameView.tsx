@@ -13,6 +13,7 @@ import {
 import { ENDPOINTS, TTL, espnJson, ordinal, withAlpha } from './client';
 import { boxColumns, normalizeBoxscore, normalizeCompare, normalizeScoreboard } from './normalize';
 import { BoxTeam, CompareRow, GameCard, PlayerTarget } from './types';
+import { SortState, sortPlayers } from './boxSort';
 import { EmptyState, ErrorState, LiveDot, Logo, SectionLabel, Signed, Skeleton, SkeletonRows, TeamArt } from './bits';
 import { OddsPanel } from './OddsPanel';
 import { ShotChart } from './CourtChart';
@@ -82,24 +83,51 @@ function Linescore({ card }: { card: GameCard }) {
 function BoxTable({
   boxTeam,
   onPlayer,
+  sort,
+  onSort,
 }: {
   boxTeam: BoxTeam;
   onPlayer: (player: PlayerTarget) => void;
+  sort: SortState;
+  onSort: (column: string) => void;
 }) {
   const columns = boxColumns(boxTeam.labels);
+  const rows = useMemo(
+    () => sortPlayers(boxTeam.players, boxTeam.labels, sort),
+    [boxTeam.players, boxTeam.labels, sort],
+  );
   return (
     <div className="e-table-wrap">
       <table className="e-table e-box-table">
         <thead>
           <tr>
             <th className="e-col-name">PLAYER</th>
-            {columns.map((column) => (
-              <th key={column}>{column}</th>
-            ))}
+            {columns.map((column) => {
+              const active = sort?.column === column ? sort.dir : null;
+              return (
+                <th
+                  key={column}
+                  className={`e-sort${active ? ` is-${active}` : ''}`}
+                  onClick={() => onSort(column)}
+                  onKeyDown={(event) => {
+                    if (event.key === 'Enter' || event.key === ' ') {
+                      event.preventDefault();
+                      onSort(column);
+                    }
+                  }}
+                  tabIndex={0}
+                  aria-sort={active === 'desc' ? 'descending' : active === 'asc' ? 'ascending' : 'none'}
+                  title={`Sort by ${column}`}
+                >
+                  {column}
+                  <i className="e-sort-caret" aria-hidden="true" />
+                </th>
+              );
+            })}
           </tr>
         </thead>
         <tbody>
-          {boxTeam.players.map((player) => (
+          {rows.map((player) => (
             <tr
               key={player.id}
               className={player.played ? '' : 'is-dnp'}
@@ -203,6 +231,14 @@ export function GameView({
   const [reload, setReload] = useState(0);
   const [view, setView] = useState<'box' | 'stats'>('box');
   const [boxIndex, setBoxIndex] = useState(0);
+  // High to low first, then low to high, then back to the lineup order.
+  const [sort, setSort] = useState<SortState>(null);
+  const toggleSort = (column: string) =>
+    setSort((current) => {
+      if (!current || current.column !== column) return { column, dir: 'desc' };
+      if (current.dir === 'desc') return { column, dir: 'asc' };
+      return null;
+    });
   const [tab, setTab] = useState<GameTabId>('game');
   const dockRef = useRef<HTMLDivElement>(null);
   const appliedDefaultTab = useRef(false);
@@ -676,10 +712,12 @@ export function GameView({
                       <>
                         <div className="e-box-caption">
                           <span>PLAYER</span>
-                          <span>Tap a player · swipe for all columns</span>
+                          <span>Tap a column to sort · tap a player for his night</span>
                         </div>
                         <BoxTable
                           boxTeam={activeBox}
+                          sort={sort}
+                          onSort={toggleSort}
                           onPlayer={(player) =>
                             onPlayer({
                               ...player,

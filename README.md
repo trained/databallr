@@ -4,7 +4,7 @@
 
 **Data from ESPN's public endpoints. No account, no payment, no API key, no tracking.**
 
-**Version 2.18.0** · Manifest V3 · Chromium 120+ · [Release notes](CHANGELOG.md)
+**Version 2.19.0** · Manifest V3 · Chromium 120+ · [Release notes](CHANGELOG.md)
 
 Sideline turns the space beside the game into a live control room: scores, win probability, shot maps, six-factor rates, play-by-play, box scores and market lines — without leaving the tab you're watching.
 
@@ -28,7 +28,7 @@ Every live or finished game is split into five sticky tabs:
 | --- | --- |
 | **GAME** | Game pulse (scoring runs, biggest lead, lead changes, time ahead) and momentum (win probability, biggest lead) |
 | **SHOTS** | Shot lab: shooter chips, shots or shaded-zones view, assisted and blocked filters, a five-zone table, PNG/copy export, a scouting card on every attempt, plus six-factor rates |
-| **STATS** | Box score for either team and a side-by-side team comparison |
+| **STATS** | Box score for either team, sortable by any column, and a side-by-side team comparison |
 | **PLAYS** | Team-coloured play tiles with the team's logo tilted behind, clock, score and points, and a hover line for the player involved |
 | **LINE** | Spread, total and moneyline with fair price, open-to-now line movement, the injury report, a book-by-book table with hold, and prediction markets |
 
@@ -57,7 +57,7 @@ There is no banner: the tabs sit at the top of the panel, and refresh, auto-refr
 - **Chart export** — download the chart as a PNG or copy it to the clipboard
 - **Six factors** — per-100 offensive rating, defensive rating, net rating, effective field-goal percentage, turnover rate and offensive-rebound rate, for both teams
 - **Season profile** — the same factors across a team's season, with league ranks and a basic-feed fallback
-- **Box score and team stats** — per-player lines, DNP handling, team comparison bars
+- **Box score and team stats** — per-player lines you can sort by any column (tap a header for high-to-low, again for low-to-high, again for the lineup order), DNP handling and team comparison bars
 - **Play-by-play** — the latest possessions as team-tinted tiles that slide in as they arrive; hover (or focus) one for the player's headshot, his line so far, the points on the play and the run it belongs to
 - **Player cards** — tonight's line led by points, rebounds and assists, season averages in their own block, a live badge when the player is on the floor, shooting splits and a player-specific shot chart
 - **Markets** — spread, total, moneyline, book prices and consensus fair value
@@ -122,7 +122,7 @@ Works best in a recent Chrome or Edge (Chromium 120+). The panel is designed for
 
 ## Version and updates
 
-Current release: **2.18.0** · [Changelog](CHANGELOG.md) · [Release process](docs/RELEASING.md)
+Current release: **2.19.0** · [Changelog](CHANGELOG.md) · [Release process](docs/RELEASING.md)
 
 Sideline follows semantic versioning. Chrome Web Store installs update automatically after a new version is published and reviewed. Unpacked installs do not update themselves — pull the latest repository and click **Reload** on `chrome://extensions`. There is no background update service.
 

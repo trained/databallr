@@ -3,6 +3,18 @@
 All notable changes to ESPN Sideline are documented here. Releases follow
 [Semantic Versioning](https://semver.org/).
 
+## [2.19.0] - 2026-12-03
+
+### Added
+
+- The box score sorts: tap any column header (PTS, REB, AST, MIN, FG, +/−) for high-to-low, tap it again for low-to-high, and once more to go back to the lineup order. The active column wears a caret, headers work from the keyboard, and players who did not play stay at the bottom whichever way the column runs.
+
+### Tests
+
+- Box sort: a cell reads minutes as a clock, shooting as made-attempted and everything else as a plain number.
+- Box sort: descending, ascending and unsorted orders with the bench last.
+- Box sort: a column the table does not show leaves the order alone.
+
 ## [2.18.0] - 2026-12-03
 
 ### Added
