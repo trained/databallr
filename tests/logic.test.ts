@@ -18,7 +18,7 @@ import { normalizePlays, topScorers } from '../recovered-src/src/espn/analysis';
 import { normalizeScoreboard } from '../recovered-src/src/espn/normalize';
 import { sortPlayers, statValue } from '../recovered-src/src/espn/boxSort';
 import { pinFavoriteGames } from '../recovered-src/src/espn/favorites';
-import { readableTeamColor, solid } from '../recovered-src/src/espn/shotColor';
+import { readableTeamColor, solid, teamInkOnLight } from '../recovered-src/src/espn/shotColor';
 
 const game = (over: Partial<GameCard>, away = '0', home = '0'): GameCard =>
   ({
@@ -130,6 +130,17 @@ test('a shot chart lifts a team colour the floor can carry', () => {
     `expected a lighter navy, got ${lifted}`,
   );
   assert.ok(b > r && b > g, `expected the navy hue to survive, got ${lifted}`);
+});
+
+test('a pale card keeps a dark kit and deepens a bright one', () => {
+  // A black or navy kit already reads on the pale alert card.
+  assert.equal(teamInkOnLight('000000'), '#000000');
+  assert.equal(teamInkOnLight('12173f'), '#12173f');
+  // Warriors gold would wash out on white, so it is deepened but stays gold.
+  const gold = teamInkOnLight('ffc72c');
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(gold.slice(i, i + 2), 16));
+  assert.ok((Math.max(r, g, b) + Math.min(r, g, b)) / 2 / 255 <= 0.53, `expected a deeper gold, got ${gold}`);
+  assert.ok(r > b, `expected the gold hue, got ${gold}`);
 });
 
 test('leaders keep both teams, so the away scorer reaches TOP SCORERS', () => {

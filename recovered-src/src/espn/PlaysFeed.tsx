@@ -2,6 +2,7 @@ import React from 'react';
 import { ordinal, withAlpha } from './client';
 import { TeamArt } from './bits';
 import { BoxTeam, PlayRow, TeamSide } from './types';
+import { readableTeamColor } from './shotColor';
 
 type PlayActor = {
   name: string;
@@ -63,8 +64,10 @@ export function PlaysFeed({
               className={`e-play-tile${play.scoring ? ' is-score' : ''}${side ? (isAway ? ' is-away' : ' is-home') : ' is-neutral'}`}
               style={
                 {
-                  '--play-color': side?.color || '#7a889d',
-                  '--play-tint': withAlpha(side?.color || '#7a889d', play.scoring ? 0.5 : 0.34),
+                  // The edge and tint mark which team scored, so a black kit has
+                  // to be lifted or the tile loses its side.
+                  '--play-color': readableTeamColor(side?.color || '#7a889d'),
+                  '--play-tint': withAlpha(readableTeamColor(side?.color || '#7a889d'), play.scoring ? 0.5 : 0.34),
                   animationDelay: `${Math.min(index, 8) * 40}ms`,
                 } as React.CSSProperties
               }

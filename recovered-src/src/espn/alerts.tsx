@@ -3,6 +3,7 @@ import { Flag, Flame, Play, TrendingUp, X, Zap } from 'lucide-react';
 import { AlertItem, AlertKind, GameCard } from './types';
 import { playAlertSound } from './sound';
 import { AlertSnapshot, DEFAULT_ALERT_PREFS, computeAlerts } from './alertRules';
+import { teamInkOnLight } from './shotColor';
 
 const STORE_KEY = 'sideline.follows.v1';
 export const ALERT_PREFS_KEY = 'sideline.alerts.v1';
@@ -224,7 +225,7 @@ function Toast({
   const Icon = KIND_ICONS[item.kind] || Flag;
 
   return (
-    <div className={`e-toast is-${item.kind}`} style={{ ['--e-toast-color' as any]: item.color }}>
+    <div className={`e-toast is-${item.kind}`} style={{ ['--e-toast-color' as any]: teamInkOnLight(item.color) }}>
       <span className="e-toast-stripe" />
       <span className="e-toast-icon" aria-hidden="true">
         <Icon size={15} />

@@ -4,6 +4,7 @@ import { ENDPOINTS, TTL, directJson, espnJson, headshotFor, withAlpha } from './
 import { normalizeRoster, normalizeTeam } from './normalize';
 import { PlayerTarget, RosterPlayer, SeasonFactors, TeamInfo } from './types';
 import { EmptyState, ErrorState, Logo, SectionLabel, SkeletonRows } from './bits';
+import { readableTeamColor } from './shotColor';
 import { nbaSeasonYear, normalizeSeasonFactors, opponentPpgFromStandings, seasonLabelFor } from './factors';
 import { SeasonFactorsCard } from './SeasonFactors';
 
@@ -101,7 +102,8 @@ export function TeamView({
     };
   }, [teamId, seasonAttempt]);
 
-  const color = team?.color || '1d1f24';
+  // A hero washed in Brooklyn black is a black hero; lift it to the kit's hue.
+  const color = readableTeamColor(team?.color || '1d1f24');
 
   return (
     <div className="e-team-view">

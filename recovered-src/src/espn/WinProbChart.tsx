@@ -1,5 +1,6 @@
 import React, { useId } from 'react';
 import { TeamSide, WinProbPoint } from './types';
+import { readableTeamColor } from './shotColor';
 
 const W = 300;
 const H = 74;
@@ -46,8 +47,8 @@ export function WinProbChart({
             <rect x="0" y={H / 2} width={W} height={H / 2} />
           </clipPath>
         </defs>
-        <path d={area} fill={home.color} opacity="0.28" clipPath={`url(#${uid}above)`} />
-        <path d={area} fill={away.color} opacity="0.28" clipPath={`url(#${uid}below)`} />
+        <path d={area} fill={readableTeamColor(home.color)} opacity="0.28" clipPath={`url(#${uid}above)`} />
+        <path d={area} fill={readableTeamColor(away.color)} opacity="0.28" clipPath={`url(#${uid}below)`} />
         {quarterMarks.map((mark, index) => (
           <line key={index} x1={mark} x2={mark} y1={0} y2={H} className="e-wp-quarter" />
         ))}

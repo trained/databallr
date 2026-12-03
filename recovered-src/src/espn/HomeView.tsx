@@ -6,6 +6,7 @@ import { normalizePredictor, topScorers } from './analysis';
 import { BoardLine } from './odds';
 import { GameCard, StandingRow, TeamSide } from './types';
 import { ErrorState, LiveDot, Logo, SectionLabel, Signed, SkeletonRows, TeamArt } from './bits';
+import { readableTeamColor } from './shotColor';
 import { SectionMenu } from './SectionMenu';
 import { HOME_SECTIONS, useSectionPrefs, visibleSections } from './prefs';
 
@@ -44,8 +45,8 @@ function MiniRow({
       style={
         live
           ? {
-              backgroundImage: `linear-gradient(128deg, ${withAlpha(game.away.color, 0.42)} 0%, rgba(35, 43, 56, 0) 54%, ${withAlpha(
-                game.home.color,
+              backgroundImage: `linear-gradient(128deg, ${withAlpha(readableTeamColor(game.away.color), 0.42)} 0%, rgba(35, 43, 56, 0) 54%, ${withAlpha(
+                readableTeamColor(game.home.color),
                 0.42,
               )} 100%)`,
             }
@@ -235,8 +236,8 @@ export function HomeView({
             onClick={() => onOpen(spotlight.id)}
             type="button"
             style={{
-              backgroundImage: `linear-gradient(130deg, ${withAlpha(spotlight.away.color, 0.45)} 0%, rgba(35, 43, 56, 0) 50%, ${withAlpha(
-                spotlight.home.color,
+              backgroundImage: `linear-gradient(130deg, ${withAlpha(readableTeamColor(spotlight.away.color), 0.45)} 0%, rgba(35, 43, 56, 0) 50%, ${withAlpha(
+                readableTeamColor(spotlight.home.color),
                 0.45,
               )} 100%)`,
             }}

@@ -1,6 +1,7 @@
 import React from 'react';
 import { ordinal } from './client';
 import { GamePulse, ScoringRun } from './types';
+import { readableTeamColor } from './shotColor';
 
 function runLabel(run: ScoringRun): string {
   return `${run.abbr} ${run.points}–0`;
@@ -24,7 +25,7 @@ export function GamePulseCard({ pulse, live = true }: { pulse: GamePulse; live?:
           <em>{live ? 'LIVE RUN' : 'LATEST RUN'}</em>
           {current ? (
             <>
-              <b style={{ color: current.color }}>{runLabel(current)}</b>
+              <b style={{ color: readableTeamColor(current.color) }}>{runLabel(current)}</b>
               <span>{spanOf(current)}</span>
             </>
           ) : (
@@ -35,7 +36,7 @@ export function GamePulseCard({ pulse, live = true }: { pulse: GamePulse; live?:
           <em>BIGGEST RUN</em>
           {biggest ? (
             <>
-              <b style={{ color: biggest.color }}>{runLabel(biggest)}</b>
+              <b style={{ color: readableTeamColor(biggest.color) }}>{runLabel(biggest)}</b>
               <span>{spanOf(biggest)}</span>
             </>
           ) : (
@@ -47,7 +48,7 @@ export function GamePulseCard({ pulse, live = true }: { pulse: GamePulse; live?:
         <ol className="e-pulse-list">
           {rows.slice(1, 4).map((run, index) => (
             <li key={`${run.teamId}-${run.startPeriod}-${run.startClock}-${index}`}>
-              <span className="e-pulse-dot" style={{ background: run.color }} />
+              <span className="e-pulse-dot" style={{ background: readableTeamColor(run.color) }} />
               <b>{runLabel(run)}</b>
               <span>{spanOf(run)}</span>
             </li>

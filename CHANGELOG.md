@@ -3,6 +3,13 @@
 All notable changes to ESPN Sideline are documented here. Releases follow
 [Semantic Versioning](https://semver.org/).
 
+## [2.24.3] - 2026-12-03
+
+### Fixed
+
+- The colour the shot chart lifts now reaches the rest of the panel: the live card gradients on SCORES and HOME, the game, team and player-card heroes, the six-factor labels and split bar, game-pulse run labels and dots, the win-probability areas, play-tile edges, stat-comparison bars, the box-score confetti and the player card's left rule. Brooklyn and San Antonio no longer draw black on black anywhere, and the Clippers' navy reads as an indigo on every card instead of a void.
+- Alert toasts take a pale-surface ink instead of the dark-surface lift: a dark kit stays dark, because it already reads against the light card, and a bright kit is deepened enough to hold its border.
+
 ## [2.24.2] - 2026-12-03
 
 ### Fixed

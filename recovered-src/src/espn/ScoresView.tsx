@@ -4,6 +4,7 @@ import { GameCard } from './types';
 import { clockLabel, liveStatus, withAlpha } from './client';
 import { BoardLine, formatSpread } from './odds';
 import { pinFavoriteGames } from './favorites';
+import { readableTeamColor } from './shotColor';
 import { EmptyState, ErrorState, LiveDot, Logo, Signed, SkeletonRows, TeamArt } from './bits';
 
 const LEADER_LABELS: Record<string, string> = {
@@ -51,8 +52,8 @@ function GameRow({
       style={
         live
           ? {
-              backgroundImage: `linear-gradient(128deg, ${withAlpha(game.away.color, 0.5)} 0%, #151b24 52%, ${withAlpha(
-                game.home.color,
+              backgroundImage: `linear-gradient(128deg, ${withAlpha(readableTeamColor(game.away.color), 0.5)} 0%, #151b24 52%, ${withAlpha(
+                readableTeamColor(game.home.color),
                 0.5,
               )} 100%)`,
             }

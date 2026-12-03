@@ -1,6 +1,7 @@
 import React from 'react';
 import { TeamFactors, TeamSide } from './types';
 import { Signed } from './bits';
+import { readableTeamColor } from './shotColor';
 
 type Row = {
   label: string;
@@ -24,6 +25,10 @@ export function SixFactors({
   if (factors.length < 2) return null;
   const awayRow = factors.find((row) => row.teamId === away.id) || factors[0];
   const homeRow = factors.find((row) => row.teamId === home.id) || factors[1];
+  // Team colours here are ink and small bars on the dark panel, where a black
+  // kit disappears; the labels and the split bar both take the lifted colour.
+  const awayColor = readableTeamColor(away.color);
+  const homeColor = readableTeamColor(home.color);
 
   const rows: Row[] = [
     { label: 'OFF RTG', away: awayRow.ortg, home: homeRow.ortg, format: (v) => v.toFixed(1), note: 'Points scored per 100 possessions.' },
@@ -44,11 +49,11 @@ export function SixFactors({
   return (
     <div className="e-factor">
       <div className="e-factor-head">
-        <span className="e-factor-team" style={{ color: away.color }}>
+        <span className="e-factor-team" style={{ color: awayColor }}>
           {away.abbr}
         </span>
         <span className="e-factor-head-label">SIX FACTORS</span>
-        <span className="e-factor-team is-home" style={{ color: home.color }}>
+        <span className="e-factor-team is-home" style={{ color: homeColor }}>
           {home.abbr}
         </span>
       </div>
@@ -67,8 +72,8 @@ export function SixFactors({
             </span>
             {!signed && (
               <span className="e-factor-bar">
-                <span style={{ width: `${awayShare}%`, background: away.color }} />
-                <span style={{ width: `${100 - awayShare}%`, background: home.color }} />
+                <span style={{ width: `${awayShare}%`, background: awayColor }} />
+                <span style={{ width: `${100 - awayShare}%`, background: homeColor }} />
               </span>
             )}
           </div>

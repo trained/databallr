@@ -6,6 +6,7 @@ import { ComputedStats, PlayerBio, PlayerSeason, PlayerTarget } from './types';
 import { ErrorState, LiveDot, Logo, Skeleton } from './bits';
 import { CourtSvg } from './CourtChart';
 import { ZONE_ROWS, courtZone } from './court';
+import { readableTeamColor } from './shotColor';
 
 type AdvRow = { label: string; value: string; pct: number | null; note: string };
 
@@ -164,7 +165,7 @@ function TonightBlock({ target }: { target: PlayerTarget }) {
           </span>
         )}
       </header>
-      <div className="e-tonight" style={{ borderLeftColor: target.teamColor }}>
+      <div className="e-tonight" style={{ borderLeftColor: readableTeamColor(target.teamColor) }}>
         <div className="e-tonight-big">
           {headline.map((row) => (
             <div key={row.label} className={`e-tonight-stat${row.label === 'PTS' ? ' is-lead' : ''}`}>
@@ -280,9 +281,9 @@ export function PlayerSheet({ target, onClose }: { target: PlayerTarget; onClose
           className="e-sheet-hero"
           style={{
             backgroundImage: `radial-gradient(120% 100% at 100% 0%, ${withAlpha(
-              target.teamColor,
-              0.95,
-            )} 0%, ${withAlpha(target.teamColor, 0.35)} 42%, #0b0b0d 100%)`,
+              readableTeamColor(target.teamColor),
+              0.9,
+            )} 0%, ${withAlpha(readableTeamColor(target.teamColor), 0.32)} 42%, #0b0b0d 100%)`,
           }}
         >
           {target.teamLogo && <img className="e-sheet-watermark" src={target.teamLogo} alt="" />}

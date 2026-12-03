@@ -68,6 +68,20 @@ function hslToRgb(h: number, s: number, l: number): [number, number, number] {
   return [1 / 3, 0, -1 / 3].map((offset) => Math.round(channel(offset) * 255)) as [number, number, number];
 }
 
+/**
+ * Ink for a pale surface. A dark team already reads on a light card, so it is
+ * left alone; a bright kit is deepened enough to hold an edge.
+ */
+export function teamInkOnLight(color: string, ceiling = 0.52): string {
+  const hex = solid(color);
+  const [r, g, b] = hexToRgb(hex);
+  const [h, s, l] = rgbToHsl(r, g, b);
+  if (l <= ceiling) return hex;
+  if (s < 0.08) return '#46536b';
+  const [dr, dg, db] = hslToRgb(h, Math.max(s, 0.4), ceiling);
+  return `#${[dr, dg, db].map((v) => v.toString(16).padStart(2, '0')).join('')}`;
+}
+
 /** A black team has no colour to lift, so it reads as a light slate instead. */
 const NEUTRAL = '#a9b8cd';
 

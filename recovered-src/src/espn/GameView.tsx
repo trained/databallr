@@ -11,6 +11,7 @@ import {
   Target,
 } from 'lucide-react';
 import { ENDPOINTS, TTL, espnJson, liveStatus, ordinal, withAlpha } from './client';
+import { readableTeamColor } from './shotColor';
 import { boxColumns, normalizeBoxscore, normalizeCompare, normalizeScoreboard } from './normalize';
 import { BoxTeam, CompareRow, GameCard, PlayerTarget } from './types';
 import { SortState, sortPlayers } from './boxSort';
@@ -202,11 +203,11 @@ function StatCompare({
           <div className="e-compare-bar">
             <span
               className="e-compare-fill is-away"
-              style={{ width: `${Math.max(row.awayPct, 2)}%`, background: withAlpha(awayColor, 0.85) }}
+              style={{ width: `${Math.max(row.awayPct, 2)}%`, background: withAlpha(readableTeamColor(awayColor), 0.85) }}
             />
             <span
               className="e-compare-fill is-home"
-              style={{ width: `${Math.max(row.homePct, 2)}%`, background: withAlpha(homeColor, 0.9) }}
+              style={{ width: `${Math.max(row.homePct, 2)}%`, background: withAlpha(readableTeamColor(homeColor), 0.9) }}
             />
           </div>
         </div>
@@ -384,8 +385,8 @@ export function GameView({
       <section
         className={`e-hero${card.state === 'post' ? ' is-final' : ''}${card.state === 'in' ? ' is-live' : ''}`}
         style={{
-          backgroundImage: `linear-gradient(130deg, ${withAlpha(card.away.color, 0.85)} 0%, #0b0b0d 46%, ${withAlpha(
-            card.home.color,
+          backgroundImage: `linear-gradient(130deg, ${withAlpha(readableTeamColor(card.away.color), 0.85)} 0%, #0b0b0d 46%, ${withAlpha(
+            readableTeamColor(card.home.color),
             0.85,
           )} 100%)`,
         }}
@@ -464,7 +465,7 @@ export function GameView({
                 key={index}
                 style={{
                   left: `${(index * 6 + 3) % 94}%`,
-                  background: index % 2 ? card.away.color : card.home.color,
+                  background: readableTeamColor(index % 2 ? card.away.color : card.home.color),
                   animationDelay: `${(index % 8) * 0.14}s`,
                 }}
               />
