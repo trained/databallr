@@ -1,10 +1,19 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { X } from 'lucide-react';
+import { Flag, Flame, Play, TrendingUp, X, Zap } from 'lucide-react';
 import { AlertItem, AlertKind, GameCard } from './types';
+import { playAlertSound } from './sound';
 import { AlertSnapshot, DEFAULT_ALERT_PREFS, computeAlerts } from './alertRules';
 
 const STORE_KEY = 'sideline.follows.v1';
 export const ALERT_PREFS_KEY = 'sideline.alerts.v1';
+
+const KIND_ICONS: Record<AlertKind, typeof Flag> = {
+  tip: Play,
+  lead: TrendingUp,
+  clutch: Flame,
+  run: Zap,
+  final: Flag,
+};
 
 export const ALERT_META: { kind: AlertKind; label: string; hint: string }[] = [
   { kind: 'tip', label: 'Tip-off', hint: 'A followed game starts.' },
@@ -184,7 +193,7 @@ export function useGameAlerts(
   return { items, dismiss };
 }
 
-export function previewAlert(kind: AlertKind, color = 'cc0000'): AlertItem {
+export function previewAlert(kind: AlertKind, color = '#cc0000'): AlertItem {
   const copy = PREVIEW_COPY[kind];
   return {
     id: `preview-${kind}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
@@ -212,17 +221,23 @@ function Toast({
     return () => window.clearTimeout(timer);
   }, [item.id, onDismiss]);
 
+  const Icon = KIND_ICONS[item.kind] || Flag;
+
   return (
     <div className={`e-toast is-${item.kind}`} style={{ ['--e-toast-color' as any]: item.color }}>
       <span className="e-toast-stripe" />
+      <span className="e-toast-icon" aria-hidden="true">
+        <Icon size={15} />
+      </span>
       <button className="e-toast-body" onClick={() => onOpen(item.gameId)} type="button">
         <span className="e-toast-label">{item.label}</span>
         <span className="e-toast-title">{item.title}</span>
         <span className="e-toast-text">{item.body}</span>
       </button>
       <button className="e-toast-close" onClick={() => onDismiss(item.id)} type="button" aria-label="Dismiss alert">
-        <X size={12} />
+        <X size={13} />
       </button>
+      <span className="e-toast-bar" aria-hidden="true" />
     </div>
   );
 }
@@ -231,11 +246,25 @@ export function ToastStack({
   items,
   onOpen,
   onDismiss,
+  sound = false,
 }: {
   items: AlertItem[];
   onOpen: (gameId: string) => void;
   onDismiss: (id: string) => void;
+  /** Sound on for new alerts; the settings page renders previews silently. */
+  sound?: boolean;
 }) {
+  const heard = useRef(new Set<string>());
+
+  useEffect(() => {
+    if (heard.current.size > 60) heard.current.clear();
+    items.forEach((item) => {
+      if (heard.current.has(item.id)) return;
+      heard.current.add(item.id);
+      if (sound) playAlertSound(item.kind);
+    });
+  }, [items, sound]);
+
   if (!items.length) return null;
 
   return (

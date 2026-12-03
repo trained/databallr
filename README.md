@@ -73,13 +73,16 @@ Follow a game and Sideline watches the scoreboard for changes:
 - **Scoring runs** — a 6–0 run
 - **Final**
 
-Alerts are computed locally from scoreboard deltas and shown as compact toasts in the panel. There is no push service, no account and no notification permission. Every alert type can be toggled or previewed in Settings.
+Alerts are computed locally from scoreboard deltas and shown as toasts in the panel: a colour-washed card with the team's stripe, a kind icon, a countdown bar and a flash on arrival, stacked three deep. Each kind also has its own short chime — a rising pair for tip-off, a repeated chirp for clutch, a falling trio for the final — synthesised in the panel with the Web Audio API, so there is no audio file to download.
+
+There is no push service, no account and no notification permission. Every alert type can be toggled or previewed in Settings, and sound has its own switch there.
 
 ### Make it yours
 
 - A `SECTIONS` menu on the dashboard and game view
 - Settings switches for every alert type and dashboard block
-- Settings previews the real toast at side-panel width
+- Settings previews the real toast at side-panel width, and plays its chime
+- **Alert sound** — one switch, on by default; the panel unlocks audio on your first click, as Chrome requires
 - **Favorite teams** — pin up to five teams; each row keeps the next tip-off, opponent, home/away and live score, so Settings no longer needs a daily games list
 - **Panel defaults** — choose the start screen (Home, Scores or Standings), the first game tab and whether live data auto-refreshes
 - Reduced-motion support for the winner animation, tab playhead and hover card
@@ -108,6 +111,10 @@ Every shot below is the real panel at 320 px, rendered against live ESPN data.
   <img src="docs/screenshots/settings.png" width="760" alt="Sideline settings: alerts, favorite teams with the custom dark team picker, panel preferences and dashboard blocks">
 </p>
 
+<p align="center">
+  <img src="docs/screenshots/toasts-v2.png" width="380" alt="Two alert toasts stacked at side-panel width: a FINAL card and a CLUTCH card, each with a team-coloured stripe, kind icon, countdown bar and dismiss button">
+</p>
+
 ## Install
 
 Sideline is a Manifest V3 extension for Chromium browsers. The built extension is committed, so you do not need Node.js to try it.
@@ -123,7 +130,7 @@ Works best in a recent Chrome or Edge (Chromium 120+). The panel is designed for
 
 ## Version and updates
 
-Current release: **2.21.0** · [Changelog](CHANGELOG.md) · [Release process](docs/RELEASING.md)
+Current release: **2.22.0** · [Changelog](CHANGELOG.md) · [Release process](docs/RELEASING.md)
 
 Sideline follows semantic versioning. Chrome Web Store installs update automatically after a new version is published and reviewed. Unpacked installs do not update themselves — pull the latest repository and click **Reload** on `chrome://extensions`. There is no background update service.
 

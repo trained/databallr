@@ -26,6 +26,7 @@ import { usePanelPrefs } from './panelPrefs';
 import { LIVE_INTERVAL, isDue, pollDelay } from './polling';
 import { useAlertFeed } from './useAlertFeed';
 import { useFavorites } from './favorites';
+import { primeAlertSound, useAlertSound } from './sound';
 
 type Tab = 'home' | 'scores' | 'standings';
 
@@ -166,6 +167,9 @@ export default function EspnApp() {
   const { follows, toggleFollow } = useFollows();
   // Favorite teams come from the settings page; their games sit at the top.
   const { ids: favoriteIds } = useFavorites();
+  const alertSound = useAlertSound();
+
+  useEffect(() => primeAlertSound(), []);
   const alertPrefs = useAlertPrefs();
   const alertGames = useAlertFeed(follows, panel.autoRefresh, refreshToken);
   const alerts = useGameAlerts(alertGames, follows, alertPrefs.prefs);
@@ -373,6 +377,7 @@ export default function EspnApp() {
 
       <ToastStack
         items={alerts.items}
+        sound={alertSound.enabled}
         onOpen={(id) => {
           setGameId(id);
           setTeamId(null);

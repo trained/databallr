@@ -3,6 +3,21 @@
 All notable changes to ESPN Sideline are documented here. Releases follow
 [Semantic Versioning](https://semver.org/).
 
+## [2.22.0] - 2026-12-03
+
+### Added
+
+- Sound for alerts: each kind gets its own short Web Audio cue (rising pair for tip-off, arpeggio for a lead change, double chirp for clutch, triple for a run, falling trio for the final). No audio files, no new permissions, and a Sound switch in Settings that previews as you flip it. Chrome unlocks audio on your first click in the panel, as usual.
+- Settings test buttons now play the cue for the kind they are testing.
+
+### Changed
+
+- Alert toasts are louder: a team-coloured border, glow and arrival flash, a kind icon, 12.5 px headlines, a nine-second countdown bar, and a lifted label colour so dark team palettes stay readable.
+
+### Fixed
+
+- Settings alert previews passed a colour without `#`, so their stripe, border and glow rendered as nothing.
+
 ## [2.21.0] - 2026-12-03
 
 ### Added

@@ -4,6 +4,7 @@ import { ENDPOINTS, TTL, clockLabel, dateHeading, espnJson, ordinal } from '@/es
 import { AlertItem, AlertKind } from '@/espn/types';
 import { Logo } from '@/espn/bits';
 import { ALERT_META, ToastStack, previewAlert, useAlertPrefs } from '@/espn/alerts';
+import { useAlertSound } from '@/espn/sound';
 import { GAME_SECTIONS, HOME_SECTIONS, sectionOn, useSectionPrefs } from '@/espn/prefs';
 import type { FavoriteNextGame, FavoriteTeam } from '@/espn/favorites';
 import { MAX_FAVORITES, normalizeFavoriteTeams, nextGameFromSchedule, useFavorites } from '@/espn/favorites';
@@ -394,6 +395,7 @@ function PanelPreferences() {
 
 export default function Options({ title }: { title?: string }) {
   const alerts = useAlertPrefs();
+  const sound = useAlertSound();
   const sections = useSectionPrefs();
   const [toasts, setToasts] = useState<AlertItem[]>([]);
   const [note, setNote] = useState('');
@@ -532,13 +534,34 @@ export default function Options({ title }: { title?: string }) {
                 />
               </div>
             ))}
+            <div className="s-row" key="sound">
+              <span className="s-row-copy">
+                <b>Sound</b>
+                <em>Turn the chime on or off — click the switch to hear it.</em>
+              </span>
+              <Switch
+                on={sound.enabled}
+                label="Alert sound"
+                onClick={() => {
+                  sound.toggle();
+                  if (!sound.enabled) sound.play('tip');
+                }}
+              />
+            </div>
           </div>
 
           <div className="s-tests">
             <span className="s-tests-label">TEST AN ALERT</span>
             <div className="s-test-btns">
               {ALERT_META.map((meta) => (
-                <button key={meta.kind} type="button" onClick={() => testAlert(meta.kind)}>
+                <button
+                  key={meta.kind}
+                  type="button"
+                  onClick={() => {
+                    testAlert(meta.kind);
+                    if (sound.enabled) sound.play(meta.kind);
+                  }}
+                >
                   {meta.label}
                 </button>
               ))}
