@@ -2,8 +2,38 @@
 
 const REQUEST_TIMEOUT_MS = 20000;
 
+// Only the hosts the manifest asks for, so a compromised or future page cannot
+// borrow the extension's permissions to fetch anything it likes.
+const ALLOWED_HOSTS = [
+  'site.api.espn.com',
+  'site.web.api.espn.com',
+  'sports.core.api.espn.com',
+  'a.espncdn.com',
+  'sportsbook-nash.draftkings.com',
+  'sbapi.nj.sportsbook.fanduel.com',
+  'api.elections.kalshi.com',
+  'gamma-api.polymarket.com',
+  'raw.githubusercontent.com',
+];
+
+function isAllowed(endpoint) {
+  if (typeof endpoint !== 'string') return false;
+  let url;
+  try {
+    url = new URL(endpoint);
+  } catch {
+    return false;
+  }
+  if (url.protocol !== 'https:') return false;
+  return ALLOWED_HOSTS.includes(url.host);
+}
+
 chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
   if (request.action !== 'api_proxy') return undefined;
+  if (sender?.id !== chrome.runtime.id || !isAllowed(request.endpoint)) {
+    sendResponse({ ok: false, status: 0, error: 'Blocked request' });
+    return false;
+  }
 
   fetch(request.endpoint, {
     // The panel keeps its own TTL cache. Bypassing the browser cache here

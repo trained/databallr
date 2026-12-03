@@ -45,8 +45,14 @@ jobs:
       - name: Run tests
         run: npm test
 
+      - name: Typecheck
+        run: npm run typecheck
+
       - name: Build committed extension bundles
         run: npm run build
+
+      - name: Fail if the committed bundles are stale
+        run: git diff --exit-code -- '*.bundle.js' '*.bundle.css'
 
       - name: Package the extension
         run: |

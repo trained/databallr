@@ -86,7 +86,7 @@ export function GamePulseCard({ pulse, live = true }: { pulse: GamePulse; live?:
           )}
         </div>
       </div>
-      {rows.length > 1 && (
+      {rows.length > 0 && (
         <ol className="e-pulse-list">
           {rows.slice(0, 3).map((run, index) => (
             <li key={`${run.teamId}-${run.startPeriod}-${run.startClock}-${index}`}>

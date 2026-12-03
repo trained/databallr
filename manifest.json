@@ -5,13 +5,14 @@
   "background": {
     "service_worker": "background.bundle.js"
   },
-  "description": "ESPN Sideline: a second screen for NBA games with live scores, season and game six-factor analytics, shot charts, win probability, scoring runs, play-by-play, game alerts, box scores and odds.",
+  "description": "Live NBA scores, win probability, shot charts, five-man lineups and book odds in a side panel. No account, no API key.",
   "icons": {
     "128": "sideline-128.png",
     "48": "sideline-48.png",
     "96": "sideline-96.png"
   },
   "manifest_version": 3,
+  "minimum_chrome_version": "120",
   "name": "ESPN Sideline — NBA Scores, Odds & Live Analysis",
   "options_page": "options.html",
   "permissions": [
@@ -21,7 +22,7 @@
   "side_panel": {
     "default_path": "sidepanel.html"
   },
-  "version": "2.29.1",
+  "version": "2.29.2",
   "host_permissions": [
     "https://site.api.espn.com/*",
     "https://site.web.api.espn.com/*",

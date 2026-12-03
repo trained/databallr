@@ -1,11 +1,12 @@
 {
   "name": "espn-sideline",
-  "version": "2.29.1",
+  "version": "2.29.2",
   "private": true,
   "scripts": {
     "build": "node build.mjs",
     "test": "node tests/run.mjs",
-    "check": "node tests/run.mjs && node build.mjs"
+    "typecheck": "tsc --noEmit",
+    "check": "node tests/run.mjs && tsc --noEmit && node build.mjs"
   },
   "dependencies": {
     "lucide-react": "^0.468.0",
@@ -13,6 +14,10 @@
     "react-dom": "^18.3.1"
   },
   "devDependencies": {
-    "esbuild": "^0.24.2"
+    "@types/node": "^20.19.43",
+    "@types/react": "^18.3.32",
+    "@types/react-dom": "^18.3.7",
+    "esbuild": "^0.24.2",
+    "typescript": "^5.6.3"
   }
 }

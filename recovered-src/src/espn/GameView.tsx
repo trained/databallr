@@ -27,7 +27,7 @@ import { GamePulseCard } from './GamePulse';
 import { SectionMenu } from './SectionMenu';
 import { GAME_SECTIONS, useSectionPrefs } from './prefs';
 import { normalizeFactors, normalizeRuns } from './factors';
-import { buildLineups } from './lineupModel';
+import { buildStints } from './lineupModel';
 import { usePanelPrefs } from './panelPrefs';
 import { LIVE_INTERVAL } from './polling';
 import type { GameTabId } from './panelPrefs';
@@ -352,7 +352,12 @@ export function GameView({
   const bumpKey = (side: 'away' | 'home') => (bump && bump[side] ? `${side}-${bump.id}` : `${side}-rest`);
 
   const box = useMemo<BoxTeam[]>(() => (data ? normalizeBoxscore(data) : []), [data]);
-  const lineups = useMemo(() => (data ? buildLineups(data) : []), [data]);
+  // Only the presence of a stint matters here; the LINEUPS tab builds the
+  // groups itself off the same cached walk.
+  const hasLineups = useMemo(
+    () => Boolean(data && buildStints(data).some((team) => team.stints.length > 0)),
+    [data],
+  );
   const compare = useMemo<CompareRow[]>(() => (data ? normalizeCompare(data) : []), [data]);
   const shots = useMemo(() => (data ? normalizeShots(data) : []), [data]);
   const winProb = useMemo(() => (data ? normalizeWinProb(data) : []), [data]);
@@ -915,7 +920,7 @@ export function GameView({
             ))}
 
           {tab === 'lineups' &&
-            (lineups.length ? (
+            (hasLineups ? (
               <section className="e-block">
                 <SectionLabel right={<span className="e-meta">{card.state === 'post' ? 'GAME' : 'SO FAR'}</span>}>
                   LINEUPS

@@ -4,7 +4,7 @@
 
 **Data from ESPN's public endpoints, book pages and prediction markets. No account, no payment, no API key, no tracking.**
 
-**Version 2.27.0** · Manifest V3 · Chromium 120+ · [Release notes](CHANGELOG.md)
+**Version 2.29.2** · Manifest V3 · Chromium 120+ · [Release notes](CHANGELOG.md)
 
 Sideline turns the space beside the game into a live control room: scores, win probability, shot maps, six-factor rates, play-by-play, box scores and market lines — without leaving the tab you're watching.
 
@@ -29,7 +29,7 @@ Every live or finished game is split into five sticky tabs:
 
 | Tab | What's inside |
 | --- | --- |
-| **GAME** | Game pulse (scoring runs, biggest lead, lead changes, time ahead) and momentum (win probability, biggest lead) |
+| **GAME** | Game pulse — runs with how each was built (clock, trips, points per possession, stops, the five on the floor) — plus momentum (win probability, biggest lead, a readout under the chart) |
 | **SHOTS** | Shot lab: shooter chips, shots or shaded-zones view, assisted and blocked filters, a court tinted in the selected team's colour with its logo faint on the floor, a five-zone table, PNG/copy export, a scouting card on every attempt, plus six-factor rates |
 | **STATS** | Box score for either team, sortable by any column, and a side-by-side team comparison |
 | **PLAYS** | Team-coloured play tiles with the team's logo tilted behind, clock, score and points, and a hover line for the player involved |
@@ -94,7 +94,7 @@ There is no push service, no account and no notification permission. Every alert
 
 ## Screenshots
 
-Every shot below is the real panel at 320 px, rendered against live ESPN data. The settings page is shown at its own width.
+Every shot below is the real panel at 320 px in a Chromium side panel, rendered against live ESPN data (a finished Lakers–Pelicans game from December 2). Nothing is mocked up; the settings page is shown at its own width.
 
 <table>
   <tr>
@@ -164,7 +164,7 @@ Works best in a recent Chrome or Edge (Chromium 120+). The panel is designed for
 
 ## Version and updates
 
-Current release: **2.27.0** · [Changelog](CHANGELOG.md) · [Release process](docs/RELEASING.md)
+Current release: **2.29.2** · [Changelog](CHANGELOG.md) · [Release process](docs/RELEASING.md)
 
 Sideline follows semantic versioning. Chrome Web Store installs update automatically after a new version is published and reviewed. Unpacked installs do not update themselves — pull the latest repository and click **Reload** on `chrome://extensions`. There is no background update service.
 
@@ -184,7 +184,7 @@ npm run build
 
 Then reload the unpacked extension from `chrome://extensions`.
 
-`npm test` runs the alert, polling and odds logic tests. The build is esbuild-only.
+`npm test` runs the logic suite — alerts, polling, odds, lineups, scoring runs, momentum, box sorting. `npm run typecheck` runs `tsc --noEmit` with React types, and `npm run check` does tests, types and build together. The build is esbuild-only.
 
 ## How it works
 

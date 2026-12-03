@@ -9,18 +9,30 @@ export function StandingsView({ onTeam }: { onTeam: (teamId: string) => void }) 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [active, setActive] = useState(0);
+  const [attempt, setAttempt] = useState(0);
   const loaded = useRef(false);
 
   useEffect(() => {
     if (loaded.current) return;
     loaded.current = true;
+    setLoading(true);
     espnJson(ENDPOINTS.standings(), TTL.standings)
       .then((json) => {
         setGroups(normalizeStandings(json));
+        setError(null);
       })
       .catch((err) => setError(err instanceof Error ? err.message : 'Unable to load standings'))
       .finally(() => setLoading(false));
-  }, []);
+  }, [attempt]);
+
+  // Retry this view alone: reloading the page would throw away the tab and the
+  // drill-down the user was already in.
+  const retry = () => {
+    loaded.current = false;
+    setLoading(true);
+    setError(null);
+    setAttempt((count) => count + 1);
+  };
 
   if (loading) {
     return (
@@ -31,7 +43,7 @@ export function StandingsView({ onTeam }: { onTeam: (teamId: string) => void }) 
   }
 
   if (error) {
-    return <ErrorState message={error} onRetry={() => window.location.reload()} />;
+    return <ErrorState message={error} onRetry={retry} />;
   }
 
   if (!groups.length) {

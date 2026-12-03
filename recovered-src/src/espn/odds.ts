@@ -434,9 +434,17 @@ export function normalizeDkEvent(payload: any, card: GameCard, updatedAt: number
   const event = findDkEvent(payload, card);
   if (!event) return null;
   const markets = (payload?.markets || []).filter((market: any) => String(market.eventId) === String(event.id));
-  const selections = (payload?.selections || []).filter((selection: any) =>
-    markets.some((market: any) => String(market.id) === String(selection.marketId)),
-  );
+  // DraftKings sends the whole league board: bucket its selections by market in
+  // one pass instead of scanning the full list once per market.
+  const marketIds = new Set(markets.map((market: any) => String(market.id)));
+  const byMarket = new Map<string, any[]>();
+  (payload?.selections || []).forEach((selection: any) => {
+    const id = String(selection.marketId);
+    if (!marketIds.has(id)) return;
+    const bucket = byMarket.get(id);
+    if (bucket) bucket.push(selection);
+    else byMarket.set(id, [selection]);
+  });
   const marketsByName: Record<string, any> = {};
   markets.forEach((market: any) => {
     marketsByName[String(market.name || '').toLowerCase()] = market;
@@ -444,7 +452,7 @@ export function normalizeDkEvent(payload: any, card: GameCard, updatedAt: number
   const selectionsFor = (name: string) => {
     const market = marketsByName[name];
     if (!market) return [] as any[];
-    return selections.filter((selection: any) => String(selection.marketId) === String(market.id));
+    return byMarket.get(String(market.id)) || [];
   };
 
   const mlSelections = selectionsFor('moneyline');
@@ -705,7 +713,9 @@ export function buildConsensus(quotes: OddsQuote[]): Consensus | null {
     awayML: median(awayMLs),
     impliedHomePct: median(impliedHome),
     impliedAwayPct: median(impliedAway),
-    contributors: Math.max(spreads.length, homeMLs.length, totals.length),
+    // The number of books that priced anything, not the widest single market:
+    // "3 BOOKS" should not come from three spreads and one lonely moneyline.
+    contributors: quotes.filter(hasNumbers).length,
   };
 }
 

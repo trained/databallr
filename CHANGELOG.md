@@ -3,6 +3,24 @@
 All notable changes to ESPN Sideline are documented here. Releases follow
 [Semantic Versioning](https://semver.org/).
 
+## [2.29.2] - 2026-12-03
+
+### Fixed
+
+- A renamed or missing ESPN shooting key no longer prints a five-figure offensive rating: the six-factor card stays empty when the box score cannot be parsed.
+- A scoring run that included an offensive rebound read one trip too long and low on points per possession.
+- The GamePulse run list could show the live run twice and hid the third run on games with only one spare; runs are deduped by identity and the list shows every run left over.
+- Standings retries reload the panel; they now retry the request.
+- The shot-chart PNG export leaked its blob URL when a logo failed to load, and the settings update check could hang on a stalled connection.
+
+### Changed
+
+- One stint walk per payload, shared by the lineup tables, the run attribution and the game view.
+- The service worker only proxies the hosts it declares, and only for the extension's own pages.
+- The win-probability chart builds its paths and peak scan once per payload instead of on every pointer move; the DraftKings feed buckets selections by market instead of scanning the board per market; the consensus label counts books that priced anything.
+- `npm run check` now typechecks as well as testing and building, the release workflow fails when the committed bundles are stale, and the manifest declares `minimum_chrome_version` with a store-length description.
+- README screenshots re-shot against the current panel.
+
 ## [2.29.1] - 2026-12-03
 
 ### Fixed

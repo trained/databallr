@@ -45,6 +45,10 @@ export function normalizeFactors(payload: any): TeamFactors[] {
     return { entry, fg, tp, ft, orb, drb, tov, pts, poss };
   });
 
+  // A renamed or missing shooting key would leave poss clamped at 1 and print a
+  // five-figure rating; an empty card is the honest answer.
+  if (parsed.some((row) => row.fg.att <= 0)) return [];
+
   return parsed.map((row, index) => {
     const opp = parsed[index === 0 ? 1 : 0];
     const team = row.entry?.team || {};

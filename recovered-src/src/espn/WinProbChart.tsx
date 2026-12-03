@@ -1,4 +1,4 @@
-import React, { useId, useState } from 'react';
+import React, { useId, useMemo, useState } from 'react';
 import { TeamSide, WinProbPoint } from './types';
 import { readableTeamColor } from './shotColor';
 
@@ -18,30 +18,39 @@ export function WinProbChart({
 }) {
   const uid = useId().replace(/[^a-zA-Z0-9]/g, '');
   const [hover, setHover] = useState<number | null>(null);
+
+  const last = Math.max(0, points.length - 1);
+  const x = (index: number) => (index / Math.max(1, last)) * W;
+  const y = (pct: number) => H - (pct / 100) * H;
+
+  // The two paths and the peak-swing scan are the expensive part of this card,
+  // so they are built once per payload: a pointer move only moves the guide.
+  const { line, area, quarterMarks, peak, peakSwing } = useMemo(() => {
+    if (points.length < 2) return { line: '', area: '', quarterMarks: [] as number[], peak: 0, peakSwing: 0 };
+    const path = points
+      .map((point, index) => `${index ? 'L' : 'M'}${x(index).toFixed(1)} ${y(point.homePct).toFixed(1)}`)
+      .join(' ');
+    const marks = points
+      .map((point, index) => ({ point, index }))
+      .filter(({ point, index }) => index > 0 && point.period !== points[index - 1].period)
+      .map(({ index }) => x(index));
+    // The biggest single swing of the night is what the card reads out at rest,
+    // so the strip is information rather than empty space.
+    let best = points.length - 1;
+    let swing = 0;
+    for (let index = 1; index <= points.length - 1; index += 1) {
+      const delta = Math.abs(points[index].homePct - points[index - 1].homePct);
+      if (delta > swing) {
+        swing = delta;
+        best = index;
+      }
+    }
+    return { line: path, area: `${path} L ${W} ${H / 2} L 0 ${H / 2} Z`, quarterMarks: marks, peak: best, peakSwing: swing };
+  }, [points]);
+
   if (points.length < 6) return null;
 
-  const last = points.length - 1;
-  const x = (index: number) => (index / last) * W;
-  const y = (pct: number) => H - (pct / 100) * H;
-  const line = points.map((point, index) => `${index ? 'L' : 'M'}${x(index).toFixed(1)} ${y(point.homePct).toFixed(1)}`).join(' ');
-  const area = `${line} L ${W} ${H / 2} L 0 ${H / 2} Z`;
-  const quarterMarks = points
-    .map((point, index) => ({ point, index }))
-    .filter(({ point, index }) => index > 0 && point.period !== points[index - 1].period)
-    .map(({ index }) => x(index));
   const current = points[last].homePct;
-
-  // The biggest single swing of the night is what the card reads out when no one
-  // is hovering, so the strip is information rather than empty space.
-  let peak = last;
-  let peakSwing = 0;
-  for (let index = 1; index <= last; index += 1) {
-    const delta = Math.abs(points[index].homePct - points[index - 1].homePct);
-    if (delta > peakSwing) {
-      peakSwing = delta;
-      peak = index;
-    }
-  }
 
   // The feed can shrink between polls; never index past the array.
   const shown = Math.max(0, Math.min(last, hover ?? peak));

@@ -466,11 +466,16 @@ export function ShotChart({
       const markup = new XMLSerializer().serializeToString(clone);
       const source = URL.createObjectURL(new Blob([markup], { type: 'image/svg+xml;charset=utf-8' }));
       const image = new Image();
-      await new Promise<void>((resolve, reject) => {
-        image.onload = () => resolve();
-        image.onerror = () => reject(new Error('render failed'));
-        image.src = source;
-      });
+      try {
+        await new Promise<void>((resolve, reject) => {
+          image.onload = () => resolve();
+          image.onerror = () => reject(new Error('render failed'));
+          image.src = source;
+        });
+      } finally {
+        // A logo that fails to load rejects above; the blob URL must not leak.
+        URL.revokeObjectURL(source);
+      }
       const canvas = document.createElement('canvas');
       canvas.width = width;
       canvas.height = height;
@@ -479,7 +484,6 @@ export function ShotChart({
       context.fillStyle = '#1a2130';
       context.fillRect(0, 0, width, height);
       context.drawImage(image, 0, 0, width, height);
-      URL.revokeObjectURL(source);
 
       const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'));
       if (!blob) throw new Error('no image');

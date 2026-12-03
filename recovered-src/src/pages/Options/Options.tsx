@@ -461,7 +461,12 @@ export default function Options({ title }: { title?: string }) {
     setUpdateState('checking');
     setLatestVersion('');
     try {
-      const response = await fetch(`${GITHUB_MANIFEST_URL}?t=${Date.now()}`, { cache: 'no-store' });
+      const response = await fetch(`${GITHUB_MANIFEST_URL}?t=${Date.now()}`, {
+        cache: 'no-store',
+        // A stalled connection would otherwise leave the header on
+        // "Checking GitHub..." until the page closes.
+        signal: AbortSignal.timeout(8000),
+      });
       if (!response.ok) throw new Error(`GitHub returned ${response.status}`);
       const data = (await response.json()) as { version?: unknown };
       const candidate = typeof data.version === 'string' ? data.version.trim() : '';

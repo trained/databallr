@@ -878,7 +878,9 @@ a:focus-visible {
 /* ---------- tables ---------- */
 .e-table-wrap {
   overflow-x: auto;
-  overflow-y: hidden;
+  /* Y stays visible: an overflow-y of hidden here would make this wrapper the
+     scrollport and quietly kill the sticky table headers above. */
+  overflow-y: visible;
   -webkit-overflow-scrolling: touch;
   border-top: 1px solid var(--e-line);
   border-bottom: 1px solid var(--e-line);
