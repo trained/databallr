@@ -31,6 +31,24 @@ export function Logo({
   );
 }
 
+export function TeamArt({
+  away,
+  home,
+  size = 'md',
+}: {
+  away?: string;
+  home?: string;
+  size?: 'sm' | 'md' | 'lg';
+}) {
+  if (!away && !home) return null;
+  return (
+    <span className={`e-art is-${size}`} aria-hidden="true">
+      {away && <img className="is-away" src={away} alt="" />}
+      {home && <img className="is-home" src={home} alt="" />}
+    </span>
+  );
+}
+
 export function LiveDot({ className = '' }: { className?: string }) {
   return <span className={`e-live-dot ${className}`} aria-hidden="true" />;
 }

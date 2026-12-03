@@ -3,6 +3,13 @@
 All notable changes to ESPN Sideline are documented here. Releases follow
 [Semantic Versioning](https://semver.org/).
 
+## [2.14.0] - 2026-12-03
+
+### Changed
+
+- The home tab wears the same kit as the game header: live games in LIVE NOW take both teams' colours and their tilted logos behind the row, and the spotlight card is lit from both corners the same way.
+- The game view hero carries its two team logos tilted behind the scoreline, so the top of a live game matches the rows you opened it from.
+
 ## [2.13.1] - 2026-12-03
 
 ### Changed

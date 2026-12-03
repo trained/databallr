@@ -3,7 +3,7 @@ import { ChevronRight } from 'lucide-react';
 import { GameCard } from './types';
 import { clockLabel, ordinal, withAlpha } from './client';
 import { BoardLine, formatSpread } from './odds';
-import { EmptyState, ErrorState, LiveDot, Logo, SkeletonRows } from './bits';
+import { EmptyState, ErrorState, LiveDot, Logo, SkeletonRows, TeamArt } from './bits';
 
 const LEADER_LABELS: Record<string, string> = {
   Points: 'PTS',
@@ -49,12 +49,7 @@ function GameRow({
           : undefined
       }
     >
-      {live && (
-        <span className="e-sc-art" aria-hidden="true">
-          <img className="e-sc-watermark is-away" src={game.away.logo} alt="" />
-          <img className="e-sc-watermark is-home" src={game.home.logo} alt="" />
-        </span>
-      )}
+      {live && <TeamArt away={game.away.logo} home={game.home.logo} size="md" />}
       <div className="e-game-head">
         <span className={`e-state e-state-${game.state}`}>
           {game.state === 'in' && <LiveDot />}

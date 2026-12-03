@@ -13,7 +13,7 @@ import {
 import { ENDPOINTS, TTL, espnJson, ordinal, withAlpha } from './client';
 import { boxColumns, normalizeBoxscore, normalizeCompare, normalizeScoreboard } from './normalize';
 import { BoxTeam, CompareRow, GameCard, PlayerTarget } from './types';
-import { EmptyState, ErrorState, LiveDot, Logo, SectionLabel, Skeleton, SkeletonRows } from './bits';
+import { EmptyState, ErrorState, LiveDot, Logo, SectionLabel, Skeleton, SkeletonRows, TeamArt } from './bits';
 import { OddsPanel } from './OddsPanel';
 import { ShotChart } from './CourtChart';
 import { WinProbChart } from './WinProbChart';
@@ -347,6 +347,7 @@ export function GameView({
           )} 100%)`,
         }}
       >
+        <TeamArt away={card.away.logo} home={card.home.logo} size="lg" />
         <div className="e-hero-top">
           <button className="e-hero-back" onClick={onBack} type="button" aria-label="Back to scores">
             <ChevronLeft size={16} />

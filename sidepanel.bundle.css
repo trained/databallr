@@ -548,7 +548,8 @@ a:focus-visible {
   z-index: 1;
 }
 
-.e-sc-art {
+/* team artwork: one tilted logo per side, shared by the score rows and the home tab */
+.e-art {
   position: absolute !important;
   inset: 0;
   z-index: 0 !important;
@@ -556,24 +557,56 @@ a:focus-visible {
   pointer-events: none;
 }
 
-.e-sc-watermark {
+.e-art img {
   position: absolute;
   top: 50%;
-  width: 132px;
-  height: 132px;
   object-fit: contain;
-  opacity: 0.13;
-  transform: translateY(-50%) rotate(-13deg);
   filter: saturate(1.05);
 }
 
-.e-sc-watermark.is-away {
+.e-art img.is-away {
   left: -26px;
+  transform: translateY(-50%) rotate(-13deg);
 }
 
-.e-sc-watermark.is-home {
+
+.e-art img.is-home {
   right: -26px;
   transform: translateY(-50%) rotate(13deg);
+}
+
+.e-art.is-md img {
+  width: 132px;
+  height: 132px;
+  opacity: 0.11;
+}
+
+.e-art.is-sm img {
+  width: 68px;
+  height: 68px;
+  opacity: 0.13;
+}
+
+.e-art.is-sm img.is-away {
+  left: -20px;
+}
+
+.e-art.is-sm img.is-home {
+  right: -20px;
+}
+
+.e-art.is-lg img {
+  width: 158px;
+  height: 158px;
+  opacity: 0.09;
+}
+
+.e-art.is-lg img.is-away {
+  left: -38px;
+}
+
+.e-art.is-lg img.is-home {
+  right: -38px;
 }
 
 .e-sc-grid {
@@ -833,6 +866,8 @@ a:focus-visible {
   padding: 10px 12px 12px;
   background-color: #171d27;
   background-size: cover;
+  overflow: hidden;
+  isolation: isolate;
   border-bottom: 1px solid var(--e-line);
 }
 
@@ -3494,6 +3529,31 @@ a:focus-visible {
   background: rgba(255, 255, 255, 0.03);
 }
 
+/* live games on the home tab wear the same colours as the game header */
+.e-mini.e-mini-live {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.e-mini.e-mini-live::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(10, 12, 16, 0.24), rgba(10, 12, 16, 0.52));
+  pointer-events: none;
+  z-index: 0;
+}
+
+.e-mini.e-mini-live > * {
+  position: relative;
+  z-index: 1;
+}
+
+.e-mini.e-mini-live:hover {
+  background-color: rgba(255, 255, 255, 0.04);
+}
+
 .e-mini-status {
   display: flex;
   align-items: center;
@@ -3561,6 +3621,7 @@ a:focus-visible {
 
 /* spotlight */
 .e-spot {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -3568,13 +3629,29 @@ a:focus-visible {
   padding: 12px;
   text-align: left;
   background: var(--e-panel);
-  border: 1px solid var(--e-line);
+  border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 10px;
+  overflow: hidden;
+  isolation: isolate;
   cursor: pointer;
 }
 
+.e-spot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(10, 12, 16, 0.3), rgba(10, 12, 16, 0.6));
+  pointer-events: none;
+  z-index: 0;
+}
+
+.e-spot > * {
+  position: relative;
+  z-index: 1;
+}
+
 .e-spot:hover {
-  border-color: #3d4a5c;
+  border-color: #4a5a70;
 }
 
 .e-spot-top {

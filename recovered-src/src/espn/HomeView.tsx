@@ -1,11 +1,11 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { ChevronRight } from 'lucide-react';
-import { ENDPOINTS, TTL, addDays, clockLabel, dateHeading, espnJson, ordinal, ymd } from './client';
+import { ENDPOINTS, TTL, addDays, clockLabel, dateHeading, espnJson, ordinal, withAlpha, ymd } from './client';
 import { normalizeScoreboard, normalizeStandings } from './normalize';
 import { normalizePredictor, topScorers } from './analysis';
 import { BoardLine } from './odds';
 import { GameCard, StandingRow, TeamSide } from './types';
-import { ErrorState, LiveDot, Logo, SectionLabel, SkeletonRows } from './bits';
+import { ErrorState, LiveDot, Logo, SectionLabel, SkeletonRows, TeamArt } from './bits';
 import { SectionMenu } from './SectionMenu';
 import { HOME_SECTIONS, useSectionPrefs, visibleSections } from './prefs';
 
@@ -35,8 +35,24 @@ function MiniRow({
   onOpen: (id: string) => void;
 }) {
   const sides: TeamSide[] = [game.away, game.home];
+  const live = game.state === 'in';
   return (
-    <button className={`e-mini e-mini-${game.state}`} onClick={() => onOpen(game.id)} type="button">
+    <button
+      className={`e-mini e-mini-${game.state}${live ? ' e-mini-live' : ''}`}
+      onClick={() => onOpen(game.id)}
+      type="button"
+      style={
+        live
+          ? {
+              backgroundImage: `linear-gradient(128deg, ${withAlpha(game.away.color, 0.42)} 0%, rgba(35, 43, 56, 0) 54%, ${withAlpha(
+                game.home.color,
+                0.42,
+              )} 100%)`,
+            }
+          : undefined
+      }
+    >
+      {live && <TeamArt away={game.away.logo} home={game.home.logo} size="sm" />}
       <span className="e-mini-status">
         {game.state === 'in' && <LiveDot />}
         {statusOf(game)}
@@ -210,7 +226,18 @@ export function HomeView({
       {sections.on('spotlight') && spotlight && (
         <section className="e-block">
           <SectionLabel right={<span className="e-meta">CLOSEST LINE</span>}>SPOTLIGHT</SectionLabel>
-          <button className="e-spot" onClick={() => onOpen(spotlight.id)} type="button">
+          <button
+            className="e-spot"
+            onClick={() => onOpen(spotlight.id)}
+            type="button"
+            style={{
+              backgroundImage: `linear-gradient(130deg, ${withAlpha(spotlight.away.color, 0.45)} 0%, rgba(35, 43, 56, 0) 50%, ${withAlpha(
+                spotlight.home.color,
+                0.45,
+              )} 100%)`,
+            }}
+          >
+            <TeamArt away={spotlight.away.logo} home={spotlight.home.logo} size="lg" />
             <span className="e-spot-top">
               <b>{spotlight.state === 'pre' ? statusOf(spotlight) : 'FINAL'}</b>
               <span className="e-spot-venue">{spotlight.venue}</span>
