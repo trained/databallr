@@ -82,18 +82,18 @@ Every shot below is the real panel at 320 px, rendered against live ESPN data.
 
 | Home dashboard | Shot lab |
 | --- | --- |
-| ![Home dashboard with the live slate, spotlight, top scorers and league snapshot](docs/screenshots/home.png) | ![Shot lab with shooter chips, the half court and the five-zone table](docs/screenshots/shots.png) |
+| ![Home dashboard with the live slate, spotlight, top scorers and league snapshot](docs/screenshots/dashboard.png) | ![Shot lab with shooter chips, the half court and the five-zone table](docs/screenshots/shot-lab.png) |
 
 | Game deck | Closing line |
 | --- | --- |
-| ![Game view with the hero score, game pulse and win-probability momentum](docs/screenshots/game.png) | ![Closing spread, total, moneyline and fair price inside the LINE tab](docs/screenshots/line.png) |
+| ![Game view with the hero score, game pulse and win-probability momentum](docs/screenshots/game-deck.png) | ![Closing spread, total, moneyline and fair price inside the LINE tab](docs/screenshots/closing-line.png) |
 
 | Play-by-play | Box score |
 | --- | --- |
-| ![Play tiles with a hover line showing the player, his stats and the run](docs/screenshots/plays.png) | ![Box score inside the STATS tab](docs/screenshots/stats.png) |
+| ![Play tiles with a hover line showing the player, his stats and the run](docs/screenshots/play-by-play.png) | ![Box score inside the STATS tab](docs/screenshots/box-score.png) |
 
 <p align="center">
-  <img src="docs/screenshots/player.png" width="330" alt="Player card with a live badge, tonight's line and the season averages beneath it">
+  <img src="docs/screenshots/player-card.png" width="330" alt="Player card with a live badge, tonight's line and the season averages beneath it">
 </p>
 
 <p align="center">
