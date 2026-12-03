@@ -4,7 +4,7 @@
 
 **Data from ESPN's public endpoints. No account, no payment, no API key, no tracking.**
 
-**Version 2.11.0** · Manifest V3 · Chromium 120+ · [Release notes](CHANGELOG.md)
+**Version 2.12.0** · Manifest V3 · Chromium 120+ · [Release notes](CHANGELOG.md)
 
 Sideline turns the space beside the game into a live control room: scores, win probability, shot maps, six-factor rates, play-by-play, box scores and market lines — without leaving the tab you're watching.
 
@@ -37,6 +37,7 @@ There is no banner: the tabs sit at the top of the panel, and refresh, auto-refr
 - Live, upcoming and final games on one dashboard
 - **Spotlight** for the closest line and **Also Today** for the rest of the slate
 - Top scorers, a six-team league snapshot and last night's results
+- Live games in the list wear the game header too: logo against logo with the score between them, a gradient from each team's colour and a big watermark logo behind
 - One-tap follow on any game
 
 ### Understand the game
@@ -115,7 +116,7 @@ Works best in a recent Chrome or Edge (Chromium 120+). The panel is designed for
 
 ## Version and updates
 
-Current release: **2.11.0** · [Changelog](CHANGELOG.md) · [Release process](docs/RELEASING.md)
+Current release: **2.12.0** · [Changelog](CHANGELOG.md) · [Release process](docs/RELEASING.md)
 
 Sideline follows semantic versioning. Chrome Web Store installs update automatically after a new version is published and reviewed. Unpacked installs do not update themselves — pull the latest repository and click **Reload** on `chrome://extensions`. There is no background update service.
 

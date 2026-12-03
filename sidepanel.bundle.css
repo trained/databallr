@@ -525,6 +525,143 @@ a:focus-visible {
   flex: 0 0 auto;
 }
 
+/* ---------- live rows on the scores tab ---------- */
+.e-game.e-sc-live {
+  position: relative;
+  overflow: hidden;
+  border-color: rgba(255, 255, 255, 0.1);
+  padding-top: 7px;
+  isolation: isolate;
+}
+
+.e-game.e-sc-live::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(10, 12, 16, 0.18), rgba(10, 12, 16, 0.6));
+  pointer-events: none;
+  z-index: 0;
+}
+
+.e-sc-live > * {
+  position: relative;
+  z-index: 1;
+}
+
+.e-sc-art {
+  position: absolute !important;
+  inset: 0;
+  z-index: 0 !important;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.e-sc-watermark {
+  position: absolute;
+  top: 46%;
+  width: 116px;
+  height: 116px;
+  object-fit: contain;
+  opacity: 0.14;
+  transform: translateY(-50%);
+  filter: saturate(1.1);
+}
+
+.e-sc-watermark.is-away {
+  left: -28px;
+}
+
+.e-sc-watermark.is-home {
+  right: -28px;
+}
+
+.e-sc-watermark.is-echo {
+  opacity: 0.07;
+  transform: translateY(-50%) scale(1.26);
+}
+
+.e-sc-watermark.is-away.is-echo {
+  left: -46px;
+}
+
+.e-sc-watermark.is-home.is-echo {
+  right: -46px;
+}
+
+.e-sc-grid {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 6px;
+  margin-top: 3px;
+}
+
+.e-sc-side {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  min-width: 0;
+}
+
+.e-sc-side .e-logo {
+  filter: drop-shadow(0 5px 12px rgba(0, 0, 0, 0.55));
+}
+
+.e-sc-abbr {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  color: #fff;
+}
+
+.e-sc-record {
+  font-size: 8.5px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  color: rgba(255, 255, 255, 0.62);
+  font-variant-numeric: tabular-nums;
+}
+
+.e-sc-score {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.e-sc-score span {
+  font-size: 23px;
+  font-weight: 900;
+  letter-spacing: -0.8px;
+  line-height: 1;
+  color: #fff;
+}
+
+.e-sc-score em {
+  font-style: normal;
+  font-size: 12px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.42);
+}
+
+.e-sc-live .e-chev {
+  color: rgba(255, 255, 255, 0.45);
+}
+
+.e-sc-live .e-leaders {
+  border-top-color: rgba(255, 255, 255, 0.1);
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.e-sc-live .e-leader b {
+  color: #fff;
+}
+
+.e-sc-live .e-leader-label {
+  color: rgba(255, 255, 255, 0.5);
+}
+
 .e-leaders {
   display: flex;
   flex-wrap: wrap;

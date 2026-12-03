@@ -1,7 +1,7 @@
 import React from 'react';
 import { ChevronRight } from 'lucide-react';
 import { GameCard } from './types';
-import { clockLabel, ordinal } from './client';
+import { clockLabel, ordinal, withAlpha } from './client';
 import { BoardLine, formatSpread } from './odds';
 import { EmptyState, ErrorState, LiveDot, Logo, SkeletonRows } from './bits';
 
@@ -31,9 +31,38 @@ function GameRow({
   onOpen: (id: string) => void;
 }) {
   const isPre = game.state === 'pre';
+  const live = game.state === 'in';
   const showLine = isPre && line && (line.spread !== null || line.total !== null);
   return (
-    <button className={`e-game e-game-${game.state}`} onClick={() => onOpen(game.id)} type="button">
+    <button
+      className={`e-game e-game-${game.state}${live ? ' e-sc-live' : ''}`}
+      onClick={() => onOpen(game.id)}
+      type="button"
+      style={
+        live
+          ? {
+              backgroundImage: `linear-gradient(128deg, ${withAlpha(game.away.color, 0.5)} 0%, #151b24 52%, ${withAlpha(
+                game.home.color,
+                0.5,
+              )} 100%)`,
+            }
+          : undefined
+      }
+    >
+      {live && (
+        <span className="e-sc-art" aria-hidden="true">
+          {[game.away, game.home].map((team, index) => (
+            <React.Fragment key={`${team.id}-art-${index}`}>
+              <img className={`e-sc-watermark is-${index === 0 ? 'away' : 'home'}`} src={team.logo} alt="" />
+              <img
+                className={`e-sc-watermark is-${index === 0 ? 'away' : 'home'} is-echo`}
+                src={team.logo}
+                alt=""
+              />
+            </React.Fragment>
+          ))}
+        </span>
+      )}
       <div className="e-game-head">
         <span className={`e-state e-state-${game.state}`}>
           {game.state === 'in' && <LiveDot />}
@@ -50,23 +79,44 @@ function GameRow({
             {line?.total !== null && line?.total !== undefined && <span>O/U {line.total}</span>}
           </span>
         )}
+        {live && <ChevronRight className="e-chev" size={14} />}
       </div>
-      <div className="e-game-body">
-        <div className="e-game-teams">
-          {[game.away, game.home].map((team, index) => (
-            <div
-              key={`${team.id}-${index}`}
-              className={`e-game-team${team.winner ? ' is-winner' : ''}${isPre ? ' is-pre' : ''}`}
-            >
-              <Logo src={team.logo} size={22} />
-              <span className="e-abbr">{team.abbr}</span>
-              <span className="e-record">{team.record}</span>
-              <span className="e-score">{team.score || ''}</span>
-            </div>
-          ))}
+      {live ? (
+        <div className="e-sc-grid">
+          <div className="e-sc-side">
+            <Logo src={game.away.logo} size={38} />
+            <span className="e-sc-abbr">{game.away.abbr}</span>
+            <span className="e-sc-record">{game.away.record}</span>
+          </div>
+          <div className="e-sc-score">
+            <span className={game.away.winner ? 'is-win' : ''}>{game.away.score || '–'}</span>
+            <em>–</em>
+            <span className={game.home.winner ? 'is-win' : ''}>{game.home.score || '–'}</span>
+          </div>
+          <div className="e-sc-side is-right">
+            <Logo src={game.home.logo} size={38} />
+            <span className="e-sc-abbr">{game.home.abbr}</span>
+            <span className="e-sc-record">{game.home.record}</span>
+          </div>
         </div>
-        <ChevronRight className="e-chev" size={16} />
-      </div>
+      ) : (
+        <div className="e-game-body">
+          <div className="e-game-teams">
+            {[game.away, game.home].map((team, index) => (
+              <div
+                key={`${team.id}-${index}`}
+                className={`e-game-team${team.winner ? ' is-winner' : ''}${isPre ? ' is-pre' : ''}`}
+              >
+                <Logo src={team.logo} size={22} />
+                <span className="e-abbr">{team.abbr}</span>
+                <span className="e-record">{team.record}</span>
+                <span className="e-score">{team.score || ''}</span>
+              </div>
+            ))}
+          </div>
+          <ChevronRight className="e-chev" size={16} />
+        </div>
+      )}
       {game.state !== 'pre' && game.leaders.length > 0 && (
         <div className="e-leaders">
           {game.leaders.slice(0, 2).map((leader, index) => (

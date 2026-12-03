@@ -3,6 +3,12 @@
 All notable changes to ESPN Sideline are documented here. Releases follow
 [Semantic Versioning](https://semver.org/).
 
+## [2.12.0] - 2026-12-03
+
+### Changed
+
+- Live games on the Scores tab now read like the game header: both logos, the score between them, a gradient drawn from each team's colour and a large, doubled team logo sitting faintly behind the card.
+
 ## [2.11.0] - 2026-12-03
 
 ### Changed
