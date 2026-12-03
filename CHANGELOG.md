@@ -3,6 +3,13 @@
 All notable changes to ESPN Sideline are documented here. Releases follow
 [Semantic Versioning](https://semver.org/).
 
+## [2.23.2] - 2026-12-03
+
+### Changed
+
+- Alert toasts are pale cards with dark ink instead of dark cards on a dark panel, framed in the team's colour with a heavier border, a larger headline and a three-pixel countdown bar. The old card sat within a shade of the panel background, so an alert was easy to miss.
+- Kind colouring is picked for the light card: green for runs, blue for lead changes and slate for tip-offs.
+
 ## [2.23.0] - 2026-12-03
 
 ### Added

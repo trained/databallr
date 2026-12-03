@@ -4480,23 +4480,28 @@ a:focus-visible {
   pointer-events: none;
 }
 
+/*
+ * A dark card on a dark panel disappears, so alerts go the other way: a light
+ * card with dark ink, framed in the team's colour. It is the only pale surface
+ * in the app and that is the point.
+ */
 .e-toast {
   position: relative;
   display: flex;
   align-items: stretch;
   overflow: hidden;
-  background: linear-gradient(180deg, #2b3442 0%, #1f2733 100%);
-  border: 1px solid color-mix(in srgb, var(--e-toast-color, var(--e-accent)) 45%, transparent);
-  border-radius: 11px;
+  background: #f7f9fd;
+  border: 2px solid color-mix(in srgb, var(--e-toast-color, var(--e-accent)) 72%, #0b1017);
+  border-radius: 12px;
   box-shadow:
-    0 18px 40px rgba(0, 0, 0, 0.55),
-    0 0 24px -8px var(--e-toast-color, var(--e-accent));
+    0 22px 48px rgba(0, 0, 0, 0.62),
+    0 1px 0 rgba(255, 255, 255, 0.6) inset;
   pointer-events: auto;
-  animation: toastIn 260ms cubic-bezier(0.16, 1, 0.3, 1), toastFlash 900ms ease-out;
+  animation: toastIn 260ms cubic-bezier(0.16, 1, 0.3, 1), toastFlash 1000ms ease-out;
 }
 
 .e-toast-stripe {
-  flex: 0 0 4px;
+  flex: 0 0 5px;
   background: var(--e-toast-color, var(--e-accent));
 }
 
@@ -4504,8 +4509,7 @@ a:focus-visible {
   display: grid;
   place-items: center;
   padding: 0 2px 0 9px;
-  /* Team colours are dark on purpose; lift them enough to read on the card. */
-  color: color-mix(in srgb, var(--e-toast-color, var(--e-accent)) 55%, #ffffff);
+  color: color-mix(in srgb, var(--e-toast-color, var(--e-accent)) 70%, #0b1017);
 }
 
 .e-toast-body {
@@ -4513,7 +4517,7 @@ a:focus-visible {
   display: flex;
   flex-direction: column;
   gap: 2px;
-  padding: 10px 8px 12px 9px;
+  padding: 10px 8px 13px 9px;
   text-align: left;
   background: none;
   border: 0;
@@ -4522,41 +4526,44 @@ a:focus-visible {
 
 .e-toast-label {
   font-family: var(--e-mono);
-  font-size: 8px;
-  font-weight: 700;
+  font-size: 8.5px;
+  font-weight: 800;
   letter-spacing: 1.2px;
-  color: color-mix(in srgb, var(--e-toast-color, var(--e-accent)) 55%, #ffffff);
+  color: color-mix(in srgb, var(--e-toast-color, var(--e-accent)) 74%, #0b1017);
 }
 
 .e-toast-title {
-  font-size: 12.5px;
-  font-weight: 650;
+  font-size: 13px;
+  font-weight: 700;
   line-height: 1.25;
-  color: var(--e-text);
+  color: #0b1017;
 }
 
 .e-toast-text {
   font-family: var(--e-mono);
-  font-size: 9.5px;
-  color: var(--e-dim);
+  font-size: 10px;
+  color: #47546b;
 }
 
 .e-toast-close {
   padding: 10px 9px;
   background: none;
   border: 0;
-  color: var(--e-faint);
+  color: rgba(11, 16, 23, 0.45);
   cursor: pointer;
+}
+
+.e-toast-close:hover {
+  color: #0b1017;
 }
 
 .e-toast-bar {
   position: absolute;
   left: 0;
   bottom: 0;
-  height: 2px;
+  height: 3px;
   width: 100%;
-  background: var(--e-toast-color, var(--e-accent));
-  opacity: 0.85;
+  background: color-mix(in srgb, var(--e-toast-color, var(--e-accent)) 82%, #0b1017);
   transform-origin: left center;
   animation: toastBar 9s linear forwards;
 }
@@ -4573,13 +4580,13 @@ a:focus-visible {
 @keyframes toastFlash {
   0% {
     box-shadow:
-      0 18px 40px rgba(0, 0, 0, 0.55),
-      0 0 0 0 color-mix(in srgb, var(--e-toast-color, var(--e-accent)) 70%, transparent);
+      0 22px 48px rgba(0, 0, 0, 0.62),
+      0 0 0 8px color-mix(in srgb, var(--e-toast-color, var(--e-accent)) 55%, transparent);
   }
   100% {
     box-shadow:
-      0 18px 40px rgba(0, 0, 0, 0.55),
-      0 0 24px -8px var(--e-toast-color, var(--e-accent));
+      0 22px 48px rgba(0, 0, 0, 0.62),
+      0 0 0 0 color-mix(in srgb, var(--e-toast-color, var(--e-accent)) 0%, transparent);
   }
 }
 
@@ -5067,19 +5074,20 @@ a:focus-visible {
   color: var(--e-faint);
 }
 
+/* Kind ink is chosen for a pale card, not the old dark one. */
 .e-toast.is-run .e-toast-label,
 .e-toast.is-run .e-toast-icon {
-  color: var(--e-green);
+  color: #16794a;
 }
 
 .e-toast.is-lead .e-toast-label,
 .e-toast.is-lead .e-toast-icon {
-  color: #8fb8ff;
+  color: #2a56c6;
 }
 
 .e-toast.is-tip .e-toast-label,
 .e-toast.is-tip .e-toast-icon {
-  color: var(--e-body);
+  color: #45516b;
 }
 
 @media (max-width: 340px) {

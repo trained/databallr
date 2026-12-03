@@ -4,7 +4,7 @@
 
 **Data from ESPN's public endpoints, book pages and prediction markets. No account, no payment, no API key, no tracking.**
 
-**Version 2.23.1** · Manifest V3 · Chromium 120+ · [Release notes](CHANGELOG.md)
+**Version 2.23.2** · Manifest V3 · Chromium 120+ · [Release notes](CHANGELOG.md)
 
 Sideline turns the space beside the game into a live control room: scores, win probability, shot maps, six-factor rates, play-by-play, box scores and market lines — without leaving the tab you're watching.
 
@@ -77,7 +77,7 @@ Follow a game and Sideline watches the scoreboard for changes:
 - **Scoring runs** — a 6–0 run
 - **Final**
 
-Alerts are computed locally from scoreboard deltas and shown as toasts in the panel: a colour-washed card with the team's stripe, a kind icon, a countdown bar and a flash on arrival, stacked three deep. Each kind also has its own short chime — a rising pair for tip-off, a repeated chirp for clutch, a falling trio for the final — synthesised in the panel with the Web Audio API, so there is no audio file to download.
+Alerts are computed locally from scoreboard deltas and shown as toasts in the panel: a pale card with dark text — the only light surface in the app, so it reads at a glance — framed in the team's colour, with a kind icon, a countdown bar and a flash on arrival, stacked three deep. Each kind also has its own short chime — a rising pair for tip-off, a repeated chirp for clutch, a falling trio for the final — synthesised in the panel with the Web Audio API, so there is no audio file to download.
 
 There is no push service, no account and no notification permission. Every alert type can be toggled or previewed in Settings, and sound has its own switch there.
 
@@ -139,7 +139,7 @@ Every shot below is the real panel at 320 px, rendered against live ESPN data. T
 </table>
 
 <p align="center">
-  <img src="docs/screenshots/toasts-v3.png" width="420" alt="Two alert toasts: a clutch warning and a final, each with a team-coloured stripe, icon and countdown bar">
+  <img src="docs/screenshots/toasts-v4.png" width="420" alt="Two alert toasts: a clutch warning and a final, each a pale card with dark text, a team-coloured border, icon and countdown bar">
   <br><sub>Alerts arrive as toasts, three deep, with a chime per kind.</sub>
 </p>
 
@@ -163,7 +163,7 @@ Works best in a recent Chrome or Edge (Chromium 120+). The panel is designed for
 
 ## Version and updates
 
-Current release: **2.23.1** · [Changelog](CHANGELOG.md) · [Release process](docs/RELEASING.md)
+Current release: **2.23.2** · [Changelog](CHANGELOG.md) · [Release process](docs/RELEASING.md)
 
 Sideline follows semantic versioning. Chrome Web Store installs update automatically after a new version is published and reviewed. Unpacked installs do not update themselves — pull the latest repository and click **Reload** on `chrome://extensions`. There is no background update service.
 
