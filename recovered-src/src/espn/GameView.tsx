@@ -359,6 +359,16 @@ export function GameView({
   );
   const periods = useMemo(() => playPeriods(plays), [plays]);
   const visiblePlays = useMemo(() => playsInPeriod(plays, playPeriod), [plays, playPeriod]);
+
+  // A finished game's whole log is over 500 rows and takes a quarter of a
+  // second to paint, so the tab opens on the period that decided it. ALL is
+  // one tap away for anyone who wants the full game.
+  const chosePeriod = useRef(false);
+  useEffect(() => {
+    if (chosePeriod.current || card?.state !== 'post' || periods.length < 2) return;
+    chosePeriod.current = true;
+    setPlayPeriod(periods[periods.length - 1]);
+  }, [card?.state, periods]);
   const injuries = useMemo(() => (data ? normalizeInjuries(data) : []), [data]);
   const series = useMemo(() => (data ? normalizeSeries(data) : null), [data]);
   const factors = useMemo(() => (data ? normalizeFactors(data) : []), [data]);

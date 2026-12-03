@@ -7,7 +7,7 @@ All notable changes to ESPN Sideline are documented here. Releases follow
 
 ### Added
 
-- A finished game's play-by-play can be filtered by period. ESPN ships the whole log — a four-quarter game runs to roughly 530 plays — and the panel was cutting it to the last 18; a previous game now keeps all of it, with an ALL / Q1–Q4 / OT row above the feed to jump to a quarter. The section reads "530 PLAYS" instead of "LATEST" once the game is over.
+- A finished game's play-by-play can be filtered by period. ESPN ships the whole log — a four-quarter game runs to roughly 530 plays — and the panel was cutting it to the last 18; a previous game now keeps all of it, with an ALL / Q1–Q4 / OT row above the feed to jump to a quarter. The section reads "530 PLAYS" instead of "LATEST" once the game is over. The feed opens on the final period: the whole log at once was a quarter-second paint and an eight-thousand-node scroll, with ALL one tap away.
 
 ### Fixed
 
