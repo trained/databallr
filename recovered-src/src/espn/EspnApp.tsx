@@ -16,6 +16,7 @@ import { useBoardLines } from './useOdds';
 import { GameCard, PlayerTarget } from './types';
 import { LiveDot } from './bits';
 import { ScoresView } from './ScoresView';
+import { DateStrip } from './DateStrip';
 import { GameView } from './GameView';
 import { StandingsView } from './StandingsView';
 import { TeamView } from './TeamView';
@@ -302,39 +303,7 @@ export default function EspnApp() {
         </nav>
       )}
 
-      {!drill && tab === 'scores' && (
-        <div className="e-datebar">
-          <button
-            className="e-icon-btn"
-            onClick={() => setDate((current) => addDays(current, -1))}
-            type="button"
-            aria-label="Previous day"
-          >
-            <ChevronLeft size={16} />
-          </button>
-          <div className="e-date-center">
-            <button
-              className="e-date-main"
-              onClick={() => setDate(new Date())}
-              type="button"
-              title="Jump to today"
-            >
-              {dateHeading(date)}
-            </button>
-            <span className="e-date-sub">
-              {isToday(date) ? 'Today' : date.getFullYear()} · {games.length} {games.length === 1 ? 'game' : 'games'}
-            </span>
-          </div>
-          <button
-            className="e-icon-btn"
-            onClick={() => setDate((current) => addDays(current, 1))}
-            type="button"
-            aria-label="Next day"
-          >
-            <ChevronRight size={16} />
-          </button>
-        </div>
-      )}
+      {!drill && tab === 'scores' && <DateStrip date={date} onPick={setDate} />}
 
       <main className="e-main">
         {drill === 'game' && gameId && (

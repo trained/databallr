@@ -275,44 +275,107 @@ a:focus-visible {
 }
 
 /* ---------- date bar ---------- */
+/* A scrollable strip of nights: today in the middle, the slate ahead to the right. */
 .e-datebar {
   flex: 0 0 auto;
   display: grid;
-  grid-template-columns: 30px 1fr 30px;
+  grid-template-columns: 20px minmax(0, 1fr) 20px;
   align-items: center;
-  gap: 6px;
-  padding: 6px 8px;
+  gap: 2px;
+  padding: 5px 6px 6px;
   background: linear-gradient(#232b38, #1f2632);
   border-bottom: 1px solid var(--e-line);
 }
 
-.e-date-center {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 1px;
-  min-width: 0;
-}
-
-.e-date-main {
-  background: none;
+.e-date-step {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 42px;
   border: 0;
-  padding: 0;
-  color: #fff;
-  font-size: 12px;
-  font-weight: 800;
-  letter-spacing: 1.2px;
+  border-radius: 6px;
+  background: none;
+  color: var(--e-faint);
   cursor: pointer;
 }
 
-.e-date-main:hover {
-  color: #ffd2d2;
+.e-date-step:hover {
+  background: #2b3543;
+  color: #fff;
 }
 
-.e-date-sub {
-  font-size: 9px;
+.e-dates {
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 1px;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  scroll-snap-type: x proximity;
+  -webkit-overflow-scrolling: touch;
+}
+
+.e-dates::-webkit-scrollbar {
+  display: none;
+}
+
+.e-date-chip {
+  flex: 0 0 auto;
+  display: grid;
+  justify-items: center;
+  gap: 0;
+  min-width: 34px;
+  padding: 4px 5px 3px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: #1b2230;
+  cursor: pointer;
+  scroll-snap-align: center;
+  font-family: var(--e-mono);
+}
+
+.e-date-dow {
+  font-size: 7px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
   color: var(--e-dim);
-  letter-spacing: 0.4px;
+}
+
+.e-date-day {
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.15;
+  color: var(--e-text);
+}
+
+.e-date-mon {
+  font-size: 6.5px;
+  font-weight: 600;
+  letter-spacing: 0.8px;
+  color: var(--e-faint);
+}
+
+.e-date-chip:hover {
+  background: #2a3444;
+}
+
+.e-date-chip.is-today .e-date-dow {
+  color: var(--e-accent);
+}
+
+.e-date-chip.is-active {
+  background: #2e3a4b;
+  border-color: rgba(255, 255, 255, 0.24);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+}
+
+.e-date-chip.is-active .e-date-day {
+  color: #fff;
+}
+
+.e-date-chip.is-active .e-date-mon {
+  color: var(--e-body);
 }
 
 /* ---------- main ---------- */
@@ -2838,7 +2901,8 @@ a:focus-visible {
 }
 
 .e-shot-made {
-  fill: var(--e-accent);
+  /* The selected team's colour, not the app accent: the court names its team. */
+  fill: var(--e-shot-color, var(--e-accent));
   fill-opacity: 0.9;
 }
 
@@ -3019,7 +3083,7 @@ a:focus-visible {
 }
 
 .e-legend-made::before {
-  background: var(--e-accent);
+  background: var(--e-shot-color, var(--e-accent));
 }
 
 .e-legend-miss::before {
@@ -5081,4 +5145,253 @@ a:focus-visible {
 
 .e-injury-name {
   color: var(--e-text);
+}
+
+/* ---------- shot chart polish ---------- */
+.e-court {
+  background: #101620;
+  border-radius: 10px;
+  filter: drop-shadow(0 12px 26px rgba(3, 7, 12, 0.55));
+}
+
+.e-court-lines path {
+  stroke: rgba(255, 255, 255, 0.44);
+  stroke-width: 1;
+}
+
+.e-court-lines .e-court-dash {
+  stroke: rgba(255, 255, 255, 0.2);
+}
+
+.e-shot-glow {
+  opacity: 0.45;
+}
+
+.e-shot-made {
+  fill-opacity: 0.96;
+  stroke: rgba(255, 255, 255, 0.52);
+  stroke-width: 0.1;
+}
+
+.e-shot-miss {
+  fill: rgba(8, 12, 18, 0.5);
+  stroke: rgba(255, 255, 255, 0.38);
+  stroke-width: 0.8;
+}
+
+.e-shot-halo {
+  fill: none;
+  stroke: #fff;
+  stroke-opacity: 0.55;
+  stroke-width: 0.1;
+}
+
+.e-shot-summary {
+  align-items: flex-end;
+  gap: 15px;
+  padding: 2px 2px 0;
+}
+
+.e-shot-figure {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  line-height: 1;
+}
+
+.e-shot-figure b {
+  font-family: var(--e-mono);
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: -0.3px;
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+}
+
+.e-shot-figure em {
+  font-style: normal;
+  font-family: var(--e-mono);
+  font-size: 7.5px;
+  font-weight: 700;
+  letter-spacing: 0.9px;
+  color: var(--e-faint);
+}
+
+.e-shot-figure.is-muted b {
+  color: var(--e-dim);
+}
+
+.e-shot-table tbody td.e-shot-pct,
+.e-shot-table tbody td:last-child {
+  position: relative;
+  isolation: isolate;
+}
+
+.e-shot-table tbody td > span {
+  position: relative;
+  z-index: 1;
+}
+
+.e-shot-bar {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  height: 13px;
+  border-radius: 3px;
+  opacity: 0.3;
+  transform: translateY(-50%);
+  z-index: 0;
+}
+
+.e-shot-share {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  height: 13px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.07);
+  transform: translateY(-50%);
+  z-index: 0;
+}
+
+.e-zone-label-pct {
+  fill: #fff;
+  fill-opacity: 0.95;
+  font-family: var(--e-mono);
+  font-size: 2.2px;
+  font-weight: 800;
+}
+
+.e-zone-label-sub {
+  fill: rgba(255, 255, 255, 0.55);
+  font-family: var(--e-mono);
+  font-size: 1.3px;
+  font-weight: 600;
+}
+
+.e-legend-ramp {
+  display: inline-block;
+  width: 32px;
+  height: 6px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #507cff, #f0b429, #ff5d3d);
+}
+
+.e-shot-legend span.e-legend-ramp::before,
+.e-shot-legend span:not([class])::before {
+  content: none;
+}
+
+.e-legend-made::before {
+  background: var(--e-shot-color, var(--e-accent));
+  box-shadow: 0 0 6px color-mix(in srgb, var(--e-shot-color, var(--e-accent)) 65%, transparent);
+}
+
+.e-legend-miss::before {
+  background: rgba(8, 12, 18, 0.6);
+}
+
+.e-shot-chip:hover {
+  border-color: rgba(255, 255, 255, 0.28);
+  color: var(--e-body);
+}
+
+.e-shot-btn:hover {
+  background: #26303d;
+}
+
+/* Second pass on the court: crisper lines, lighter dots, a calmer bloom. */
+.e-court-lines path {
+  stroke: rgba(255, 255, 255, 0.5);
+  stroke-width: 1.1;
+}
+
+.e-court-lines .e-court-dash {
+  stroke: rgba(255, 255, 255, 0.26);
+}
+
+.e-shot-glow {
+  opacity: 0.34;
+}
+
+.e-shot-made {
+  stroke: rgba(255, 255, 255, 0.62);
+  stroke-width: 0.09;
+}
+
+.e-shot-miss {
+  fill: rgba(6, 10, 16, 0.28);
+  stroke: rgba(255, 255, 255, 0.46);
+  stroke-width: 0.85;
+}
+
+.e-shot-halo {
+  stroke-opacity: 0.7;
+  stroke-width: 0.12;
+}
+
+.e-court {
+  filter: drop-shadow(0 10px 22px rgba(3, 7, 12, 0.5));
+}
+
+/* Third pass: crisp dots with a dark separation ring, quieter misses. */
+.e-shot-made {
+  stroke: rgba(9, 14, 20, 0.75);
+  stroke-width: 0.1;
+}
+
+.e-shot-miss {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.34);
+  stroke-width: 0.75;
+}
+
+.e-shot-glow {
+  opacity: 0.26;
+}
+
+.e-court-lines .e-court-dash {
+  stroke: rgba(255, 255, 255, 0.18);
+}
+
+.e-shot-legend em {
+  max-width: 118px;
+  text-align: right;
+  line-height: 1.25;
+}
+
+/* The zone legend mirrors the five bands the court paints with. */
+.e-legend-ramp {
+  width: 44px;
+  height: 6px;
+  background: linear-gradient(
+    90deg,
+    #2f6fed 0 20%,
+    #3894c2 20% 40%,
+    #ce8a2c 40% 60%,
+    #e2622f 60% 80%,
+    #e0453b 80% 100%
+  );
+}
+
+.e-zone-label-pct {
+  font-size: 2.3px;
+}
+
+.e-zone-label-sub {
+  font-size: 1.25px;
+  fill: rgba(255, 255, 255, 0.62);
+}
+
+/* A watermarked corner, softer zone fills so the lines read through. */
+.e-court-mark {
+  fill: rgba(255, 255, 255, 0.09);
+  font-family: var(--e-mono);
+  font-size: 5px;
+  font-weight: 800;
+  letter-spacing: 1.2px;
+}
+
+.e-zone-fill {
+  fill-opacity: 0.82;
 }

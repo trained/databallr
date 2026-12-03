@@ -3,6 +3,23 @@
 All notable changes to ESPN Sideline are documented here. Releases follow
 [Semantic Versioning](https://semver.org/).
 
+## [2.23.0] - 2026-12-03
+
+### Added
+
+- The shot chart is tinted and marked by the selected team: floor wash, paint, rim ring, made dots and the made-shot legend all take the team's colour, and the team's logo lies translucent on the floor, swapping the moment you flip between the two sides.
+- The scores tab's day picker is a scrollable date strip: today sits in the middle, the next two weeks run off to the right, the night you pick scrolls itself into view, and slim arrows still step one night at a time.
+- Shot chart polish: a floor and wash gradient with a soft bloom, a rim ring, banded zone heat with percentages and makes-attempts inside each zone, heat ink and bars through the zone table, a cold-to-hot legend ramp, a shooting line above the chart and the court's logo hinting at the team you are looking at.
+
+### Changed
+
+- Zone heat stays readable on a team-coloured floor: the ZONES view steps the team wash back before painting the five bands.
+- Shots are smaller so a full 80-attempt chart stays legible at panel width.
+
+### Fixed
+
+- Team colours arrive from ESPN as bare hex (`007a33`), which the shot chart rejected as invalid CSS, so the whole court fell back to the app's gold accent no matter which team was on screen.
+
 ## [2.22.0] - 2026-12-03
 
 ### Added

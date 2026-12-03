@@ -27,7 +27,7 @@ Every live or finished game is split into five sticky tabs:
 | Tab | What's inside |
 | --- | --- |
 | **GAME** | Game pulse (scoring runs, biggest lead, lead changes, time ahead) and momentum (win probability, biggest lead) |
-| **SHOTS** | Shot lab: shooter chips, shots or shaded-zones view, assisted and blocked filters, a five-zone table, PNG/copy export, a scouting card on every attempt, plus six-factor rates |
+| **SHOTS** | Shot lab: shooter chips, shots or shaded-zones view, assisted and blocked filters, a court tinted in the selected team's colour with its logo faint on the floor, a five-zone table, PNG/copy export, a scouting card on every attempt, plus six-factor rates |
 | **STATS** | Box score for either team, sortable by any column, and a side-by-side team comparison |
 | **PLAYS** | Team-coloured play tiles with the team's logo tilted behind, clock, score and points, and a hover line for the player involved |
 | **LINE** | Spread, total and moneyline with fair price, open-to-now line movement, an injury report grouped by team, a book-by-book table (DraftKings and FanDuel) with hold and over/under prices, and prediction markets |
@@ -44,6 +44,7 @@ There is no banner: the tabs sit at the top of the panel, and refresh, auto-refr
 - Live games in the list wear the game header too: logo against logo with the score between them, a gradient from each team's colour and each team's logo tilted faintly behind its own side
 - Every signed number reads as direction rather than judgement: a plus is blue, a minus is red, on spreads, moneylines, prices, NET RTG and the +/- column alike — while a line that moved stays neutral, because a spread shifting is news, not good or bad
 - The home tab wears it as well — live games in LIVE NOW are lit by both teams' colours with their logos behind the row, and the spotlight card is lit from both corners the same way — and the game view hero carries both logos tilted behind the scoreline
+- A scrollable **date strip** on the scores tab: today sits in the middle, the next two weeks run off to the right, and the night you pick scrolls itself into view
 - One-tap follow on any game
 - Favorite teams (set in Settings) pin their games to the top of the scores list, marked with a gold star, while LIVE NOW still leads with what is actually on
 
@@ -52,7 +53,7 @@ There is no banner: the tabs sit at the top of the panel, and refresh, auto-refr
 - **Live score flashes** — a score that moves pulses and floats the points above it, so the panel tells you what changed
 - **Game pulse** — live scoring runs and the biggest swing of the night
 - **Momentum** — ESPN win probability with biggest lead, lead changes and time ahead
-- **Shot chart** — makes and misses by zone; hover or focus a shot for the shooter's headshot, result, period, clock, zone, distance and game totals
+- **Shot chart** — makes and misses by zone, in the selected team's colours: the floor wash, the paint, the made dots and the legend all follow the team, with its logo translucent behind the action. Hover or focus a shot for the shooter's headshot, result, period, clock, zone, distance and game totals
 - **Shot lab filters** — pick a shooter, dim everything but assisted or blocked attempts, and switch to a zone map shaded by FG%
 - **Zone table** — Rim, Paint, Mid, Corner 3 and Above-break 3 with makes, attempts, FG% and shot share, next to a shooting line for the night (FG, points and eFG%)
 - **Chart export** — download the chart as a PNG or copy it to the clipboard
@@ -93,7 +94,11 @@ Every shot below is the real panel at 320 px, rendered against live ESPN data.
 
 | Home dashboard | Shot lab |
 | --- | --- |
-| ![Home dashboard with the live slate, spotlight, top scorers, league snapshot and results](docs/screenshots/dashboard-v3.png) | ![Shot lab with shooter chips, the half court and the five-zone table](docs/screenshots/shot-lab.png) |
+| ![Home dashboard with the live slate, spotlight, top scorers, league snapshot and results](docs/screenshots/dashboard-v3.png) | ![Shot lab with shooter chips, a team-blue half court carrying the Mavericks logo, and the five-zone table](docs/screenshots/shot-lab-v2.png) |
+
+<p align="center">
+  <img src="docs/screenshots/date-strip-v2.png" width="380" alt="The scores tab's date strip: Sunday through Saturday chips with TODAY highlighted, ready to scroll into next week">
+</p>
 
 | Game deck | Closing line |
 | --- | --- |
@@ -130,7 +135,7 @@ Works best in a recent Chrome or Edge (Chromium 120+). The panel is designed for
 
 ## Version and updates
 
-Current release: **2.22.0** · [Changelog](CHANGELOG.md) · [Release process](docs/RELEASING.md)
+Current release: **2.23.0** · [Changelog](CHANGELOG.md) · [Release process](docs/RELEASING.md)
 
 Sideline follows semantic versioning. Chrome Web Store installs update automatically after a new version is published and reviewed. Unpacked installs do not update themselves — pull the latest repository and click **Reload** on `chrome://extensions`. There is no background update service.
 
