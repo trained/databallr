@@ -3,6 +3,13 @@
 All notable changes to ESPN Sideline are documented here. Releases follow
 [Semantic Versioning](https://semver.org/).
 
+## [2.16.0] - 2026-12-03
+
+### Changed
+
+- The player card's portrait is a cut-out head standing free on a soft glow, not a headshot sitting in a rounded box, so the face carries the hero instead of a tile. It is cropped to the head and faded out at the chest, and it is larger at panel width.
+- The README's player card screenshot was re-shot on the current build.
+
 ## [2.15.0] - 2026-12-03
 
 ### Changed

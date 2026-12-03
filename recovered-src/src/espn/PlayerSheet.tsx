@@ -290,7 +290,9 @@ export function PlayerSheet({ target, onClose }: { target: PlayerTarget; onClose
             <X size={16} />
           </button>
           <div className="e-sheet-identity">
-            <Logo src={identity.headshot} size={92} className="e-sheet-head" />
+            <div className="e-sheet-face">
+              <Logo src={identity.headshot} size={108} className="e-sheet-head" />
+            </div>
             <div className="e-sheet-id-text">
               <div className="e-sheet-team">
                 <Logo src={target.teamLogo} size={16} />
