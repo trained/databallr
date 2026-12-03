@@ -13,7 +13,7 @@ import {
   normalizeFanDuel,
 } from '../recovered-src/src/espn/odds';
 import { GameCard, PlayerLine } from '../recovered-src/src/espn/types';
-import { elapsedUpdated } from '../recovered-src/src/espn/client';
+import { elapsedUpdated, liveStatus } from '../recovered-src/src/espn/client';
 import { normalizePlays } from '../recovered-src/src/espn/analysis';
 import { sortPlayers, statValue } from '../recovered-src/src/espn/boxSort';
 import { pinFavoriteGames } from '../recovered-src/src/espn/favorites';
@@ -113,11 +113,23 @@ test('odds: a book label names exactly one team', () => {
   assert.equal(matchTeam('', mem), null);
 });
 
-test('updated label counts in hundredths', () => {
+test('updated label reads as time, not decimals', () => {
   const at = 1_000;
-  assert.equal(elapsedUpdated(at, at + 10), '0.01s ago');
-  assert.equal(elapsedUpdated(at, at + 20), '0.02s ago');
-  assert.equal(elapsedUpdated(at, at + 1_230), '1.23s ago');
+  assert.equal(elapsedUpdated(at, at + 400), 'just now');
+  assert.equal(elapsedUpdated(at, at + 4_900), 'just now');
+  assert.equal(elapsedUpdated(at, at + 15_000), '15s ago');
+  assert.equal(elapsedUpdated(at, at + 90_000), '2m ago');
+  assert.equal(elapsedUpdated(at, at + 3_600_000), '1h ago');
+});
+
+test('live chip shows the clock, and the break when the clock is dead', () => {
+  assert.equal(liveStatus(3, '5:42'), 'Q3 · 5:42');
+  assert.equal(liveStatus(6, '1:20'), 'OT2 · 1:20');
+  assert.equal(liveStatus(2, '0.0'), 'HALF');
+  assert.equal(liveStatus(1, '0.0'), 'END Q1');
+  assert.equal(liveStatus(4, '0:00'), 'END Q4');
+  assert.equal(liveStatus(5, '0.0'), 'END OT');
+  assert.equal(liveStatus(0, ''), 'LIVE');
 });
 
 test('plays: points come from ESPN scoreValue and runs belong to the scoring play', () => {

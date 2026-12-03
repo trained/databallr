@@ -1,7 +1,7 @@
 import React from 'react';
 import { ChevronRight, Star } from 'lucide-react';
 import { GameCard } from './types';
-import { clockLabel, ordinal, withAlpha } from './client';
+import { clockLabel, liveStatus, withAlpha } from './client';
 import { BoardLine, formatSpread } from './odds';
 import { pinFavoriteGames } from './favorites';
 import { EmptyState, ErrorState, LiveDot, Logo, Signed, SkeletonRows, TeamArt } from './bits';
@@ -16,7 +16,7 @@ const LEADER_LABELS: Record<string, string> = {
 
 function statusText(game: GameCard): string {
   if (game.state === 'in') {
-    return `${ordinal(game.period)} · ${game.clock || game.detail}`;
+    return liveStatus(game.period, game.clock || game.detail);
   }
   if (game.state === 'post') return 'FINAL';
   return clockLabel(game.date);

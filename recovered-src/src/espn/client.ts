@@ -238,6 +238,20 @@ export function ordinal(period: number): string {
   return `OT${period - 4 > 1 ? period - 4 : ''}`;
 }
 
+/**
+ * The chip under a live score: the clock while it runs, and the break when it
+ * has stopped. "Q2 · 0.0" is not a thing anyone says.
+ */
+export function liveStatus(period: number, clock: string): string {
+  if (!period) return clock ? `LIVE · ${clock}` : 'LIVE';
+  const label = ordinal(period);
+  const stopped = !clock || clock === '0.0' || clock === '0:00';
+  if (!stopped) return `${label} · ${clock}`;
+  if (period === 2) return 'HALF';
+  if (period >= 5) return 'END OT';
+  return `END ${label}`;
+}
+
 export function parseNum(value: string | undefined | null): number | null {
   if (value === undefined || value === null) return null;
   const n = parseFloat(String(value).replace(/[^0-9.+-]/g, ''));
@@ -287,10 +301,25 @@ export function headshotFor(id: string | undefined | null, provided?: string): s
   return `https://a.espncdn.com/i/headshots/nba/players/full/${id}.png`;
 }
 
+/** The same age, in the few characters the tab bar can spare. */
+export function elapsedShort(at: number | null, now = Date.now()): string {
+  if (!at) return '';
+  const elapsed = Math.max(0, (now - at) / 1000);
+  if (elapsed < 5) return 'now';
+  if (elapsed < 60) return `${Math.round(elapsed)}s`;
+  const minutes = Math.round(elapsed / 60);
+  if (minutes < 60) return `${minutes}m`;
+  return `${Math.round(minutes / 60)}h`;
+}
+
 export function elapsedUpdated(at: number | null, now = Date.now()): string {
   if (!at) return '';
-  const elapsed = Math.max(0.01, (now - at) / 1000);
-  return `${elapsed.toFixed(2)}s ago`;
+  const elapsed = Math.max(0, (now - at) / 1000);
+  if (elapsed < 5) return 'just now';
+  if (elapsed < 60) return `${Math.round(elapsed)}s ago`;
+  const minutes = Math.round(elapsed / 60);
+  if (minutes < 60) return `${minutes}m ago`;
+  return `${Math.round(minutes / 60)}h ago`;
 }
 
 export function fmtPct(value: number | null, digits = 1): string {

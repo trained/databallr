@@ -272,6 +272,12 @@ a:focus-visible {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Data older than a minute is worth a second look on a live night. */
+.e-tabbar-meta .is-stale {
+  color: var(--e-accent);
 }
 
 /* ---------- date bar ---------- */
@@ -1161,6 +1167,11 @@ a:focus-visible {
   color: #ff5560;
 }
 
+/* The venue borrows the status styles but needs box layout for its ellipsis. */
+.e-hero-status.e-hero-venue {
+  display: block;
+}
+
 .e-hero-tip {
   font-size: 17px;
   font-weight: 800;
@@ -1214,6 +1225,14 @@ a:focus-visible {
   font-size: 8px;
   letter-spacing: 0.6px;
   font-weight: 800;
+}
+
+/* The quarter being played gets the light: it is the only one still moving. */
+.e-linescore-row > span.is-current {
+  color: #fff;
+  font-weight: 800;
+  background: rgba(255, 255, 255, 0.06);
+  border-radius: 3px;
 }
 
 .e-linescore-team {

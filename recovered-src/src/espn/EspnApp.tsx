@@ -8,6 +8,7 @@ import {
   dateHeading,
   espnJson,
   isToday,
+  elapsedShort,
   elapsedUpdated,
   ymd,
 } from './client';
@@ -39,12 +40,19 @@ function UpdatedClock({ at }: { at: number | null }) {
     setNow(Date.now());
     const id = window.setInterval(() => {
       if (!document.hidden) setNow(Date.now());
-    }, 10);
+    }, 1000);
     return () => window.clearInterval(id);
   }, [at]);
 
   if (!at) return null;
-  return <>Updated {elapsedUpdated(at, now)}</>;
+  // Three tabs and a gear leave very little room, so the bar gets the short age
+  // and the full sentence lives in the tooltip. Stale data turns amber.
+  const stale = now - at > 60_000;
+  return (
+    <span className={stale ? 'is-stale' : ''} title={`Updated ${elapsedUpdated(at, now)}`}>
+      {elapsedShort(at, now)}
+    </span>
+  );
 }
 
 /**
@@ -199,10 +207,21 @@ export default function EspnApp() {
     let cancelled = false;
     setLoading(true);
     lastRequest.current = Date.now();
-    espnJson(ENDPOINTS.scoreboard(dayKey), TTL.scoreboard)
-      .then((payload) => {
+    // A game that tipped late last night can still be running after midnight,
+    // and it belongs on tonight's list until the buzzer.
+    const late =
+      isToday(date) &&
+      espnJson(ENDPOINTS.scoreboard(ymd(addDays(date, -1))), TTL.recent)
+        .then((payload) => normalizeScoreboard(payload).filter((game) => game.state === 'in'))
+        .catch(() => [] as GameCard[]);
+    Promise.all([
+      espnJson(ENDPOINTS.scoreboard(dayKey), TTL.scoreboard),
+      late || Promise.resolve([] as GameCard[]),
+    ])
+      .then(([payload, carried]) => {
         if (cancelled) return;
-        setGames(normalizeScoreboard(payload));
+        const today = normalizeScoreboard(payload);
+        setGames([...today, ...carried.filter((game) => !today.some((other) => other.id === game.id))]);
         setUpdatedAt(Date.now());
         setError(null);
       })
@@ -218,6 +237,7 @@ export default function EspnApp() {
       cancelled = true;
     };
   }, [dayKey, reload]);
+
 
   const refresh = useCallback(() => {
     clearEspnCache();

@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { ChevronRight } from 'lucide-react';
-import { ENDPOINTS, TTL, addDays, clockLabel, dateHeading, espnJson, ordinal, withAlpha, ymd } from './client';
+import { ENDPOINTS, TTL, addDays, clockLabel, dateHeading, espnJson, liveStatus, withAlpha, ymd } from './client';
 import { normalizeScoreboard, normalizeStandings } from './normalize';
 import { normalizePredictor, topScorers } from './analysis';
 import { BoardLine } from './odds';
@@ -10,7 +10,7 @@ import { SectionMenu } from './SectionMenu';
 import { HOME_SECTIONS, useSectionPrefs, visibleSections } from './prefs';
 
 function statusOf(game: GameCard): string {
-  if (game.state === 'in') return `${ordinal(game.period)} · ${game.clock || game.detail}`;
+  if (game.state === 'in') return liveStatus(game.period, game.clock || game.detail);
   if (game.state === 'post') return 'FINAL';
   return clockLabel(game.date);
 }
@@ -76,7 +76,8 @@ function MiniRow({
           </span>
         ))}
       </span>
-      <span className="e-mini-odds">{totalText(line)}</span>
+      {/* A pregame total has nothing to say about a game already in the fourth. */}
+      <span className="e-mini-odds">{game.state === 'pre' ? totalText(line) : ''}</span>
       <ChevronRight size={13} className="e-chev" />
     </button>
   );
@@ -104,11 +105,13 @@ export function HomeView({
   const [pick, setPick] = useState<{ id: string; pct: number } | null>(null);
   const sections = useSectionPrefs();
 
+  // "Closest line" is a pregame idea. A live or finished game in this card was
+  // showing a FINAL badge over a tip-off line, so it only ever holds a game
+  // that has not started.
   const spotlight = useMemo(() => {
     const pre = games.filter((game) => game.state === 'pre');
-    const candidates = pre.length ? pre : games;
-    if (!candidates.length) return null;
-    return candidates
+    if (!pre.length) return null;
+    return pre
       .map((game) => ({ game, gap: Math.abs(lines[`${game.away.abbr}-${game.home.abbr}`]?.spread ?? 99) }))
       .sort((a, b) => a.gap - b.gap)[0].game;
   }, [games, lines]);
@@ -159,10 +162,7 @@ export function HomeView({
     };
   }, [spotlight?.id]);
 
-  const live = useMemo(
-    () => games.filter((game) => game.state === 'in' && game.id !== spotlight?.id),
-    [games, spotlight],
-  );
+  const live = useMemo(() => games.filter((game) => game.state === 'in'), [games]);
 
   const rest = useMemo(
     () => games.filter((game) => game.state !== 'in' && game.id !== spotlight?.id),

@@ -3,6 +3,22 @@
 All notable changes to ESPN Sideline are documented here. Releases follow
 [Semantic Versioning](https://semver.org/).
 
+## [2.24.0] - 2026-12-03
+
+### Fixed
+
+- A live game could land in the SPOTLIGHT card wearing a FINAL badge over its tip-off line. That card now only ever holds a game that has not started, and hides when the night has none, so every game in play sits under LIVE NOW.
+- A game that tips late and runs past midnight disappeared from the panel at 12:00, because the night's board had rolled over. The previous night's board is now checked for anything still in play.
+- Live rows on HOME carried the pregame total (`O/U 219.5`) on a game already in the second quarter. Totals and spreads only show before tip-off.
+- The hero venue clipped mid-word (`MORTGAGE MATCHUP CENTE`); it ellipsises.
+- The freshness stamp counted in hundredths of a second (`Updated 129.23s ago`) and clipped to `Up…` in the tab bar. It now reads `now`, `42s`, `3m`, and turns amber once data is over a minute old.
+
+### Changed
+
+- Live status reads the way the game does: `Q3 · 5:08` while the clock runs, `HALF` at the end of the second, `END Q1` / `END OT` when a period expires, instead of `Q2 · 0.0`.
+- The quarter being played is lit in the linescore, so the last column reads as the total and the live column as the part still being written.
+- The tab bar no longer re-renders a hundred times a second to keep that stamp current.
+
 ## [2.23.2] - 2026-12-03
 
 ### Changed

@@ -10,7 +10,7 @@ import {
   Table,
   Target,
 } from 'lucide-react';
-import { ENDPOINTS, TTL, espnJson, ordinal, withAlpha } from './client';
+import { ENDPOINTS, TTL, espnJson, liveStatus, ordinal, withAlpha } from './client';
 import { boxColumns, normalizeBoxscore, normalizeCompare, normalizeScoreboard } from './normalize';
 import { BoxTeam, CompareRow, GameCard, PlayerTarget } from './types';
 import { SortState, sortPlayers } from './boxSort';
@@ -45,7 +45,7 @@ const GAME_TABS = [
 ] as const;
 
 function heroStatus(card: GameCard): string {
-  if (card.state === 'in') return `${ordinal(card.period)} · ${card.clock || card.detail}`;
+  if (card.state === 'in') return liveStatus(card.period, card.clock || card.detail);
   if (card.state === 'post') return 'FINAL';
   return new Date(card.date).toLocaleString(undefined, {
     weekday: 'short',
@@ -58,12 +58,15 @@ function Linescore({ card }: { card: GameCard }) {
   const periods = Math.max(card.away.linescores.length, card.home.linescores.length);
   if (periods === 0) return null;
   const labels = Array.from({ length: periods }, (_, index) => ordinal(index + 1));
+  const current = card.state === 'in' ? card.period : 0;
   return (
     <div className="e-linescore">
       <div className="e-linescore-row e-linescore-head">
         <span />
-        {labels.map((label) => (
-          <span key={label}>{label}</span>
+        {labels.map((label, index) => (
+          <span key={label} className={index + 1 === current ? 'is-current' : undefined}>
+            {label}
+          </span>
         ))}
         <span className="e-linescore-total">T</span>
       </div>
@@ -71,7 +74,9 @@ function Linescore({ card }: { card: GameCard }) {
         <div key={team.id} className="e-linescore-row">
           <span className="e-linescore-team">{team.abbr}</span>
           {labels.map((_, index) => (
-            <span key={index}>{team.linescores[index] ?? '–'}</span>
+            <span key={index} className={index + 1 === current ? 'is-current' : undefined}>
+              {team.linescores[index] ?? '–'}
+            </span>
           ))}
           <span className="e-linescore-total">{team.score || '–'}</span>
         </div>
@@ -725,7 +730,7 @@ export function GameView({
                               game: {
                                 state: card.state,
                                 status:
-                                  card.state === 'in' ? `${ordinal(card.period)} · ${card.clock || card.detail}` : '',
+                                  card.state === 'in' ? liveStatus(card.period, card.clock || card.detail) : '',
                                 opponent: player.teamId === card.home.id ? card.away.abbr : card.home.abbr,
                               },
                             })
