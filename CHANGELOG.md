@@ -3,6 +3,13 @@
 All notable changes to ESPN Sideline are documented here. Releases follow
 [Semantic Versioning](https://semver.org/).
 
+## [2.26.0] - 2026-12-03
+
+### Added
+
+- The SHOT CHART can be filtered by quarter, the way the play log is, so a game reads one period at a time. The chart head counts the shots in the selected quarter, and ALL still means the whole game.
+- The box score carries personal fouls. ESPN sends PF for every player and the column allowlist dropped it, so a player on five fouls looked exactly like one on none.
+
 ## [2.25.0] - 2026-12-03
 
 ### Added

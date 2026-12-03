@@ -15,7 +15,7 @@ import {
 import { GameCard, PlayerLine } from '../recovered-src/src/espn/types';
 import { elapsedUpdated, finalStatus, liveStatus } from '../recovered-src/src/espn/client';
 import { normalizePlays, playPeriods, playsInPeriod, topScorers } from '../recovered-src/src/espn/analysis';
-import { normalizeScoreboard } from '../recovered-src/src/espn/normalize';
+import { boxColumns, normalizeScoreboard } from '../recovered-src/src/espn/normalize';
 import { sortPlayers, statValue } from '../recovered-src/src/espn/boxSort';
 import { pinFavoriteGames } from '../recovered-src/src/espn/favorites';
 import { readableTeamColor, solid, teamInkOnLight } from '../recovered-src/src/espn/shotColor';
@@ -480,4 +480,11 @@ test('plays: a finished game keeps its whole log and can split it by period', ()
     normalizePlays(payload, 2).map((play) => play.id),
     ['4', '3'],
   );
+});
+
+test('box columns keep personal fouls and drop the noise', () => {
+  const labels = ['MIN', 'FG', '3PT', 'FT', 'OREB', 'DREB', 'REB', 'AST', 'STL', 'BLK', 'TO', 'PF', '+/-'];
+  assert.deepEqual(boxColumns(labels), ['MIN', 'FG', '3PT', 'FT', 'REB', 'AST', 'STL', 'BLK', 'TO', 'PF', '+/-']);
+  // An unfamiliar label set still falls back to a table rather than nothing.
+  assert.deepEqual(boxColumns(['FOO', 'BAR']), ['FOO', 'BAR']);
 });

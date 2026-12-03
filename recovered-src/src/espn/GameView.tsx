@@ -255,6 +255,7 @@ export function GameView({
     });
   const [tab, setTab] = useState<GameTabId>('game');
   const [playPeriod, setPlayPeriod] = useState<number | 'all'>('all');
+  const [shotPeriod, setShotPeriod] = useState<number | 'all'>('all');
   const dockRef = useRef<HTMLDivElement>(null);
   const appliedDefaultTab = useRef(false);
   const sections = useSectionPrefs();
@@ -359,6 +360,14 @@ export function GameView({
   );
   const periods = useMemo(() => playPeriods(plays), [plays]);
   const visiblePlays = useMemo(() => playsInPeriod(plays, playPeriod), [plays, playPeriod]);
+  const shotPeriods = useMemo(
+    () => [...new Set(shots.map((shot) => shot.period).filter((period) => period > 0))].sort((a, b) => a - b),
+    [shots],
+  );
+  const visibleShots = useMemo(
+    () => (shotPeriod === 'all' ? shots : shots.filter((shot) => shot.period === shotPeriod)),
+    [shots, shotPeriod],
+  );
 
   // A finished game's whole log is over 500 rows and takes a quarter of a
   // second to paint, so the tab opens on the period that decided it. ALL is
@@ -692,15 +701,42 @@ export function GameView({
                   <SectionLabel
                     right={
                       <span className="e-meta">
-                        {shots.length ? `${shots.length} FGA` : card.state === 'in' ? 'LIVE' : 'NOT POSTED'}
+                        {visibleShots.length
+                          ? `${visibleShots.length} FGA`
+                          : card.state === 'in'
+                            ? 'LIVE'
+                            : 'NOT POSTED'}
                       </span>
                     }
                   >
                     SHOT CHART
                   </SectionLabel>
+                  {shotPeriods.length > 1 && (
+                    <div className="e-period-filter" role="group" aria-label="Filter shots by period">
+                      <button
+                        type="button"
+                        className={shotPeriod === 'all' ? 'is-active' : ''}
+                        aria-pressed={shotPeriod === 'all'}
+                        onClick={() => setShotPeriod('all')}
+                      >
+                        ALL
+                      </button>
+                      {shotPeriods.map((period) => (
+                        <button
+                          key={period}
+                          type="button"
+                          className={shotPeriod === period ? 'is-active' : ''}
+                          aria-pressed={shotPeriod === period}
+                          onClick={() => setShotPeriod(period)}
+                        >
+                          {ordinal(period)}
+                        </button>
+                      ))}
+                    </div>
+                  )}
                   <div className="e-card e-card-pad">
-                    {shots.length > 0 ? (
-                      <ShotChart shots={shots} away={card.away} home={card.home} box={box} />
+                    {visibleShots.length > 0 ? (
+                      <ShotChart shots={visibleShots} away={card.away} home={card.home} box={box} />
                     ) : (
                       <p className="e-note">
                         {card.state === 'in'
@@ -826,7 +862,7 @@ export function GameView({
                     PLAY BY PLAY
                   </SectionLabel>
                   {card.state === 'post' && periods.length > 1 && (
-                    <div className="e-play-filter" role="group" aria-label="Filter plays by period">
+                    <div className="e-period-filter" role="group" aria-label="Filter plays by period">
                       <button
                         type="button"
                         className={playPeriod === 'all' ? 'is-active' : ''}

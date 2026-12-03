@@ -109,7 +109,7 @@ export function normalizeScoreboard(payload: any): GameCard[] {
     .filter((game): game is GameCard => Boolean(game));
 }
 
-const BOX_COLUMNS = ['MIN', 'PTS', 'REB', 'AST', 'STL', 'BLK', 'TO', 'FG', '3PT', 'FT', '+/-'];
+const BOX_COLUMNS = ['MIN', 'PTS', 'REB', 'AST', 'STL', 'BLK', 'TO', 'PF', 'FG', '3PT', 'FT', '+/-'];
 
 export function boxColumns(labels: string[]): string[] {
   const available = labels.filter((label) => BOX_COLUMNS.includes(label));

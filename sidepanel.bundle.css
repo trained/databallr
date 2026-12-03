@@ -4313,16 +4313,16 @@ a:focus-visible {
   }
 }
 
-/* ---------- play-by-play period filter ---------- */
-/* Only a finished game gets this row: its log is complete, so "latest" stops
-   meaning anything and a quarter jump is the useful control. */
-.e-play-filter {
+/* ---------- period filter (plays, shots) ---------- */
+/* A finished game's log and any shot chart get a quarter jump: the panel has no
+   room for a full window picker, and a quarter is the split people ask for. */
+.e-period-filter {
   display: flex;
   gap: 4px;
   padding: 0 8px 8px;
 }
 
-.e-play-filter button {
+.e-period-filter button {
   flex: 1 1 0;
   min-width: 0;
   background: #283240;
@@ -4337,12 +4337,12 @@ a:focus-visible {
   transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
 
-.e-play-filter button:hover {
+.e-period-filter button:hover {
   color: #d3dae5;
   border-color: #3c4a5c;
 }
 
-.e-play-filter button.is-active {
+.e-period-filter button.is-active {
   background: #fff;
   color: #171d27;
   border-color: #fff;
