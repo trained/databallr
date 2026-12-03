@@ -283,9 +283,10 @@ export function CourtSvg({
  */
 function CourtLogo({ href }: { href?: string }) {
   if (!href) return null;
-  const size = 18;
-  const x = COURT.width / 2 - size / 2;
-  const y = COURT.depth / 2 - size / 2 + 1.6;
+  // Sitting inside the free-throw circle, the way a team paints its floor mark.
+  const size = 11.4;
+  const x = COURT.rimScreenX - size / 2;
+  const y = COURT.baseline - COURT.paintDepth - size / 2;
   return (
     <image
       href={href}
@@ -293,7 +294,7 @@ function CourtLogo({ href }: { href?: string }) {
       y={y}
       width={size}
       height={size}
-      opacity={0.13}
+      opacity={0.16}
       preserveAspectRatio="xMidYMid meet"
       crossOrigin="anonymous"
       className="e-court-logo"

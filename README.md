@@ -90,34 +90,59 @@ There is no push service, no account and no notification permission. Every alert
 
 ## Screenshots
 
-Every shot below is the real panel at 320 px, rendered against live ESPN data.
+Every shot below is the real panel at 320 px, rendered against live ESPN data. The settings page is shown at its own width.
 
-| Home dashboard | Shot lab |
-| --- | --- |
-| ![Home dashboard with the live slate, spotlight, top scorers, league snapshot and results](docs/screenshots/dashboard-v3.png) | ![Shot lab with shooter chips, a team-blue half court carrying the Mavericks logo, and the five-zone table](docs/screenshots/shot-lab-v2.png) |
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <a href="docs/screenshots/dashboard-v4.png"><img src="docs/screenshots/dashboard-v4.png" width="320" alt="Home dashboard with the live slate, spotlight card and top scorers"></a>
+      <br><sub><b>Home</b> — live slate, spotlight, scorers</sub>
+    </td>
+    <td align="center" width="50%">
+      <a href="docs/screenshots/scores-v2.png"><img src="docs/screenshots/scores-v2.png" width="320" alt="Scores tab with the scrollable date strip and today's live games"></a>
+      <br><sub><b>Scores</b> — the date strip and the night's games</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <a href="docs/screenshots/game-deck-v4.png"><img src="docs/screenshots/game-deck-v4.png" width="320" alt="Game view with the team-coloured hero score, linescore, game pulse and win probability"></a>
+      <br><sub><b>Game deck</b> — hero score, linescore, pulse</sub>
+    </td>
+    <td align="center" width="50%">
+      <a href="docs/screenshots/shot-lab-v3.png"><img src="docs/screenshots/shot-lab-v3.png" width="320" alt="Shot lab with shooter chips, a team-red half court carrying the Hawks logo and the zone table"></a>
+      <br><sub><b>Shot lab</b> — team-coloured court and zones</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <a href="docs/screenshots/play-by-play-v3.png"><img src="docs/screenshots/play-by-play-v3.png" width="320" alt="Team-coloured play tiles, newest first"></a>
+      <br><sub><b>Play by play</b> — tinted possession tiles</sub>
+    </td>
+    <td align="center" width="50%">
+      <a href="docs/screenshots/box-score-v2.png"><img src="docs/screenshots/box-score-v2.png" width="320" alt="Box score with sortable columns and player headshots"></a>
+      <br><sub><b>Box score</b> — sort any column, tap a player</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <a href="docs/screenshots/closing-line-v4.png"><img src="docs/screenshots/closing-line-v4.png" width="320" alt="Line tab with movement, the grouped injury report and the two-book table"></a>
+      <br><sub><b>Closing line</b> — movement, injuries, two books</sub>
+    </td>
+    <td align="center" width="50%">
+      <a href="docs/screenshots/player-card-v3.png"><img src="docs/screenshots/player-card-v3.png" width="320" alt="Player card with a cut-out headshot, tonight's line and season averages"></a>
+      <br><sub><b>Player card</b> — tonight, then the season</sub>
+    </td>
+  </tr>
+</table>
 
 <p align="center">
-  <img src="docs/screenshots/date-strip-v2.png" width="380" alt="The scores tab's date strip: Sunday through Saturday chips with TODAY highlighted, ready to scroll into next week">
+  <img src="docs/screenshots/toasts-v3.png" width="420" alt="Two alert toasts: a clutch warning and a final, each with a team-coloured stripe, icon and countdown bar">
+  <br><sub>Alerts arrive as toasts, three deep, with a chime per kind.</sub>
 </p>
 
-| Game deck | Closing line |
-| --- | --- |
-| ![Game view with the team-coloured hero score, linescore, game pulse and win-probability momentum](docs/screenshots/game-deck-v3.png) | ![Live line with movement, the grouped injury report and a two-book table inside the LINE tab](docs/screenshots/closing-line-v3.png) |
-
-| Play-by-play | Box score |
-| --- | --- |
-| ![Team-coloured play tiles with the focused tile showing the player's night](docs/screenshots/play-by-play-v2.png) | ![Box score inside the STATS tab](docs/screenshots/box-score.png) |
-
 <p align="center">
-  <img src="docs/screenshots/player-card-v2.png" width="330" alt="Player card with a cut-out headshot, live badge, tonight's line and the season averages beneath it">
-</p>
-
-<p align="center">
-  <img src="docs/screenshots/settings.png" width="760" alt="Sideline settings: alerts, favorite teams with the custom dark team picker, panel preferences and dashboard blocks">
-</p>
-
-<p align="center">
-  <img src="docs/screenshots/toasts-v2.png" width="380" alt="Two alert toasts stacked at side-panel width: a FINAL card and a CLUTCH card, each with a team-coloured stripe, kind icon, countdown bar and dismiss button">
+  <img src="docs/screenshots/settings-v2.png" width="760" alt="Sideline settings: alerts with the sound switch, favorite teams, panel preferences and dashboard blocks">
+  <br><sub>Settings: alert kinds and sound, favorite teams, panel defaults, dashboard blocks.</sub>
 </p>
 
 ## Install
@@ -135,7 +160,7 @@ Works best in a recent Chrome or Edge (Chromium 120+). The panel is designed for
 
 ## Version and updates
 
-Current release: **2.23.0** · [Changelog](CHANGELOG.md) · [Release process](docs/RELEASING.md)
+Current release: **2.23.1** · [Changelog](CHANGELOG.md) · [Release process](docs/RELEASING.md)
 
 Sideline follows semantic versioning. Chrome Web Store installs update automatically after a new version is published and reviewed. Unpacked installs do not update themselves — pull the latest repository and click **Reload** on `chrome://extensions`. There is no background update service.
 
