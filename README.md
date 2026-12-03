@@ -88,11 +88,11 @@ Every shot below is the real panel at 320 px, rendered against live ESPN data.
 
 | Home dashboard | Shot lab |
 | --- | --- |
-| ![Home dashboard with the live slate, spotlight, top scorers and league snapshot](docs/screenshots/dashboard.png) | ![Shot lab with shooter chips, the half court and the five-zone table](docs/screenshots/shot-lab.png) |
+| ![Home dashboard with the live slate, spotlight, top scorers, league snapshot and results](docs/screenshots/dashboard-v3.png) | ![Shot lab with shooter chips, the half court and the five-zone table](docs/screenshots/shot-lab.png) |
 
 | Game deck | Closing line |
 | --- | --- |
-| ![Game view with the hero score, game pulse and win-probability momentum](docs/screenshots/game-deck.png) | ![Closing spread, total, moneyline and fair price inside the LINE tab](docs/screenshots/closing-line.png) |
+| ![Game view with the team-coloured hero score, linescore, game pulse and win-probability momentum](docs/screenshots/game-deck-v3.png) | ![Closing spread, total, moneyline and fair price inside the LINE tab](docs/screenshots/closing-line.png) |
 
 | Play-by-play | Box score |
 | --- | --- |
