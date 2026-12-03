@@ -4,19 +4,22 @@
 
 **Data from ESPN's public endpoints, book pages and prediction markets. No account, no payment, no API key, no tracking.**
 
-**Version 2.21.0** · Manifest V3 · Chromium 120+ · [Release notes](CHANGELOG.md)
+**Version 2.23.1** · Manifest V3 · Chromium 120+ · [Release notes](CHANGELOG.md)
 
 Sideline turns the space beside the game into a live control room: scores, win probability, shot maps, six-factor rates, play-by-play, box scores and market lines — without leaving the tab you're watching.
 
 It is an unofficial fan project built on ESPN's public endpoints, the public DraftKings and FanDuel pages, and Kalshi and Polymarket. No account, no API key, no separate server.
 
-<p align="center">
-  <img src="docs/screenshots/hero-slate.webp" width="920" alt="ESPN Sideline's live slate beside a Celtics–Hornets broadcast: seven in-progress games with both logos, the score between them and each team's colour behind the card">
-</p>
-
-<p align="center">
-  <img src="docs/screenshots/hero-live.webp" width="920" alt="ESPN Sideline side panel beside a live Celtics–Hornets broadcast, showing the CHA–BOS shot chart for the game on screen">
-</p>
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/screenshots/scores-v2.png" width="340" alt="The scores tab: a scrollable date strip above seven in-progress games, each with both logos, the score between them and each team's colour behind the card">
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/screenshots/shot-lab-v3.png" width="340" alt="The shot lab: shooter chips, shot totals, a half court tinted in the selected team's colour with its logo on the floor, and the zone table">
+    </td>
+  </tr>
+</table>
 
 ## What it does
 
