@@ -3,6 +3,23 @@
 All notable changes to ESPN Sideline are documented here. Releases follow
 [Semantic Versioning](https://semver.org/).
 
+## [2.8.0] - 2026-12-03
+
+### Added
+
+- The SHOTS tab now works like a shot lab: shooter chips filter the chart, SHOTS and ZONES views swap the dots for a shaded zone map, and highlight filters dim everything but assisted or blocked attempts.
+- A zone table splits the night into Rim, Paint, Mid, Corner 3 and Above-break 3, with makes, attempts, FG% and shot share for each.
+- A per-team shooting line above the chart (FG, points off field goals and eFG%), plus PNG download and copy-to-clipboard export of the chart.
+
+### Fixed
+
+- The half court is drawn to scale in a frame cropped just above the arc, so the three-point line, restricted area, backboard and free-throw circle sit where they do on a real floor.
+- Exchange labels (Kalshi, Polymarket) no longer credit a price to the wrong team: matching is whole-word, so "Memphis" cannot match Philadelphia and "Golden State" cannot match Denver, and the Clippers match Kalshi's "Los Angeles C".
+
+### Changed
+
+- Shot dots, the player sheet's zone split and the tab-bar Updated label were tidied to match.
+
 ## [2.7.3] - 2026-12-02
 
 ### Changed

@@ -41,7 +41,7 @@ function UpdatedClock({ at }: { at: number | null }) {
   }, [at]);
 
   if (!at) return null;
-  return <span className="e-tabbar-meta">Updated {elapsedUpdated(at, now)}</span>;
+  return <>Updated {elapsedUpdated(at, now)}</>;
 }
 
 export default function EspnApp() {
@@ -196,9 +196,11 @@ export default function EspnApp() {
           >
             STANDINGS
           </button>
-          <span className="e-tabbar-meta">
-            {tab !== 'standings' && <UpdatedClock at={updatedAt} />}
-          </span>
+          {tab !== 'standings' && (
+            <span className="e-tabbar-meta">
+              <UpdatedClock at={updatedAt} />
+            </span>
+          )}
         </nav>
       )}
 

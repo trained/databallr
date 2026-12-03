@@ -5,7 +5,7 @@ import { normalizeBio, normalizePlayerSeason } from './normalize';
 import { ComputedStats, PlayerBio, PlayerSeason, PlayerTarget } from './types';
 import { ErrorState, Logo, Skeleton } from './bits';
 import { CourtSvg } from './CourtChart';
-import { zoneSummary } from './analysis';
+import { ZONE_ROWS, courtZone } from './court';
 
 type AdvRow = { label: string; value: string; pct: number | null; note: string };
 
@@ -381,22 +381,34 @@ export function PlayerSheet({ target, onClose }: { target: PlayerTarget; onClose
                   label={`${identity.name} shot chart, ${target.shots.length} attempts`}
                 />
               </div>
-              <div className="e-shot-zones">
-                {zoneSummary(target.shots).map((zone) => (
-                  <div key={zone.zone} className="e-shot-zone">
-                    <span className="e-shot-zone-label">
-                      {zone.zone === 'paint' ? 'PAINT' : zone.zone === 'mid' ? 'MIDRANGE' : 'THREE'}
-                    </span>
-                    <span className="e-shot-zone-value">
-                      {zone.made}/{zone.att}
-                      {zone.pct !== null && <em>{zone.pct}%</em>}
-                    </span>
-                    <span className="e-shot-zone-bar">
-                      <span style={{ width: `${zone.pct ?? 0}%` }} />
-                    </span>
-                  </div>
-                ))}
-              </div>
+              <table className="e-shot-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Zone</th>
+                    <th scope="col">FG</th>
+                    <th scope="col">FG%</th>
+                    <th scope="col">Share</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {ZONE_ROWS.map((zone) => {
+                    const list = (target.shots || []).filter((shot) => courtZone(shot) === zone.id);
+                    const made = list.filter((shot) => shot.made).length;
+                    const pct = list.length ? Math.round((made / list.length) * 100) : null;
+                    const share = target.shots?.length ? Math.round((list.length / target.shots.length) * 100) : 0;
+                    return (
+                      <tr key={zone.id} className={list.length ? undefined : 'is-empty'}>
+                        <th scope="row">{zone.label}</th>
+                        <td>
+                          {made}-{list.length}
+                        </td>
+                        <td>{pct === null ? '—' : `${pct}%`}</td>
+                        <td>{list.length ? `${share}%` : '—'}</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
               <p className="e-sheet-foot">
                 Every field goal attempt in this game, plotted on ESPN&apos;s shot coordinates. Filled dots are
                 makes.

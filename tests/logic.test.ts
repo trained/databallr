@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { AlertSnapshot, computeAlerts } from '../recovered-src/src/espn/alertRules';
 import { IDLE_INTERVAL, LIVE_INTERVAL, isDue, pollDelay } from '../recovered-src/src/espn/polling';
-import { OddsQuote, buildConsensus, coverFlags, formatML, formatSpread } from '../recovered-src/src/espn/odds';
+import { OddsQuote, buildConsensus, coverFlags, formatML, formatSpread, matchTeam } from '../recovered-src/src/espn/odds';
 import { GameCard } from '../recovered-src/src/espn/types';
 import { elapsedUpdated } from '../recovered-src/src/espn/client';
 
@@ -73,6 +73,32 @@ test('odds: consensus is the median and cover flags use it', () => {
   assert.equal(cover?.totalResult, 'under');
   assert.equal(formatML(130), '+130');
   assert.ok(formatSpread(-4).endsWith('4'));
+});
+
+test('odds: a book label names exactly one team', () => {
+  const cardFor = (away: [string, string, string], home: [string, string, string]) =>
+    game({
+      away: { abbr: away[0], name: away[1], location: away[2] },
+      home: { abbr: home[0], name: home[1], location: home[2] },
+    }) as GameCard;
+
+  const lac = cardFor(['LAC', 'Clippers', 'LA'], ['LAL', 'Lakers', 'Los Angeles']);
+  assert.equal(matchTeam('Los Angeles C', lac), 'away');
+  assert.equal(matchTeam('Los Angeles L', lac), 'home');
+
+  // "DEN" used to match inside "GolDEN State" and steal the Warriors price.
+  const gsw = cardFor(['DEN', 'Nuggets', 'Denver'], ['GS', 'Warriors', 'Golden State']);
+  assert.equal(matchTeam('Golden State', gsw), 'home');
+  assert.equal(matchTeam('Denver', gsw), 'away');
+
+  const nop = cardFor(['ORL', 'Magic', 'Orlando'], ['NOP', 'Pelicans', 'New Orleans']);
+  assert.equal(matchTeam('New Orleans', nop), 'home');
+  assert.equal(matchTeam('Orlando', nop), 'away');
+
+  const mem = cardFor(['MEM', 'Grizzlies', 'Memphis'], ['PHI', '76ers', 'Philadelphia']);
+  assert.equal(matchTeam('Memphis', mem), 'away');
+  assert.equal(matchTeam('76ers', mem), 'home');
+  assert.equal(matchTeam('', mem), null);
 });
 
 test('updated label counts in hundredths', () => {

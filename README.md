@@ -4,7 +4,7 @@
 
 **Data from ESPN's public endpoints. No account, no payment, no API key, no tracking.**
 
-**Version 2.7.3** · Manifest V3 · Chromium 120+ · [Release notes](CHANGELOG.md)
+**Version 2.8.0** · Manifest V3 · Chromium 120+ · [Release notes](CHANGELOG.md)
 
 Sideline turns the space beside the game into a live control room: scores, win probability, shot maps, six-factor rates, play-by-play, box scores and market lines — without leaving the tab you're watching.
 
@@ -23,7 +23,7 @@ Every live or finished game is split into five sticky tabs:
 | Tab | What's inside |
 | --- | --- |
 | **GAME** | Game pulse (scoring runs, biggest lead, lead changes, time ahead) and momentum (win probability, biggest lead) |
-| **SHOTS** | Interactive shot chart with zones and a player scouting card on every attempt, plus six-factor rates |
+| **SHOTS** | Shot lab: shooter chips, shots or shaded-zones view, assisted and blocked filters, a five-zone table, PNG/copy export, a scouting card on every attempt, plus six-factor rates |
 | **STATS** | Box score for either team and a side-by-side team comparison |
 | **PLAYS** | The latest possessions with score, clock and scoring runs |
 | **LINE** | Closing spread, total and moneyline, book comparison, fair price and edges |
@@ -42,6 +42,9 @@ Only the active panel is mounted, the tab deck stays pinned under the scoreboard
 - **Game pulse** — live scoring runs and the biggest swing of the night
 - **Momentum** — ESPN win probability with biggest lead, lead changes and time ahead
 - **Shot chart** — makes and misses by zone; hover or focus a shot for the shooter's headshot, result, period, clock, zone, distance and game totals
+- **Shot lab filters** — pick a shooter, dim everything but assisted or blocked attempts, and switch to a zone map shaded by FG%
+- **Zone table** — Rim, Paint, Mid, Corner 3 and Above-break 3 with makes, attempts, FG% and shot share, next to a shooting line for the night (FG, points and eFG%)
+- **Chart export** — download the chart as a PNG or copy it to the clipboard
 - **Six factors** — per-100 offensive rating, defensive rating, net rating, effective field-goal percentage, turnover rate and offensive-rebound rate, for both teams
 - **Season profile** — the same factors across a team's season, with league ranks and a basic-feed fallback
 - **Box score and team stats** — per-player lines, DNP handling, team comparison bars
@@ -107,7 +110,7 @@ Works best in a recent Chrome or Edge (Chromium 120+). The panel is designed for
 
 ## Version and updates
 
-Current release: **2.7.3** · [Changelog](CHANGELOG.md) · [Release process](docs/RELEASING.md)
+Current release: **2.8.0** · [Changelog](CHANGELOG.md) · [Release process](docs/RELEASING.md)
 
 Sideline follows semantic versioning. Chrome Web Store installs update automatically after a new version is published and reviewed. Unpacked installs do not update themselves — pull the latest repository and click **Reload** on `chrome://extensions`. There is no background update service.
 

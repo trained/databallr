@@ -28,11 +28,13 @@ export function normalizeShots(payload: any): Shot[] {
     })
     .map((play: any): Shot => {
       const attempted = Number(play?.pointsAttempted || 0);
+      const text = String(play.text || '');
+      const scored = Number(play.scoreValue || 0) > 0;
       const shot: Shot = {
         id: String(play.id || ''),
         x: Number(play.coordinate.x),
         y: Number(play.coordinate.y),
-        made: Number(play.scoreValue || 0) > 0,
+        made: scored,
         three: attempted === 3,
         points: attempted,
         zone: 'mid',
@@ -40,7 +42,10 @@ export function normalizeShots(payload: any): Shot[] {
         period: Number(play.period?.number || 0),
         clock: String(play.clock?.displayValue || ''),
         shotType: String(play.type?.text || ''),
-        text: String(play.text || ''),
+        text,
+        // ESPN credits helpers on the play and writes blocks into the miss text.
+        assisted: scored && /\bassists?\)/i.test(text),
+        blocked: !scored && /\bblocks?\b|\bblocked by\b/i.test(text),
         // ESPN lists the shooter first, then helpers on the play.
         athleteId: String(asArray(play.participants)[0]?.athlete?.id || ''),
         athleteName: String(asArray(play.participants)[0]?.athlete?.displayName || ''),
@@ -193,4 +198,26 @@ export function topScorers(games: GameCard[], limit = 5): TopPerformer[] {
 export function shootingSplit(shots: Shot[]): { made: number; att: number; pct: number | null } {
   const made = shots.filter((shot) => shot.made).length;
   return { made, att: shots.length, pct: shots.length ? Math.round((made / shots.length) * 100) : null };
+}
+
+export interface ShotSummary {
+  fgm: number;
+  fga: number;
+  points: number;
+  tpm: number;
+  efg: number | null;
+}
+
+/** Headline line for a shot chart: FG, points off those shots and effective FG%. */
+export function shotSummary(shots: Shot[]): ShotSummary {
+  const makes = shots.filter((shot) => shot.made);
+  const fga = shots.length;
+  const tpm = makes.filter((shot) => shot.three).length;
+  return {
+    fgm: makes.length,
+    fga,
+    points: makes.reduce((total, shot) => total + shot.points, 0),
+    tpm,
+    efg: fga ? ((makes.length + 0.5 * tpm) / fga) * 100 : null,
+  };
 }

@@ -354,18 +354,46 @@ export function polySlug(card: GameCard): string {
   return `nba-${card.away.abbr.toLowerCase()}-${card.home.abbr.toLowerCase()}-${year}-${m}-${d}`;
 }
 
-function matchTeam(label: string, card: GameCard): 'away' | 'home' | null {
-  const text = String(label || '').toLowerCase();
-  if (!text) return null;
-  const teams: [TeamInfo, 'away' | 'home'][] = [
-    [card.away, 'away'],
-    [card.home, 'home'],
-  ];
-  for (const [team, side] of teams) {
-    const names = [team.name, team.location, team.abbr].filter(Boolean).map((n) => String(n).toLowerCase());
-    if (names.some((name) => text.includes(name))) return side;
+const cleanLabel = (value: string): string =>
+  String(value || '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim();
+
+// Kalshi splits the two LA teams by initial; ESPN shortens the Clippers to "LA".
+const TEAM_ALIASES: Record<string, string[]> = {
+  LAC: ['los angeles c', 'la clippers', 'los angeles clippers'],
+  LAL: ['los angeles l', 'los angeles lakers'],
+};
+
+/**
+ * How strongly a label names one side. Whole words only: plain substring
+ * matching let "Memphis" hit Philadelphia through "PHI", "Golden State" hit
+ * Denver through "DEN", and "LA" hit half the league, which credited a market
+ * to the wrong team.
+ */
+function sideScore(label: string, team: TeamInfo): number {
+  const candidates = [team.name, team.location, team.abbr, ...(TEAM_ALIASES[String(team.abbr).toUpperCase()] || [])]
+    .map(cleanLabel)
+    .filter(Boolean);
+  let best = 0;
+  for (const candidate of candidates) {
+    if (label === candidate) best = Math.max(best, 100 + candidate.length);
+    else if (new RegExp(`(?:^| )${candidate}(?: |$)`).test(label)) best = Math.max(best, candidate.length);
   }
-  return null;
+  return best;
+}
+
+/** Which side of the card a book or exchange label names, when it is unambiguous. */
+export function matchTeam(label: string, card: GameCard): 'away' | 'home' | null {
+  const text = cleanLabel(label);
+  if (!text) return null;
+  const away = sideScore(text, card.away);
+  const home = sideScore(text, card.home);
+  if (!away && !home) return null;
+  // A label that names both sides equally ("Los Angeles") is not a side.
+  if (away === home) return null;
+  return away > home ? 'away' : 'home';
 }
 
 export function normalizeKalshi(payload: any, card: GameCard, updatedAt: number): ExchangeQuote | null {

@@ -172,6 +172,10 @@ export interface Shot {
   shotType: string;
   /** Full play description, used as a fallback and for tooltips. */
   text: string;
+  /** A made shot with an assist credited on the same play. */
+  assisted: boolean;
+  /** A missed shot that was blocked. */
+  blocked: boolean;
   /** Primary athlete on the play (the shooter). */
   athleteId: string;
   athleteName: string;
