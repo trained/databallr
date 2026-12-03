@@ -3,6 +3,13 @@
 All notable changes to ESPN Sideline are documented here. Releases follow
 [Semantic Versioning](https://semver.org/).
 
+## [2.10.0] - 2026-12-03
+
+### Changed
+
+- The player card now leads with tonight's line: points, rebounds and assists as the headline numbers with the rest of the box line beneath, under its own TONIGHT heading. The season averages sit in a separate, labelled block, so an average can no longer be mistaken for tonight's number.
+- A player in a live game is flagged before you read anything else — a LIVE badge with the quarter, clock and opponent under their name, the same clock beside the TONIGHT heading, and a red top edge on the card while the game runs.
+
 ## [2.9.0] - 2026-12-03
 
 ### Changed

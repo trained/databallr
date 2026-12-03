@@ -1485,6 +1485,46 @@ a:focus-visible {
   font-weight: 600;
 }
 
+.e-sheet-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 7px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.42);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  font-size: 8.5px;
+  font-weight: 800;
+  letter-spacing: 0.9px;
+  text-transform: uppercase;
+  color: #cdd6e2;
+}
+
+.e-sheet-live b {
+  color: #fff;
+  font-weight: 900;
+}
+
+.e-sheet-live span {
+  color: #a6b2c2;
+  letter-spacing: 0.5px;
+}
+
+.e-sheet-live.is-live {
+  background: rgba(255, 45, 63, 0.16);
+  border-color: rgba(255, 61, 74, 0.55);
+}
+
+.e-sheet-live.is-live b {
+  color: #ff6b74;
+}
+
+.e-sheet.is-live {
+  border-top-color: #ff3d4a;
+  box-shadow: 0 -18px 44px rgba(0, 0, 0, 0.65), 0 -1px 0 rgba(255, 61, 74, 0.55);
+}
+
 .e-bio-row {
   display: flex;
   flex-wrap: wrap;
@@ -1594,63 +1634,155 @@ a:focus-visible {
   flex-direction: column;
   align-items: center;
   gap: 2px;
-  padding: 8px 5px;
-  background: #262f3c;
-  border: 1px solid #2a3543;
+  padding: 9px 4px;
+  background: #232b38;
+  border: 1px solid #2b3543;
   border-radius: 8px;
 }
 
 .e-stat-value {
-  font-size: 17px;
+  font-size: 18px;
   font-weight: 900;
   color: #fff;
-  letter-spacing: -0.4px;
+  letter-spacing: -0.5px;
   font-variant-numeric: tabular-nums;
 }
 
 .e-stat-label {
   font-size: 8px;
   font-weight: 800;
-  letter-spacing: 0.8px;
+  letter-spacing: 0.9px;
   color: #8d9aad;
 }
 
-.e-night {
-  margin-bottom: 12px;
-  padding: 9px 10px 5px;
-  background: #232b38;
-  border: 1px solid #2a3543;
-  border-radius: 8px;
+.e-sheet-block {
+  margin-bottom: 14px;
 }
 
-.e-night-row {
+.e-sheet-block-head {
   display: flex;
-  gap: 2px;
-  overflow-x: auto;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
 }
 
-.e-night-cell {
+.e-sheet-block-title {
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  color: #93a1b5;
+}
+
+.e-sheet-block-sub {
+  min-width: 0;
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  color: #6d7a8e;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.e-tonight-flag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 8.5px;
+  font-weight: 800;
+  letter-spacing: 0.9px;
+  text-transform: uppercase;
+  color: #a6b2c2;
+}
+
+.e-tonight-flag b {
+  color: #cdd6e2;
+}
+
+.e-tonight-flag.is-live {
+  color: #ff6b74;
+}
+
+.e-tonight-flag em {
+  font-style: normal;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  color: #8d9aad;
+  text-transform: none;
+}
+
+.e-tonight {
+  padding: 10px 11px 11px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.015));
+  border: 1px solid #33404f;
+  border-left: 3px solid var(--e-red);
+  border-radius: 10px;
+}
+
+.e-tonight-big {
+  display: flex;
+  gap: 4px;
+}
+
+.e-tonight-stat {
   flex: 1;
-  min-width: 34px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 1px;
+  gap: 2px;
 }
 
-.e-night-cell span {
-  font-size: 12.5px;
-  font-weight: 800;
+.e-tonight-value {
+  font-size: 25px;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.9px;
   color: #fff;
   font-variant-numeric: tabular-nums;
 }
 
-.e-night-cell em {
+.e-tonight-stat.is-lead .e-tonight-value {
+  color: var(--e-accent);
+}
+
+.e-tonight-label {
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  color: #8d9aad;
+}
+
+.e-tonight-small {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 10px;
+  padding-top: 9px;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.e-tonight-pill {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.28);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 10px;
+  font-weight: 800;
+  color: #e7edf5;
+  font-variant-numeric: tabular-nums;
+}
+
+.e-tonight-pill em {
   font-style: normal;
   font-size: 7.5px;
-  letter-spacing: 0.6px;
-  color: #8d9aad;
   font-weight: 800;
+  letter-spacing: 0.7px;
+  color: #8d9aad;
 }
 
 .e-split {

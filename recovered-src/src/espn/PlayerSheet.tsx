@@ -3,7 +3,7 @@ import { ExternalLink, X } from 'lucide-react';
 import { ENDPOINTS, TTL, espnJson, fmtNum, fmtPct, withAlpha } from './client';
 import { normalizeBio, normalizePlayerSeason } from './normalize';
 import { ComputedStats, PlayerBio, PlayerSeason, PlayerTarget } from './types';
-import { ErrorState, Logo, Skeleton } from './bits';
+import { ErrorState, LiveDot, Logo, Skeleton } from './bits';
 import { CourtSvg } from './CourtChart';
 import { ZONE_ROWS, courtZone } from './court';
 
@@ -130,29 +130,61 @@ function ShootingSplits({ season }: { season: PlayerSeason }) {
   );
 }
 
-function TonightLine({ target }: { target: PlayerTarget }) {
+function lineStat(line: { labels: string[]; stats: string[] }, label: string): string | undefined {
+  const index = line.labels.indexOf(label);
+  return index >= 0 ? line.stats[index] : undefined;
+}
+
+/** Tonight's box line, with the game it came from, so the card can't be mistaken for a season profile. */
+function TonightBlock({ target }: { target: PlayerTarget }) {
   const line = target.gameLine;
   if (!line) return null;
-  const wanted = ['MIN', 'PTS', 'REB', 'AST', 'STL', 'BLK', 'TO', '+/-'];
-  const cells = wanted
-    .map((label) => {
-      const index = line.labels.indexOf(label);
-      return index >= 0 ? { label, value: line.stats[index] } : null;
-    })
-    .filter((cell): cell is { label: string; value: string } => Boolean(cell && cell.value !== undefined));
-  if (!cells.length) return null;
+  const game = target.game;
+  const headline = ['PTS', 'REB', 'AST']
+    .map((label) => ({ label, value: lineStat(line, label) }))
+    .filter((row): row is { label: string; value: string } => row.value !== undefined);
+  const rest = ['MIN', 'FG', '3PT', 'FT', 'STL', 'BLK', 'TO', '+/-']
+    .map((label) => ({ label, value: lineStat(line, label) }))
+    .filter((row): row is { label: string; value: string } => row.value !== undefined);
+  if (!headline.length && !rest.length) return null;
   return (
-    <div className="e-night">
-      <div className="e-block-title">TONIGHT</div>
-      <div className="e-night-row">
-        {cells.map((cell) => (
-          <div key={cell.label} className="e-night-cell">
-            <span>{cell.value}</span>
-            <em>{cell.label}</em>
+    <section className="e-sheet-block">
+      <header className="e-sheet-block-head">
+        <span className="e-sheet-block-title">TONIGHT</span>
+        {game && (
+          <span className={`e-tonight-flag${game.state === 'in' ? ' is-live' : ''}`}>
+            {game.state === 'in' ? (
+              <>
+                <LiveDot />
+                {game.status || 'LIVE'}
+              </>
+            ) : (
+              <b>{game.state === 'post' ? 'FINAL' : 'TONIGHT'}</b>
+            )}
+          </span>
+        )}
+      </header>
+      <div className="e-tonight" style={{ borderLeftColor: target.teamColor }}>
+        <div className="e-tonight-big">
+          {headline.map((row) => (
+            <div key={row.label} className={`e-tonight-stat${row.label === 'PTS' ? ' is-lead' : ''}`}>
+              <span className="e-tonight-value">{row.value}</span>
+              <span className="e-tonight-label">{row.label}</span>
+            </div>
+          ))}
+        </div>
+        {rest.length > 0 && (
+          <div className="e-tonight-small">
+            {rest.map((row) => (
+              <span key={row.label} className="e-tonight-pill">
+                <em>{row.label}</em>
+                {row.value}
+              </span>
+            ))}
           </div>
-        ))}
+        )}
       </div>
-    </div>
+    </section>
   );
 }
 
@@ -238,7 +270,7 @@ export function PlayerSheet({ target, onClose }: { target: PlayerTarget; onClose
   return (
     <div className="e-sheet-overlay" onClick={onClose} role="presentation">
       <div
-        className="e-sheet"
+        className={`e-sheet${target.game?.state === 'in' ? ' is-live' : ''}`}
         onClick={(event) => event.stopPropagation()}
         role="dialog"
         aria-modal="true"
@@ -270,6 +302,20 @@ export function PlayerSheet({ target, onClose }: { target: PlayerTarget; onClose
                 {identity.position ? ` · ${identity.position}` : ''}
                 {season?.seasonLabel ? ` · ${season.seasonLabel}` : ''}
               </div>
+              {target.game && (
+                <div className={`e-sheet-live${target.game.state === 'in' ? ' is-live' : ''}`}>
+                  {target.game.state === 'in' ? (
+                    <>
+                      <LiveDot />
+                      <b>LIVE</b>
+                    </>
+                  ) : (
+                    <b>{target.game.state === 'post' ? 'FINAL' : 'TONIGHT'}</b>
+                  )}
+                  {target.game.status ? <span>{target.game.status}</span> : null}
+                  {target.game.opponent ? <span>vs {target.game.opponent}</span> : null}
+                </div>
+              )}
             </div>
           </div>
           {chips.length > 0 && (
@@ -329,22 +375,29 @@ export function PlayerSheet({ target, onClose }: { target: PlayerTarget; onClose
 
           {!loading && season && tab === 'season' && (
             <>
-              <TonightLine target={target} />
-              <div className="e-stat-grid">
-                <StatTile label="PTS" value={fmtNum(stats?.pts)} />
-                <StatTile label="REB" value={fmtNum(stats?.reb)} />
-                <StatTile label="AST" value={fmtNum(stats?.ast)} />
-                <StatTile label="STL" value={fmtNum(stats?.stl)} />
-                <StatTile label="BLK" value={fmtNum(stats?.blk)} />
-                <StatTile label="TO" value={fmtNum(stats?.to)} />
-                <StatTile label="MIN" value={fmtNum(stats?.min)} />
-                <StatTile label="GP" value={stats?.gp !== null && stats?.gp !== undefined ? String(stats.gp) : '—'} />
-              </div>
+              <TonightBlock target={target} />
+              <section className="e-sheet-block">
+                <header className="e-sheet-block-head">
+                  <span className="e-sheet-block-title">SEASON AVERAGES</span>
+                  <span className="e-sheet-block-sub">
+                    {[season.seasonLabel, stats?.gp ? `${stats.gp} GP` : '', 'per game'].filter(Boolean).join(' · ')}
+                  </span>
+                </header>
+                <div className="e-stat-grid">
+                  <StatTile label="PTS" value={fmtNum(stats?.pts)} />
+                  <StatTile label="REB" value={fmtNum(stats?.reb)} />
+                  <StatTile label="AST" value={fmtNum(stats?.ast)} />
+                  <StatTile label="STL" value={fmtNum(stats?.stl)} />
+                  <StatTile label="BLK" value={fmtNum(stats?.blk)} />
+                  <StatTile label="TO" value={fmtNum(stats?.to)} />
+                  <StatTile label="MIN" value={fmtNum(stats?.min)} />
+                  <StatTile label="GP" value={stats?.gp !== null && stats?.gp !== undefined ? String(stats.gp) : '—'} />
+                </div>
+              </section>
               <ShootingSplits season={season} />
               <div className="e-season-note">
-                {season.seasonLabel || 'Season'} averages
-                {stats?.gs ? ` · ${stats.gs} starts` : ''}
-                {stats?.pts ? ` · ${fmtNum(stats.pts * (stats.gp ?? 0), 0)} total points` : ''}
+                {stats?.gs ? `${stats.gs} starts` : ''}
+                {stats?.pts ? ` · ${fmtNum(stats.pts * (stats.gp ?? 0), 0)} total points this season` : ''}
               </div>
             </>
           )}

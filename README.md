@@ -4,7 +4,7 @@
 
 **Data from ESPN's public endpoints. No account, no payment, no API key, no tracking.**
 
-**Version 2.9.0** · Manifest V3 · Chromium 120+ · [Release notes](CHANGELOG.md)
+**Version 2.10.0** · Manifest V3 · Chromium 120+ · [Release notes](CHANGELOG.md)
 
 Sideline turns the space beside the game into a live control room: scores, win probability, shot maps, six-factor rates, play-by-play, box scores and market lines — without leaving the tab you're watching.
 
@@ -52,7 +52,7 @@ There is no banner: the tabs sit at the top of the panel, and refresh, auto-refr
 - **Season profile** — the same factors across a team's season, with league ranks and a basic-feed fallback
 - **Box score and team stats** — per-player lines, DNP handling, team comparison bars
 - **Play-by-play** — the latest possessions, scoring side and run context
-- **Player cards** — season averages, shooting splits and a player-specific shot chart
+- **Player cards** — tonight's line led by points, rebounds and assists, season averages in their own block, a live badge when the player is on the floor, shooting splits and a player-specific shot chart
 - **Markets** — spread, total, moneyline, book prices and consensus fair value
 
 ### Alerts that stay out of the way
@@ -113,7 +113,7 @@ Works best in a recent Chrome or Edge (Chromium 120+). The panel is designed for
 
 ## Version and updates
 
-Current release: **2.9.0** · [Changelog](CHANGELOG.md) · [Release process](docs/RELEASING.md)
+Current release: **2.10.0** · [Changelog](CHANGELOG.md) · [Release process](docs/RELEASING.md)
 
 Sideline follows semantic versioning. Chrome Web Store installs update automatically after a new version is published and reviewed. Unpacked installs do not update themselves — pull the latest repository and click **Reload** on `chrome://extensions`. There is no background update service.
 

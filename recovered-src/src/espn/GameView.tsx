@@ -678,7 +678,16 @@ export function GameView({
                         <BoxTable
                           boxTeam={activeBox}
                           onPlayer={(player) =>
-                            onPlayer({ ...player, shots: shots.filter((shot) => shot.athleteId === player.id) })
+                            onPlayer({
+                              ...player,
+                              shots: shots.filter((shot) => shot.athleteId === player.id),
+                              game: {
+                                state: card.state,
+                                status:
+                                  card.state === 'in' ? `${ordinal(card.period)} · ${card.clock || card.detail}` : '',
+                                opponent: player.teamId === card.home.id ? card.away.abbr : card.home.abbr,
+                              },
+                            })
                           }
                         />
                       </>

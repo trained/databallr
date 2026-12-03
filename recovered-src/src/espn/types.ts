@@ -241,6 +241,8 @@ export interface PlayerTarget {
   jersey: string;
   position: string;
   gameLine?: { labels: string[]; stats: string[] };
+  /** The game the line came from, so the card can say whether it is live. */
+  game?: { state: 'pre' | 'in' | 'post'; status: string; opponent: string };
   /** This game's field goal attempts, when opened from a live game. */
   shots?: Shot[];
 }
