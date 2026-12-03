@@ -10,6 +10,7 @@ import {
   formatSpread,
   matchTeam,
   normalizeCoreOdds,
+  normalizeFanDuel,
 } from '../recovered-src/src/espn/odds';
 import { GameCard, PlayerLine } from '../recovered-src/src/espn/types';
 import { elapsedUpdated } from '../recovered-src/src/espn/client';
@@ -259,4 +260,79 @@ test('box sort: a column the table does not show leaves the order alone', () => 
     sortPlayers(roster, labels, { column: 'REB', dir: 'desc' }).map((p) => p.name),
     ['a', 'b'],
   );
+});
+
+test('fanduel: a game on their page becomes one quote', () => {
+  const fd = {
+    attachments: {
+      events: {
+        a: { eventId: 1, name: 'Charlotte Hornets @ Boston Celtics' },
+        b: { eventId: 2, name: 'Charlotte Hornets (AZURE) @ Boston Celtics (STRIKE)' },
+      },
+      markets: {
+        m1: {
+          marketId: 'm1',
+          eventId: 1,
+          marketType: 'MONEY_LINE',
+          marketStatus: 'OPEN',
+          runners: [
+            { runnerName: 'Charlotte Hornets', result: { type: 'AWAY' }, winRunnerOdds: { americanDisplayOdds: { americanOdds: 440 } } },
+            { runnerName: 'Boston Celtics', result: { type: 'HOME' }, winRunnerOdds: { americanDisplayOdds: { americanOdds: -700 } } },
+          ],
+        },
+        s1: {
+          marketId: 's1',
+          eventId: 1,
+          marketType: 'MATCH_HANDICAP_(2-WAY)',
+          marketStatus: 'OPEN',
+          runners: [
+            { runnerName: 'Charlotte Hornets +6.5', handicap: 6.5, winRunnerOdds: { americanDisplayOdds: { americanOdds: 100 } } },
+            { runnerName: 'Boston Celtics -6.5', handicap: -6.5, winRunnerOdds: { americanDisplayOdds: { americanOdds: -132 } } },
+          ],
+        },
+        t1: {
+          marketId: 't1',
+          eventId: 1,
+          marketType: 'TOTAL_POINTS_(OVER/UNDER)',
+          marketStatus: 'OPEN',
+          runners: [
+            { runnerName: 'Over 200.5', handicap: 200.5, winRunnerOdds: { americanDisplayOdds: { americanOdds: -110 } } },
+            { runnerName: 'Under 200.5', handicap: 200.5, winRunnerOdds: { americanDisplayOdds: { americanOdds: -120 } } },
+          ],
+        },
+        decoy: {
+          marketId: 'decoy',
+          eventId: 2,
+          marketType: 'MATCH_HANDICAP_(2-WAY)',
+          marketStatus: 'OPEN',
+          runners: [{ runnerName: 'Boston Celtics (STRIKE) -99.5', handicap: -99.5 }],
+        },
+      },
+    },
+  };
+  const card = game({
+    away: { abbr: 'CHA', score: '0', color: '', winner: false, name: 'Hornets', location: 'Charlotte' } as any,
+    home: { abbr: 'BOS', score: '0', color: '', winner: false, name: 'Celtics', location: 'Boston' } as any,
+  });
+
+  const quote = normalizeFanDuel(fd, card, 1700000000000);
+  assert.ok(quote);
+  assert.equal(quote.bookId, 'fanduel');
+  assert.equal(quote.spread, -6.5);
+  assert.equal(quote.spreadPrice, -132);
+  assert.equal(quote.total, 200.5);
+  assert.equal(quote.homeML, -700);
+  assert.equal(quote.awayML, 440);
+  assert.equal(quote.overPrice, -110);
+  assert.equal(quote.underPrice, -120);
+  assert.equal(quote.updatedAt, 1700000000000);
+});
+
+test('fanduel: a game that is not on the page has no quote', () => {
+  const fd = { attachments: { events: { a: { eventId: 1, name: 'Charlotte Hornets @ Boston Celtics' } }, markets: {} } };
+  const card = game({
+    away: { abbr: 'NYK', score: '0', color: '', winner: false, name: 'Knicks', location: 'New York' } as any,
+    home: { abbr: 'MIA', score: '0', color: '', winner: false, name: 'Heat', location: 'Miami' } as any,
+  });
+  assert.equal(normalizeFanDuel(fd, card, 1700000000000), null);
 });

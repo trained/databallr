@@ -2,13 +2,13 @@
 
 **A second-screen NBA dashboard that lives in your browser's side panel.**
 
-**Data from ESPN's public endpoints. No account, no payment, no API key, no tracking.**
+**Data from ESPN's public endpoints, book pages and prediction markets. No account, no payment, no API key, no tracking.**
 
-**Version 2.19.0** · Manifest V3 · Chromium 120+ · [Release notes](CHANGELOG.md)
+**Version 2.20.0** · Manifest V3 · Chromium 120+ · [Release notes](CHANGELOG.md)
 
 Sideline turns the space beside the game into a live control room: scores, win probability, shot maps, six-factor rates, play-by-play, box scores and market lines — without leaving the tab you're watching.
 
-It is an unofficial fan project built on ESPN's public endpoints. No account, no API key, no separate server.
+It is an unofficial fan project built on ESPN's public endpoints, the public DraftKings and FanDuel pages, and Kalshi and Polymarket. No account, no API key, no separate server.
 
 <p align="center">
   <img src="docs/screenshots/hero-slate.webp" width="920" alt="ESPN Sideline's live slate beside a Celtics–Hornets broadcast: seven in-progress games with both logos, the score between them and each team's colour behind the card">
@@ -30,7 +30,7 @@ Every live or finished game is split into five sticky tabs:
 | **SHOTS** | Shot lab: shooter chips, shots or shaded-zones view, assisted and blocked filters, a five-zone table, PNG/copy export, a scouting card on every attempt, plus six-factor rates |
 | **STATS** | Box score for either team, sortable by any column, and a side-by-side team comparison |
 | **PLAYS** | Team-coloured play tiles with the team's logo tilted behind, clock, score and points, and a hover line for the player involved |
-| **LINE** | Spread, total and moneyline with fair price, open-to-now line movement, the injury report, a book-by-book table with hold, and prediction markets |
+| **LINE** | Spread, total and moneyline with fair price, open-to-now line movement, an injury report grouped by team, a book-by-book table (DraftKings and FanDuel) with hold and over/under prices, and prediction markets |
 
 Only the active panel is mounted, the tab deck stays pinned under the scoreboard, and switching tabs pulls the new panel back under the deck. Pregame games keep a compact matchup-and-line page.
 
@@ -93,7 +93,7 @@ Every shot below is the real panel at 320 px, rendered against live ESPN data.
 
 | Game deck | Closing line |
 | --- | --- |
-| ![Game view with the team-coloured hero score, linescore, game pulse and win-probability momentum](docs/screenshots/game-deck-v3.png) | ![Live line with movement, injury report and the book table inside the LINE tab](docs/screenshots/closing-line-v2.png) |
+| ![Game view with the team-coloured hero score, linescore, game pulse and win-probability momentum](docs/screenshots/game-deck-v3.png) | ![Live line with movement, the grouped injury report and a two-book table inside the LINE tab](docs/screenshots/closing-line-v3.png) |
 
 | Play-by-play | Box score |
 | --- | --- |
@@ -122,7 +122,7 @@ Works best in a recent Chrome or Edge (Chromium 120+). The panel is designed for
 
 ## Version and updates
 
-Current release: **2.19.0** · [Changelog](CHANGELOG.md) · [Release process](docs/RELEASING.md)
+Current release: **2.20.0** · [Changelog](CHANGELOG.md) · [Release process](docs/RELEASING.md)
 
 Sideline follows semantic versioning. Chrome Web Store installs update automatically after a new version is published and reviewed. Unpacked installs do not update themselves — pull the latest repository and click **Reload** on `chrome://extensions`. There is no background update service.
 
@@ -175,7 +175,7 @@ docs/screenshots/             README feature images
 
 ## Data and limitations
 
-- Data comes from ESPN's public endpoints and the linked sportsbook/market APIs. Those endpoints can change, rate-limit or go down without notice.
+- Data comes from ESPN's public endpoints and the linked sportsbook/market APIs. Those endpoints can change, rate-limit or go down without notice. FanDuel's NBA page is undocumented and answers as a multi-megabyte document, so it is cached for ten minutes and simply goes missing if it changes; DraftKings blocks some networks outright, which leaves its row empty rather than broken.
 - ESPN's advanced season feed sometimes returns a 404 for a team. Sideline falls back to the basic team feed, and the card labels which source it used.
 - Alerts are generated only while the side panel is open and polling. They are not background push notifications.
 - The version check reads `raw.githubusercontent.com` when Settings opens. It is informational; Chrome Web Store installs still update through the store.

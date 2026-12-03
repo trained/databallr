@@ -4986,3 +4986,50 @@ a:focus-visible {
     font-size: 13px;
   }
 }
+
+/* ---------- grouped injury report on the LINE tab ---------- */
+.e-injury-group + .e-injury-group {
+  margin-top: 2px;
+}
+
+.e-injury-team {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  margin-top: 10px;
+  font-family: var(--e-mono);
+  font-size: 8.5px;
+  letter-spacing: 0.6px;
+  color: var(--e-dim);
+}
+
+.e-injury-team b {
+  font-weight: 700;
+  color: var(--e-text);
+}
+
+.e-injury-team em {
+  font-style: normal;
+  font-size: 8px;
+  color: var(--e-faint);
+}
+
+.e-injury-group .e-injuries {
+  margin-top: 5px;
+  padding-top: 0;
+  gap: 4px;
+  border-top: 0;
+}
+
+.e-injury-pos {
+  min-width: 11px;
+  font-family: var(--e-mono);
+  font-size: 8px;
+  font-weight: 600;
+  letter-spacing: 0.4px;
+  color: var(--e-faint);
+}
+
+.e-injury-name {
+  color: var(--e-text);
+}

@@ -3,6 +3,23 @@
 All notable changes to ESPN Sideline are documented here. Releases follow
 [Semantic Versioning](https://semver.org/).
 
+## [2.20.0] - 2026-12-03
+
+### Added
+
+- FanDuel is a second live book. Their public NBA page carries each game's moneyline, spread with its price, and total with over/under prices, all matched to the ESPN game by team name and cached for ten minutes. The host permission is the only addition to the manifest.
+- The injury report is grouped by team and shows each player's position, the way a pre-game sheet reads: team and count, then position, name and status.
+
+### Changed
+
+- The book table runs in the order a bettor reads it: book, spread, away moneyline, home moneyline, over/under — with the over and under prices stacked under the line.
+- A consensus moneyline is rounded, since the median of two books lands on prices nobody posts (+472.5).
+
+### Tests
+
+- FanDuel: a game on their page becomes one quote (spread, total, both moneylines, over/under prices, and the decoy summer-league event ignored).
+- FanDuel: a game that is not on the page has no quote.
+
 ## [2.19.0] - 2026-12-03
 
 ### Added

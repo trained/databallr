@@ -50,13 +50,14 @@ export function OddsPanel({
   pickcenter?: any[];
   injuries?: InjuryRow[];
 }) {
-  const { dkQuote, bookQuotes, moves, markets, loading, delayed } = useGameMarkets(card);
+  const { dkQuote, fdQuote, bookQuotes, moves, markets, loading, delayed } = useGameMarkets(card);
   const espnQuotes = useMemo(() => normalizeEspn(pickcenter, Date.now()), [pickcenter]);
   // A quote with no spread, total or moneyline is not a row: it is the absence
   // of a line, and the section says so in one line instead.
   const quotes = useMemo(
-    () => mergeQuotes(espnQuotes, bookQuotes, dkQuote ? [dkQuote] : []).filter(hasNumbers),
-    [espnQuotes, bookQuotes, dkQuote],
+    () =>
+      mergeQuotes(espnQuotes, bookQuotes, dkQuote ? [dkQuote] : [], fdQuote ? [fdQuote] : []).filter(hasNumbers),
+    [espnQuotes, bookQuotes, dkQuote, fdQuote],
   );
   const consensus = useMemo(() => buildConsensus(quotes), [quotes]);
   const cover = useMemo(() => coverFlags(card, consensus), [card, consensus]);
@@ -116,7 +117,18 @@ export function OddsPanel({
     return rows.filter((row) => row.open && row.now);
   }, [primaryMove]);
 
-  const injuryRows = useMemo(() => (injuries || []).slice(0, 8), [injuries]);
+  // Databallr groups the report by team, so a reader can see who is out on each
+  // side without scanning abbreviations.
+  const injuryGroups = useMemo(() => {
+    const groups: { teamAbbr: string; rows: InjuryRow[] }[] = [];
+    (injuries || []).forEach((row) => {
+      const group = groups.find((entry) => entry.teamAbbr === row.teamAbbr);
+      if (group) group.rows.push(row);
+      else groups.push({ teamAbbr: row.teamAbbr, rows: [row] });
+    });
+    return groups.map((group) => ({ ...group, rows: group.rows.slice(0, 6) }));
+  }, [injuries]);
+  const injuryCount = injuryGroups.reduce((total, group) => total + group.rows.length, 0);
 
   const label = card.state === 'pre' ? 'ODDS' : card.state === 'in' ? 'LIVE LINE' : 'CLOSING LINE';
   const hasEspn = Boolean(pickcenter && pickcenter.length);
@@ -175,8 +187,10 @@ export function OddsPanel({
             <div className="e-consensus-cell">
               <em>MONEYLINE</em>
               <b>
-                <Signed value={orDot(formatML(consensus.awayML))} /> /{' '}
-                <Signed value={orDot(formatML(consensus.homeML))} />
+                {/* A consensus moneyline lands between two books, so it is rounded:
+                    +472.5 is not a price anyone posts. */}
+                <Signed value={orDot(formatML(consensus.awayML === null ? null : Math.round(consensus.awayML)))} /> /{' '}
+                <Signed value={orDot(formatML(consensus.homeML === null ? null : Math.round(consensus.homeML)))} />
               </b>
             </div>
           </div>
@@ -217,20 +231,29 @@ export function OddsPanel({
         </div>
       )}
 
-      {injuryRows.length > 0 && card.state !== 'pre' && (
+      {injuryCount > 0 && card.state !== 'pre' && (
         <div className="e-line-injuries">
           <div className="e-move-head">
             <span>INJURY REPORT</span>
-            <em>{injuryRows.length} LISTED</em>
+            <em>{injuryCount} LISTED</em>
           </div>
-          <ul className="e-injuries">
-            {injuryRows.map((row) => (
-              <li key={`${row.teamAbbr}-${row.name}`}>
-                <b>{row.teamAbbr}</b> {row.name}
-                <em>{row.detail ? `${row.status} · ${row.detail}` : row.status}</em>
-              </li>
-            ))}
-          </ul>
+          {injuryGroups.map((group) => (
+            <div key={group.teamAbbr} className="e-injury-group">
+              <div className="e-injury-team">
+                <b>{group.teamAbbr}</b>
+                <em>{group.rows.length}</em>
+              </div>
+              <ul className="e-injuries">
+                {group.rows.map((row) => (
+                  <li key={`${row.teamAbbr}-${row.name}`}>
+                    {row.position && <span className="e-injury-pos">{row.position}</span>}
+                    <span className="e-injury-name">{row.name}</span>
+                    <em>{row.detail ? `${row.status} · ${row.detail}` : row.status}</em>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
         </div>
       )}
 
@@ -241,9 +264,9 @@ export function OddsPanel({
               <tr>
                 <th className="e-col-name">BOOK</th>
                 <th>SPREAD</th>
-                <th>TOTAL</th>
                 <th>{card.away.abbr} ML</th>
                 <th>{card.home.abbr} ML</th>
+                <th>O/U</th>
               </tr>
             </thead>
             <tbody>
@@ -262,6 +285,12 @@ export function OddsPanel({
                         </em>
                       )}
                     </td>
+                    <td className={bestClass(quote.awayML, best.awayML)}>
+                      <b>{quote.awayML !== null ? <Signed value={formatML(quote.awayML)} /> : ''}</b>
+                    </td>
+                    <td className={bestClass(quote.homeML, best.homeML)}>
+                      <b>{quote.homeML !== null ? <Signed value={formatML(quote.homeML)} /> : ''}</b>
+                    </td>
                     <td>
                       <b>{quote.total !== null ? quote.total : ''}</b>
                       {quote.overPrice !== null && (
@@ -274,12 +303,6 @@ export function OddsPanel({
                           U <Signed value={formatML(quote.underPrice)} />
                         </em>
                       )}
-                    </td>
-                    <td className={bestClass(quote.awayML, best.awayML)}>
-                      <b>{quote.awayML !== null ? <Signed value={formatML(quote.awayML)} /> : ''}</b>
-                    </td>
-                    <td className={bestClass(quote.homeML, best.homeML)}>
-                      <b>{quote.homeML !== null ? <Signed value={formatML(quote.homeML)} /> : ''}</b>
                     </td>
 
                   </tr>

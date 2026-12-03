@@ -152,11 +152,19 @@ export interface LineMove {
   homeML: number | null;
 }
 
+/**
+ * FanDuel's own front end ships this key in its page source: it is a public
+ * read token, not an account key. The endpoint is undocumented and can change
+ * without notice, so a failed call simply means no FanDuel row.
+ */
+export const FANDUEL_AK = 'FhMFpcPWXMeyZxOx';
+
 export const ODDS_ENDPOINTS = {
   // Unofficial + unstable: DraftKings' public sportscontent endpoint. No key
   // required today, CORS-locked, shape can change without notice.
   dkLeague: 'https://sportsbook-nash.draftkings.com/api/sportscontent/dkusva/v1/leagues/42648',
   // ESPN's core odds feed is the only place that carries open/current/close per book.
+  fanduelNba: `https://sbapi.nj.sportsbook.fanduel.com/api/content-managed-page?page=CUSTOM&customPageId=nba&_ak=${FANDUEL_AK}&timezone=America%2FNew_York`,
   coreOdds: (eventId: string) =>
     `https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/events/${eventId}/competitions/${eventId}/odds?limit=100`,
   kalshiEvent: (ticker: string) =>
@@ -332,6 +340,77 @@ export function normalizeCoreOdds(
     });
   });
   return { quotes, moves };
+}
+
+/**
+ * FanDuel names a game "Away nickname @ Home nickname" — sometimes with a
+ * competition tag in brackets — so the nickname at the end of each side is the
+ * part worth matching on.
+ */
+function fanKey(value: unknown): string {
+  return String(value || '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim();
+}
+
+export function normalizeFanDuel(payload: any, card: GameCard, updatedAt: number): OddsQuote | null {
+  const attachments = payload?.attachments || {};
+  const events: any[] = Object.values(attachments.events || {});
+  const markets: any[] = Object.values(attachments.markets || {});
+  const awayKey = fanKey(card.away.name);
+  const homeKey = fanKey(card.home.name);
+  if (!awayKey || !homeKey) return null;
+
+  const event = events.find((entry) => {
+    const [away, home] = String(entry?.name || '').split('@');
+    if (!away || !home) return false;
+    return fanKey(away).endsWith(awayKey) && fanKey(home).endsWith(homeKey);
+  });
+  if (!event) return null;
+
+  const forEvent = markets.filter(
+    (market) => market?.eventId === event.eventId && String(market?.marketStatus || '') === 'OPEN',
+  );
+  const find = (pattern: RegExp) => forEvent.find((market) => pattern.test(String(market?.marketType || '')));
+  const moneyline = find(/MONEY_LINE/);
+  const handicap = find(/MATCH_HANDICAP/);
+  const totals = find(/TOTAL_POINTS/);
+
+  const american = (runner: any) => num(runner?.winRunnerOdds?.americanDisplayOdds?.americanOdds);
+  const bySide = (market: any, side: 'HOME' | 'AWAY', nickname: string) => {
+    const runners: any[] = market?.runners || [];
+    const typed = runners.find((runner) => String(runner?.result?.type || '').toUpperCase() === side);
+    if (typed) return typed;
+    // Spread runners carry no HOME/AWAY tag, only the team name with the line.
+    const pattern = new RegExp(`\\b${nickname}\\b`, 'i');
+    return runners.find((runner) => pattern.test(String(runner?.runnerName || '').trim())) || null;
+  };
+  const byName = (market: any, pattern: RegExp) =>
+    (market?.runners || []).find((runner: any) => pattern.test(String(runner?.runnerName || '').trim())) || null;
+
+  const awayMLRunner = bySide(moneyline, 'AWAY', awayKey);
+  const homeMLRunner = bySide(moneyline, 'HOME', homeKey);
+  const awaySpreadRunner = bySide(handicap, 'AWAY', awayKey);
+  const homeSpreadRunner = bySide(handicap, 'HOME', homeKey);
+  const overRunner = byName(totals, /^over/i);
+  const underRunner = byName(totals, /^under/i);
+
+  const values = {
+    spread: num(homeSpreadRunner?.handicap),
+    spreadPrice: american(homeSpreadRunner),
+    awaySpreadPrice: american(awaySpreadRunner),
+    total: num(overRunner?.handicap) ?? num(underRunner?.handicap),
+    overPrice: american(overRunner),
+    underPrice: american(underRunner),
+    homeML: american(homeMLRunner),
+    awayML: american(awayMLRunner),
+    updatedAt,
+  };
+  if (![values.spread, values.total, values.homeML, values.awayML].some((value) => value !== null)) return null;
+
+  const book = BOOKS.fanduel;
+  return quoteFrom('fanduel', book.name, 'sportsbook', values, book.deeplink({}));
 }
 
 function findDkEvent(payload: any, card: GameCard): any | null {

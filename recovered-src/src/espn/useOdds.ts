@@ -10,6 +10,7 @@ import {
   kalshiTicker,
   normalizeCoreOdds,
   normalizeDkEvent,
+  normalizeFanDuel,
   normalizeKalshi,
   normalizePoly,
   polySlug,
@@ -25,6 +26,7 @@ import { usePanelPrefs } from './panelPrefs';
 export function useGameMarkets(card: GameCard | null) {
   const [dkQuote, setDkQuote] = useState<OddsQuote | null>(null);
   const [bookQuotes, setBookQuotes] = useState<OddsQuote[]>([]);
+  const [fdQuote, setFdQuote] = useState<OddsQuote | null>(null);
   const [moves, setMoves] = useState<LineMove[]>([]);
   const [markets, setMarkets] = useState<ExchangeQuote[]>([]);
   const [loading, setLoading] = useState(false);
@@ -64,6 +66,16 @@ export function useGameMarkets(card: GameCard | null) {
         .then((payload) => normalizeCoreOdds(payload?.items, now))
         .catch(() => null);
 
+      // FanDuel answers with its whole NBA page (a few megabytes), so it fills
+      // in on its own and never holds up the books that already arrived.
+      requestJson(ODDS_ENDPOINTS.fanduelNba, 10 * 60_000)
+        .then((payload) => {
+          if (!cancelled) setFdQuote(normalizeFanDuel(payload, card, Date.now()));
+        })
+        .catch(() => {
+          if (!cancelled) setFdQuote(null);
+        });
+
       Promise.all([dk, kalshi, poly, core])
         .then(([dkResult, kalshiQuote, polyQuote, coreResult]) => {
           if (cancelled) return;
@@ -89,7 +101,7 @@ export function useGameMarkets(card: GameCard | null) {
     // card.state: a game that tips off or ends must stop being treated as it was.
   }, [cardId, card?.state, autoRefresh]);
 
-  return { dkQuote, bookQuotes, moves, markets, loading, delayed };
+  return { dkQuote, fdQuote, bookQuotes, moves, markets, loading, delayed };
 }
 
 /** Inline spread/total for the scores list, sourced from one DraftKings league call. */

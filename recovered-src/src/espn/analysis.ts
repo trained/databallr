@@ -181,6 +181,7 @@ export function normalizeInjuries(payload: any): InjuryRow[] {
       rows.push({
         teamAbbr,
         name,
+        position: String(athlete.position?.abbreviation || ''),
         status,
         detail: String(row?.details?.type || row?.shortComment || '').replace(/\s+/g, ' ').trim(),
       });

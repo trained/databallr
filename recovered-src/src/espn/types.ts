@@ -217,6 +217,7 @@ export interface MomentumFacts {
 export interface InjuryRow {
   teamAbbr: string;
   name: string;
+  position: string;
   status: string;
   detail: string;
 }

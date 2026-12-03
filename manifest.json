@@ -21,13 +21,14 @@
   "side_panel": {
     "default_path": "sidepanel.html"
   },
-  "version": "2.19.0",
+  "version": "2.20.0",
   "host_permissions": [
     "https://site.api.espn.com/*",
     "https://site.web.api.espn.com/*",
     "https://sports.core.api.espn.com/*",
     "https://a.espncdn.com/*",
     "https://sportsbook-nash.draftkings.com/*",
+    "https://sbapi.nj.sportsbook.fanduel.com/*",
     "https://api.elections.kalshi.com/*",
     "https://gamma-api.polymarket.com/*",
     "https://raw.githubusercontent.com/trained/databallr/*"
