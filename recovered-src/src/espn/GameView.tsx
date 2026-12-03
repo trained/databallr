@@ -9,6 +9,7 @@ import {
   Scale,
   Table,
   Target,
+  Users,
 } from 'lucide-react';
 import { ENDPOINTS, TTL, espnJson, finalStatus, liveStatus, ordinal, withAlpha } from './client';
 import { readableTeamColor } from './shotColor';
@@ -20,11 +21,13 @@ import { OddsPanel } from './OddsPanel';
 import { ShotChart } from './CourtChart';
 import { WinProbChart } from './WinProbChart';
 import { PlaysFeed } from './PlaysFeed';
+import { LineupsView } from './Lineups';
 import { SixFactors } from './SixFactors';
 import { GamePulseCard } from './GamePulse';
 import { SectionMenu } from './SectionMenu';
 import { GAME_SECTIONS, useSectionPrefs } from './prefs';
 import { normalizeFactors, normalizeRuns } from './factors';
+import { buildLineups } from './lineupModel';
 import { usePanelPrefs } from './panelPrefs';
 import { LIVE_INTERVAL } from './polling';
 import type { GameTabId } from './panelPrefs';
@@ -50,6 +53,7 @@ const GAME_TABS = [
   { id: 'shots', label: 'SHOTS', Icon: Target },
   { id: 'stats', label: 'STATS', Icon: Table },
   { id: 'plays', label: 'PLAYS', Icon: ListOrdered },
+  { id: 'lineups', label: 'LINEUPS', Icon: Users },
   { id: 'line', label: 'LINE', Icon: Scale },
 ] as const;
 
@@ -348,6 +352,7 @@ export function GameView({
   const bumpKey = (side: 'away' | 'home') => (bump && bump[side] ? `${side}-${bump.id}` : `${side}-rest`);
 
   const box = useMemo<BoxTeam[]>(() => (data ? normalizeBoxscore(data) : []), [data]);
+  const lineups = useMemo(() => (data ? buildLineups(data) : []), [data]);
   const compare = useMemo<CompareRow[]>(() => (data ? normalizeCompare(data) : []), [data]);
   const shots = useMemo(() => (data ? normalizeShots(data) : []), [data]);
   const winProb = useMemo(() => (data ? normalizeWinProb(data) : []), [data]);
@@ -907,6 +912,23 @@ export function GameView({
                   <p className="e-note">Play by play is hidden. Re-enable it in SECTIONS.</p>
                 </div>
               </section>
+            ))}
+
+          {tab === 'lineups' &&
+            (lineups.length ? (
+              <section className="e-block">
+                <SectionLabel right={<span className="e-meta">{card.state === 'post' ? 'GAME' : 'SO FAR'}</span>}>
+                  LINEUPS
+                </SectionLabel>
+                <div className="e-card e-card-pad">
+                  <LineupsView payload={data} away={card.away} home={card.home} live={card.state === 'in'} />
+                </div>
+              </section>
+            ) : (
+              <EmptyState
+                title="No lineup data"
+                text="Lineups need starters and substitutions, which ESPN didn't publish for this game."
+              />
             ))}
 
           {tab === 'line' && <OddsPanel card={card} pickcenter={data?.pickcenter} injuries={injuries} />}

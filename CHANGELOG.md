@@ -3,6 +3,17 @@
 All notable changes to ESPN Sideline are documented here. Releases follow
 [Semantic Versioning](https://semver.org/).
 
+## [2.27.0] - 2026-12-03
+
+### Added
+
+- A LINEUPS tab on the game view, built from what ESPN already sends: the starters on the box score and every substitution in the play-by-play. It lists each five that shared the floor with its minutes and its OFF, DEF and NET ratings per 100 possessions, estimated from every shot, turnover, free throw and player offensive rebound in the log so a fast stretch stops flattering a lineup. Tap a player to keep only the fives that include him — pick two and you see what they do together, with combined minutes and ratings above the list. A substitution that names someone already on the floor (or takes off someone who is not out there) is ignored rather than inventing a four-man lineup, and a lineup that re-forms in the second half is one row because the unordered five is the key.
+- A LINEUPS window — ALL, Q1–Q4 and OT — so a quarter can be read on its own. Stints are clipped to the period's edges and plays are matched by their own period, so a buzzer bucket at 0:00 belongs to the quarter it ended.
+
+### Fixed
+
+- Lineup possessions ran 10–18% hot against ESPN's own box score because a putback counted as two trips. Player offensive rebounds are now subtracted (team rebounds are not, since they create no shot), which puts the estimate within one possession of the box on every game checked.
+
 ## [2.26.0] - 2026-12-03
 
 ### Added

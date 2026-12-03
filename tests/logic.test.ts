@@ -16,6 +16,7 @@ import { GameCard, PlayerLine } from '../recovered-src/src/espn/types';
 import { elapsedUpdated, finalStatus, liveStatus } from '../recovered-src/src/espn/client';
 import { normalizePlays, playPeriods, playsInPeriod, topScorers } from '../recovered-src/src/espn/analysis';
 import { boxColumns, normalizeScoreboard } from '../recovered-src/src/espn/normalize';
+import { buildLineups, gameSecond, lineupRatings, periodBounds } from '../recovered-src/src/espn/lineupModel';
 import { sortPlayers, statValue } from '../recovered-src/src/espn/boxSort';
 import { pinFavoriteGames } from '../recovered-src/src/espn/favorites';
 import { readableTeamColor, solid, teamInkOnLight } from '../recovered-src/src/espn/shotColor';
@@ -480,6 +481,283 @@ test('plays: a finished game keeps its whole log and can split it by period', ()
     normalizePlays(payload, 2).map((play) => play.id),
     ['4', '3'],
   );
+});
+
+test('lineups: starters, substitutions, minutes and plus/minus', () => {
+  assert.equal(gameSecond(1, '12:00'), 0);
+  assert.equal(gameSecond(1, '6:00'), 360);
+  // Elapsed game time, so the end of Q2 is 24 minutes in.
+  assert.equal(gameSecond(2, '0:00'), 1440);
+  assert.equal(gameSecond(5, '4:30'), 2910);
+
+  const athlete = (id: string, name: string, starter: boolean) => ({
+    starter,
+    athlete: { id, shortName: name, displayName: name },
+  });
+  const payload = {
+    boxscore: {
+      players: [
+        {
+          team: { id: '13', abbreviation: 'LAL' },
+          statistics: [
+            {
+              athletes: [
+                athlete('11', 'A. One', true),
+                athlete('12', 'B. Two', true),
+                athlete('13', 'C. Three', true),
+                athlete('14', 'D. Four', true),
+                athlete('15', 'E. Five', true),
+                athlete('16', 'F. Six', false),
+              ],
+            },
+          ],
+        },
+        {
+          team: { id: '3', abbreviation: 'BOS' },
+          statistics: [
+            {
+              athletes: [
+                athlete('21', 'G. Seven', true),
+                athlete('22', 'H. Eight', true),
+                athlete('23', 'I. Nine', true),
+                athlete('24', 'J. Ten', true),
+                athlete('25', 'K. Eleven', true),
+              ],
+            },
+          ],
+        },
+      ],
+    },
+    plays: [
+      { id: '1', period: { number: 1 }, clock: { displayValue: '12:00' }, awayScore: 0, homeScore: 0, text: 'Start' },
+      {
+        id: '2',
+        period: { number: 1 },
+        clock: { displayValue: '9:00' },
+        awayScore: 2,
+        homeScore: 0,
+        scoringPlay: true,
+        shootingPlay: true,
+        pointsAttempted: 2,
+        scoreValue: 2,
+        team: { id: '13' },
+        text: 'LAL layup',
+      },
+      {
+        id: '3',
+        period: { number: 1 },
+        clock: { displayValue: '6:00' },
+        awayScore: 2,
+        homeScore: 0,
+        type: { text: 'Substitution' },
+        team: { id: '13' },
+        participants: [{ athlete: { id: '16' } }, { athlete: { id: '11' } }],
+        text: 'F. Six enters the game for A. One',
+      },
+      {
+        id: '4',
+        period: { number: 1 },
+        clock: { displayValue: '3:00' },
+        awayScore: 5,
+        homeScore: 0,
+        scoringPlay: true,
+        shootingPlay: true,
+        pointsAttempted: 3,
+        scoreValue: 3,
+        team: { id: '13' },
+        text: 'LAL three',
+      },
+      {
+        id: '4a',
+        period: { number: 1 },
+        clock: { displayValue: '4:00' },
+        awayScore: 5,
+        homeScore: 0,
+        type: { text: 'Lost Ball Turnover' },
+        team: { id: '13' },
+        text: 'LAL lost ball',
+      },
+      {
+        id: '5',
+        period: { number: 1 },
+        clock: { displayValue: '1:00' },
+        awayScore: 5,
+        homeScore: 2,
+        scoringPlay: true,
+        shootingPlay: true,
+        pointsAttempted: 2,
+        scoreValue: 2,
+        team: { id: '3' },
+        text: 'BOS dunk',
+      },
+      { id: '6', period: { number: 1 }, clock: { displayValue: '0:00' }, awayScore: 5, homeScore: 2, text: 'End of 1st' },
+    ],
+  };
+
+  const boards = buildLineups(payload);
+  assert.equal(boards.length, 2);
+  const lal = boards.find((board) => board.abbr === 'LAL')!;
+  assert.equal(lal.units.length, 2);
+  const starters = lal.units.find((unit) => !unit.players.includes('16'))!;
+  const bench = lal.units.find((unit) => unit.players.includes('16'))!;
+  // Six minutes each way, and only the second unit was out for the 3 and the BOS bucket.
+  assert.equal(starters.seconds, 360);
+  assert.equal(starters.pointsFor, 2);
+  assert.equal(starters.pointsAgainst, 0);
+  assert.equal(bench.seconds, 360);
+  assert.equal(bench.pointsFor, 3);
+  assert.equal(bench.pointsAgainst, 2);
+  // Possessions come off the log: a shot attempt and a turnover end a trip.
+  assert.equal(starters.possessionsFor, 1);
+  assert.equal(starters.possessionsAgainst, 0);
+  assert.equal(bench.possessionsFor, 2);
+  assert.equal(bench.possessionsAgainst, 1);
+
+  const starterRatings = lineupRatings(starters);
+  assert.equal(starterRatings.off, 200);
+  // No possessions faced means no defensive number to stand behind, not a zero.
+  assert.equal(starterRatings.def, null);
+  assert.equal(starterRatings.net, null);
+  const benchRatings = lineupRatings(bench);
+  assert.equal(benchRatings.off, 150);
+  assert.equal(benchRatings.def, 200);
+  assert.equal(benchRatings.net, -50);
+
+  // A one-trip sample padded toward a league-average night stops shouting.
+  const padded = lineupRatings(
+    { pointsFor: 2, pointsAgainst: 0, possessionsFor: 1, possessionsAgainst: 1 },
+    { off: 100, def: 100 },
+    8,
+  );
+  assert.equal(Number(padded.off!.toFixed(1)), 111.1);
+  assert.equal(Number(padded.def!.toFixed(1)), 88.9);
+  assert.deepEqual(lal.current.slice().sort(), ['12', '13', '14', '15', '16']);
+  assert.equal(lal.names['16'], 'F. Six');
+  const bos = boards.find((board) => board.abbr === 'BOS')!;
+  assert.equal(bos.units[0].seconds, 720);
+  assert.equal(bos.units[0].pointsFor, 2);
+  assert.equal(bos.units[0].pointsAgainst, 5);
+  assert.equal(bos.units[0].possessionsFor, 1);
+  assert.equal(bos.units[0].possessionsAgainst, 3);
+  assert.equal(Math.round(lineupRatings(bos.units[0]).def!), 167);
+});
+
+test('lineups: an offensive rebound is not a new possession', () => {
+  const athlete = (id: string) => ({ starter: true, athlete: { id, shortName: `P${id}` } });
+  const roster = (ids: string[]) => ({ statistics: [{ athletes: ids.map(athlete) }] });
+  const payload = {
+    boxscore: {
+      players: [
+        { team: { id: '1', abbreviation: 'AAA' }, ...roster(['1', '2', '3', '4', '5']) },
+        { team: { id: '2', abbreviation: 'BBB' }, ...roster(['6', '7', '8', '9', '10']) },
+      ],
+    },
+    plays: [
+      { id: '1', period: { number: 1 }, clock: { displayValue: '12:00' } },
+      {
+        id: '2',
+        period: { number: 1 },
+        clock: { displayValue: '11:00' },
+        type: { text: 'Missed Shot' },
+        shootingPlay: true,
+        pointsAttempted: 2,
+        team: { id: '1' },
+      },
+      { id: '3', period: { number: 1 }, clock: { displayValue: '10:50' }, type: { text: 'Offensive Rebound' }, team: { id: '1' } },
+      {
+        id: '4',
+        period: { number: 1 },
+        clock: { displayValue: '10:40' },
+        type: { text: 'Made Shot' },
+        shootingPlay: true,
+        pointsAttempted: 2,
+        scoringPlay: true,
+        scoreValue: 2,
+        team: { id: '1' },
+      },
+      { id: '5', period: { number: 1 }, clock: { displayValue: '0:00' } },
+    ],
+  };
+
+  const boards = buildLineups(payload);
+  const offence = boards.find((board) => board.abbr === 'AAA')!;
+  const defence = boards.find((board) => board.abbr === 'BBB')!;
+  // Miss, putback and the rebound between them are one trip, not two.
+  assert.equal(offence.units[0].possessionsFor, 1);
+  assert.equal(offence.units[0].pointsFor, 2);
+  assert.equal(defence.units[0].possessionsAgainst, 1);
+  assert.equal(lineupRatings(offence.units[0]).off, 200);
+});
+
+test('lineups: a quarter window clips stints and skips other periods', () => {
+  const athlete = (id: string) => ({ starter: true, athlete: { id, shortName: `P${id}` } });
+  const roster = (ids: string[]) => ({ statistics: [{ athletes: ids.map(athlete) }] });
+  const payload = {
+    boxscore: {
+      players: [
+        { team: { id: '1', abbreviation: 'AAA' }, ...roster(['1', '2', '3', '4', '5']) },
+        { team: { id: '2', abbreviation: 'BBB' }, ...roster(['6', '7', '8', '9', '10']) },
+      ],
+    },
+    plays: [
+      { id: '1', period: { number: 1 }, clock: { displayValue: '12:00' } },
+      {
+        id: '2',
+        period: { number: 1 },
+        clock: { displayValue: '6:00' },
+        type: { text: 'Made Shot' },
+        shootingPlay: true,
+        pointsAttempted: 2,
+        scoringPlay: true,
+        scoreValue: 2,
+        team: { id: '1' },
+      },
+      {
+        id: '3',
+        period: { number: 1 },
+        clock: { displayValue: '3:00' },
+        type: { text: 'Made Three' },
+        shootingPlay: true,
+        pointsAttempted: 3,
+        scoringPlay: true,
+        scoreValue: 3,
+        team: { id: '2' },
+      },
+      {
+        id: '4',
+        period: { number: 2 },
+        clock: { displayValue: '10:00' },
+        type: { text: 'Made Shot' },
+        shootingPlay: true,
+        pointsAttempted: 2,
+        scoringPlay: true,
+        scoreValue: 2,
+        team: { id: '1' },
+      },
+      { id: '5', period: { number: 2 }, clock: { displayValue: '0:00' } },
+    ],
+  };
+
+  const whole = buildLineups(payload).find((board) => board.abbr === 'AAA')!.units[0];
+  assert.equal(whole.seconds, 1440);
+  assert.equal(whole.pointsFor, 4);
+  assert.equal(whole.pointsAgainst, 3);
+  assert.equal(whole.possessionsFor, 2);
+
+  const first = buildLineups(payload, 1).find((board) => board.abbr === 'AAA')!.units[0];
+  assert.equal(first.seconds, 720);
+  assert.equal(first.pointsFor, 2);
+  assert.equal(first.pointsAgainst, 3);
+  assert.equal(first.possessionsFor, 1);
+
+  const second = buildLineups(payload, 2).find((board) => board.abbr === 'AAA')!.units[0];
+  assert.equal(second.seconds, 720);
+  assert.equal(second.pointsFor, 2);
+  assert.equal(second.pointsAgainst, 0);
+  assert.equal(second.possessionsFor, 1);
+  // Bounds are the ones the log is measured against.
+  assert.deepEqual(periodBounds(2), { from: 720, to: 1440 });
+  assert.deepEqual(periodBounds(5), { from: 2880, to: 3180 });
 });
 
 test('box columns keep personal fouls and drop the noise', () => {

@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from 'react';
 export const PANEL_PREFS_KEY = 'sideline.panel.v1';
 
 export type StartView = 'home' | 'scores' | 'standings';
-export type GameTabId = 'game' | 'shots' | 'stats' | 'plays' | 'line';
+export type GameTabId = 'game' | 'shots' | 'stats' | 'plays' | 'lineups' | 'line';
 
 export const START_VIEW_OPTIONS: { id: StartView; label: string }[] = [
   { id: 'home', label: 'Home dashboard' },
@@ -16,6 +16,7 @@ export const GAME_TAB_OPTIONS: { id: GameTabId; label: string }[] = [
   { id: 'shots', label: 'Shot chart' },
   { id: 'stats', label: 'Box score' },
   { id: 'plays', label: 'Play by play' },
+  { id: 'lineups', label: 'Lineups' },
   { id: 'line', label: 'Line' },
 ];
 

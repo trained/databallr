@@ -4313,6 +4313,187 @@ a:focus-visible {
   }
 }
 
+/* ---------- lineups ---------- */
+.e-lineup-now {
+  margin: 2px 10px 10px;
+  padding: 7px 9px;
+  border-left: 3px solid var(--e-accent);
+  background: rgba(255, 255, 255, 0.03);
+  border-radius: 4px;
+}
+
+.e-lineup-now em {
+  display: block;
+  margin-bottom: 3px;
+  font-size: 7.5px;
+  font-style: normal;
+  font-weight: 800;
+  letter-spacing: 1px;
+  color: #8d9aad;
+}
+
+.e-lineup-now span {
+  font-size: 9.5px;
+  line-height: 1.45;
+  color: #dfe6ef;
+}
+
+.e-lineup-head,
+.e-lineup-list li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 33px 30px 30px 36px;
+  align-items: center;
+  gap: 6px;
+}
+
+.e-lineup-head {
+  padding: 0 12px 5px;
+  font-size: 7.5px;
+  font-weight: 800;
+  letter-spacing: 0.8px;
+  color: #606e82;
+}
+
+.e-lineup-head span:not(:first-child) {
+  text-align: right;
+}
+
+.e-lineup-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0 10px;
+  list-style: none;
+}
+
+.e-lineup-list li {
+  padding: 7px 4px;
+  border-top: 1px solid var(--e-line-soft);
+}
+
+.e-lineup-five {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 7px;
+  min-width: 0;
+}
+
+.e-lineup-five b {
+  font-size: 9.5px;
+  font-weight: 600;
+  color: #d5dde8;
+  white-space: nowrap;
+}
+
+.e-lineup-min {
+  font-family: var(--e-mono);
+  font-size: 10px;
+  color: #b9c4d2;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.e-lineup-rate {
+  font-family: var(--e-mono);
+  font-size: 9.5px;
+  color: #8d9aad;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.e-lineup-net {
+  font-family: var(--e-mono);
+  font-size: 10px;
+  font-weight: 700;
+  color: #9aa7ba;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.e-lineup-net.is-pos,
+.e-lineup-summary-stats .is-pos {
+  color: #4bd18b;
+}
+
+.e-lineup-net.is-neg,
+.e-lineup-summary-stats .is-neg {
+  color: #ff6b6b;
+}
+
+/* The picker: every player who logged a second, tap to keep only the fives
+   they were part of. */
+.e-player-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 0 2px 10px;
+}
+
+.e-player-chips button {
+  background: #283240;
+  border: 1px solid var(--e-line);
+  border-radius: 999px;
+  padding: 4px 8px;
+  color: #b9c4d2;
+  font-size: 8.5px;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+.e-player-chips button.is-active {
+  background: #ffffff;
+  border-color: #ffffff;
+  color: #0b0f14;
+  font-weight: 800;
+}
+
+.e-player-chips .e-player-chip-clear {
+  background: transparent;
+  border-color: #3a4658;
+  color: #8d9aad;
+  letter-spacing: 0.6px;
+}
+
+.e-lineup-summary {
+  margin-bottom: 8px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.e-lineup-summary-label {
+  display: block;
+  margin-bottom: 5px;
+  font-size: 8.5px;
+  font-weight: 700;
+  color: #dfe6ef;
+}
+
+.e-lineup-summary-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-family: var(--e-mono);
+  font-size: 9px;
+  color: #9aa7ba;
+  font-variant-numeric: tabular-nums;
+}
+
+.e-lineup-summary-stats em {
+  font-style: normal;
+  font-weight: 700;
+  color: #dfe6ef;
+}
+
+.e-lineup-note {
+  margin: 8px 12px 2px;
+  font-size: 8.5px;
+  line-height: 1.5;
+  color: #6c7a8e;
+}
+
 /* ---------- period filter (plays, shots) ---------- */
 /* A finished game's log and any shot chart get a quarter jump: the panel has no
    room for a full window picker, and a quarter is the split people ask for. */
@@ -4732,7 +4913,7 @@ a:focus-visible {
 .e-game-tabs {
   position: relative;
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   padding: 3px;
   overflow: hidden;
   border: 1px solid var(--e-line);
@@ -4791,7 +4972,7 @@ a:focus-visible {
   position: absolute;
   left: 3px;
   bottom: 0;
-  width: calc((100% - 6px) / 5);
+  width: calc((100% - 6px) / 6);
   height: 2px;
   background: var(--e-red);
   box-shadow: 0 0 10px rgba(255, 0, 0, 0.55);
