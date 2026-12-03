@@ -3,6 +3,12 @@
 All notable changes to ESPN Sideline are documented here. Releases follow
 [Semantic Versioning](https://semver.org/).
 
+## [2.13.0] - 2026-12-03
+
+### Changed
+
+- Live score rows carry a single team logo behind the card instead of the doubled pair: one faint mark, tilted, centred so the gradient and the score stay the thing you read first.
+
 ## [2.12.0] - 2026-12-03
 
 ### Changed

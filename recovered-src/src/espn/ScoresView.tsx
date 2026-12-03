@@ -51,16 +51,7 @@ function GameRow({
     >
       {live && (
         <span className="e-sc-art" aria-hidden="true">
-          {[game.away, game.home].map((team, index) => (
-            <React.Fragment key={`${team.id}-art-${index}`}>
-              <img className={`e-sc-watermark is-${index === 0 ? 'away' : 'home'}`} src={team.logo} alt="" />
-              <img
-                className={`e-sc-watermark is-${index === 0 ? 'away' : 'home'} is-echo`}
-                src={team.logo}
-                alt=""
-              />
-            </React.Fragment>
-          ))}
+          <img className="e-sc-watermark" src={game.home.logo} alt="" />
         </span>
       )}
       <div className="e-game-head">

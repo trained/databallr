@@ -21,7 +21,7 @@
   "side_panel": {
     "default_path": "sidepanel.html"
   },
-  "version": "2.12.0",
+  "version": "2.13.0",
   "host_permissions": [
     "https://site.api.espn.com/*",
     "https://site.web.api.espn.com/*",
