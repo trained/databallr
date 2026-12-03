@@ -558,14 +558,22 @@ a:focus-visible {
 
 .e-sc-watermark {
   position: absolute;
-  top: 46%;
-  left: 50%;
-  width: 152px;
-  height: 152px;
+  top: 50%;
+  width: 132px;
+  height: 132px;
   object-fit: contain;
-  opacity: 0.09;
-  transform: translate(-50%, -50%) rotate(-14deg);
+  opacity: 0.13;
+  transform: translateY(-50%) rotate(-13deg);
   filter: saturate(1.05);
+}
+
+.e-sc-watermark.is-away {
+  left: -26px;
+}
+
+.e-sc-watermark.is-home {
+  right: -26px;
+  transform: translateY(-50%) rotate(13deg);
 }
 
 .e-sc-grid {

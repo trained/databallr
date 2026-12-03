@@ -3,6 +3,13 @@
 All notable changes to ESPN Sideline are documented here. Releases follow
 [Semantic Versioning](https://semver.org/).
 
+## [2.13.1] - 2026-12-03
+
+### Changed
+
+- Live score rows give each team its own watermark again — one tilted mark per side, no doubled copies — with the team-colour gradient left exactly as it was.
+- The README opens with the live slate beside a broadcast, above the shot-chart hero.
+
 ## [2.13.0] - 2026-12-03
 
 ### Changed

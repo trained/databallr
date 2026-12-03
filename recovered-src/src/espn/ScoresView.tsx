@@ -51,7 +51,8 @@ function GameRow({
     >
       {live && (
         <span className="e-sc-art" aria-hidden="true">
-          <img className="e-sc-watermark" src={game.home.logo} alt="" />
+          <img className="e-sc-watermark is-away" src={game.away.logo} alt="" />
+          <img className="e-sc-watermark is-home" src={game.home.logo} alt="" />
         </span>
       )}
       <div className="e-game-head">
