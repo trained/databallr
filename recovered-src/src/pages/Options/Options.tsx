@@ -9,7 +9,13 @@ import { GAME_SECTIONS, HOME_SECTIONS, sectionOn, useSectionPrefs } from '@/espn
 import type { FavoriteNextGame, FavoriteTeam } from '@/espn/favorites';
 import { MAX_FAVORITES, normalizeFavoriteTeams, nextGameFromSchedule, useFavorites } from '@/espn/favorites';
 import type { GameTabId, StartView } from '@/espn/panelPrefs';
-import { GAME_TAB_OPTIONS, START_VIEW_OPTIONS, usePanelPrefs } from '@/espn/panelPrefs';
+import {
+  GAME_TAB_OPTIONS,
+  LINEUP_MINIMUM_OPTIONS,
+  LINEUP_PAD_OPTIONS,
+  START_VIEW_OPTIONS,
+  usePanelPrefs,
+} from '@/espn/panelPrefs';
 
 function Switch({
   on,
@@ -334,8 +340,8 @@ function PanelPreferences() {
         <span className="s-badge">SAVED LOCALLY</span>
       </header>
       <p className="s-note">
-        Set the panel up once. Start screen and game tab apply the next time you open them; auto-refresh takes effect
-        immediately.
+        Set the panel up once. Start screen, game tab and lineup options apply the next time you open them;
+        auto-refresh takes effect immediately.
       </p>
 
       <div className="s-preferences">
@@ -375,6 +381,44 @@ function PanelPreferences() {
             <ChevronDown size={14} aria-hidden="true" />
           </span>
           <em>The first deck panel for a live or finished game.</em>
+        </label>
+
+        <label className="s-field">
+          <span className="s-field-label">LINEUP PADDING</span>
+          <span className="s-select-wrap">
+            <select
+              className="s-select"
+              value={String(panel.lineupPad)}
+              onChange={(event) => panel.setLineupPad(Number(event.target.value))}
+            >
+              {LINEUP_PAD_OPTIONS.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
+            <ChevronDown size={14} aria-hidden="true" />
+          </span>
+          <em>How far a thin lineup sample is pulled toward the team's night. Raw leaves the per-100 numbers unadjusted.</em>
+        </label>
+
+        <label className="s-field">
+          <span className="s-field-label">LINEUP MINIMUM MINUTES</span>
+          <span className="s-select-wrap">
+            <select
+              className="s-select"
+              value={String(panel.lineupMinSeconds)}
+              onChange={(event) => panel.setLineupMinSeconds(Number(event.target.value))}
+            >
+              {LINEUP_MINIMUM_OPTIONS.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
+            <ChevronDown size={14} aria-hidden="true" />
+          </span>
+          <em>Hide groups that shared the floor for less than this. Applies to every lineup size.</em>
         </label>
 
         <div className="s-field s-field-switch">

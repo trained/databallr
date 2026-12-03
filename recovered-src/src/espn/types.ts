@@ -184,6 +184,11 @@ export interface Shot {
 export interface WinProbPoint {
   homePct: number;
   period: number;
+  clock: string;
+  awayScore: number;
+  homeScore: number;
+  /** The play ESPN attaches to this point, so a hover can say what moved it. */
+  text: string;
 }
 
 export interface PlayRow {

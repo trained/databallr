@@ -71,16 +71,31 @@ export function zoneSummary(shots: Shot[]): ZoneStat[] {
 
 /** One point per play, so the chart has the same shape ESPN's own win graph has. */
 export function normalizeWinProb(payload: any): WinProbPoint[] {
-  const periods = new Map<string, number>();
-  asArray(payload?.plays).forEach((play: any) => periods.set(String(play?.id || ''), Number(play?.period?.number || 0)));
+  // The win graph only carries a percentage and a play id, so the play itself is
+  // kept alongside: without it a hover can't say what swung the game.
+  const plays = new Map<string, { period: number; clock: string; awayScore: number; homeScore: number; text: string }>();
+  asArray(payload?.plays).forEach((play: any) => {
+    plays.set(String(play?.id || ''), {
+      period: Number(play?.period?.number || 0),
+      clock: String(play?.clock?.displayValue || ''),
+      awayScore: Number(play?.awayScore || 0),
+      homeScore: Number(play?.homeScore || 0),
+      text: String(play?.text || '').trim(),
+    });
+  });
   return asArray(payload?.winprobability)
     .map((entry: any): WinProbPoint | null => {
       const home = Number(entry?.homeWinPercentage);
       if (!Number.isFinite(home)) return null;
       const tie = Number(entry?.tiePercentage || 0);
+      const play = plays.get(String(entry?.playId || ''));
       return {
         homePct: Math.min(100, Math.max(0, (home + (Number.isFinite(tie) ? tie : 0) / 2) * 100)),
-        period: periods.get(String(entry?.playId || '')) ?? 0,
+        period: play?.period ?? 0,
+        clock: play?.clock || '',
+        awayScore: play?.awayScore ?? 0,
+        homeScore: play?.homeScore ?? 0,
+        text: play?.text || '',
       };
     })
     .filter((point): point is WinProbPoint => point !== null);

@@ -3,6 +3,15 @@
 All notable changes to ESPN Sideline are documented here. Releases follow
 [Semantic Versioning](https://semver.org/).
 
+## [2.28.0] - 2026-12-03
+
+### Added
+
+- Lineups can be read at 2, 3, 4 or 5 men. Every substitution creates a stint, a stint's five never changes, so each combination of that five inherits the stint's seconds and trips exactly. Groups made only of players who stayed on through a sub merge into one row, which is what makes the small sizes worth reading.
+- Tap MIN, OFF, DEF or NET to sort the lineup table: high to low, then low to high, then back to minutes.
+- Two lineup settings on the options page: padding (raw, 4, 8 or 16 possessions) and a minimum-minutes floor (off, 1, 2 or 5 minutes). Padding off shows the unadjusted per-100 numbers; the floor hides groups that barely played.
+- The momentum chart answers a hover. Moving across the win-probability line drops a guide on the nearest play and reads it out: quarter and clock, the score at that moment, both teams' probability, the swing from the play before, and the play itself. Arrow keys walk the same line and Escape dismisses it, and the readout sits below the chart so the curve stays visible.
+
 ## [2.27.0] - 2026-12-03
 
 ### Added

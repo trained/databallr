@@ -14,9 +14,21 @@ import {
 } from '../recovered-src/src/espn/odds';
 import { GameCard, PlayerLine } from '../recovered-src/src/espn/types';
 import { elapsedUpdated, finalStatus, liveStatus } from '../recovered-src/src/espn/client';
-import { normalizePlays, playPeriods, playsInPeriod, topScorers } from '../recovered-src/src/espn/analysis';
+import {
+  normalizePlays,
+  normalizeWinProb,
+  playPeriods,
+  playsInPeriod,
+  topScorers,
+} from '../recovered-src/src/espn/analysis';
 import { boxColumns, normalizeScoreboard } from '../recovered-src/src/espn/normalize';
-import { buildLineups, gameSecond, lineupRatings, periodBounds } from '../recovered-src/src/espn/lineupModel';
+import {
+  buildLineups,
+  gameSecond,
+  lineupRatings,
+  periodBounds,
+  sortLineups,
+} from '../recovered-src/src/espn/lineupModel';
 import { sortPlayers, statValue } from '../recovered-src/src/espn/boxSort';
 import { pinFavoriteGames } from '../recovered-src/src/espn/favorites';
 import { readableTeamColor, solid, teamInkOnLight } from '../recovered-src/src/espn/shotColor';
@@ -758,6 +770,96 @@ test('lineups: a quarter window clips stints and skips other periods', () => {
   // Bounds are the ones the log is measured against.
   assert.deepEqual(periodBounds(2), { from: 720, to: 1440 });
   assert.deepEqual(periodBounds(5), { from: 2880, to: 3180 });
+});
+
+test('lineups: smaller groups come off the same stints, and a column sorts them', () => {
+  const athlete = (id: string) => ({ starter: true, athlete: { id, shortName: `P${id}` } });
+  const roster = (ids: string[]) => ({ statistics: [{ athletes: ids.map(athlete) }] });
+  const shot = (id: string, clock: string, points: number, team: string) => ({
+    id,
+    period: { number: 1 },
+    clock: { displayValue: clock },
+    type: { text: 'Made Shot' },
+    shootingPlay: true,
+    pointsAttempted: points,
+    scoringPlay: true,
+    scoreValue: points,
+    team: { id: team },
+  });
+  const payload = {
+    boxscore: {
+      players: [
+        { team: { id: '1', abbreviation: 'AAA' }, ...roster(['1', '2', '3', '4', '5']) },
+        { team: { id: '2', abbreviation: 'BBB' }, ...roster(['6', '7', '8', '9', '10']) },
+      ],
+    },
+    plays: [
+      { id: '1', period: { number: 1 }, clock: { displayValue: '12:00' } },
+      shot('2', '6:00', 2, '1'),
+      {
+        id: '3',
+        period: { number: 1 },
+        clock: { displayValue: '6:00' },
+        type: { text: 'Substitution' },
+        team: { id: '1' },
+        participants: [{ athlete: { id: '6' } }, { athlete: { id: '1' } }],
+        text: 'P6 enters the game for P1',
+      },
+      shot('4', '3:00', 3, '1'),
+      { id: '5', period: { number: 1 }, clock: { displayValue: '0:00' } },
+    ],
+  };
+
+  const three = buildLineups(payload, undefined, 3).find((board) => board.abbr === 'AAA')!;
+  // Ten triples a stint, but the stints share four players, so the four triples
+  // made only of those players are one row carrying both stints.
+  assert.equal(three.units.length, 16);
+  const recurring = three.units.find((unit) => ['2', '3', '4'].every((id) => unit.players.includes(id)))!;
+  assert.equal(recurring.seconds, 720);
+  assert.equal(recurring.stints, 2);
+  assert.equal(recurring.pointsFor, 5);
+  assert.equal(
+    three.units.reduce((sum, unit) => sum + unit.seconds, 0),
+    7200,
+  );
+  const mixed = three.units.find((unit) => ['2', '3', '6'].every((id) => unit.players.includes(id)))!;
+  assert.equal(mixed.seconds, 360);
+  assert.equal(mixed.pointsFor, 3);
+  assert.equal(mixed.players.length, 3);
+
+  const five = buildLineups(payload).find((board) => board.abbr === 'AAA')!.units;
+  assert.equal(sortLineups(five, { column: 'min', dir: 'asc' }).map((unit) => unit.seconds)[0], 360);
+  const byNet = sortLineups(five, { column: 'net', dir: 'desc' });
+  const rated = byNet.filter((unit) => lineupRatings(unit).net !== null);
+  const nets = rated.map((unit) => lineupRatings(unit).net as number);
+  assert.ok(nets.every((value, position) => position === 0 || nets[position - 1] >= value));
+  // Groups that defended nothing have no net rating, so they sit at the bottom.
+  assert.ok(byNet.slice(rated.length).every((unit) => lineupRatings(unit).net === null));
+  // No sort means minutes, the default the tab opens with.
+  assert.equal(sortLineups(five, null)[0].seconds, 360);
+});
+
+test('momentum: a win-prob point carries the play that moved it', () => {
+  const payload = {
+    plays: [
+      {
+        id: 'p1',
+        period: { number: 3 },
+        clock: { displayValue: '4:12' },
+        awayScore: 78,
+        homeScore: 81,
+        text: 'LAL 3PT jumper',
+      },
+    ],
+    winprobability: [{ playId: 'p1', homeWinPercentage: 0.62, tiePercentage: 0 }],
+  };
+  const [point] = normalizeWinProb(payload);
+  assert.equal(point.homePct, 62);
+  assert.equal(point.period, 3);
+  assert.equal(point.clock, '4:12');
+  assert.equal(point.awayScore, 78);
+  assert.equal(point.homeScore, 81);
+  assert.equal(point.text, 'LAL 3PT jumper');
 });
 
 test('box columns keep personal fouls and drop the noise', () => {

@@ -2860,6 +2860,104 @@ a:focus-visible {
   vector-effect: non-scaling-stroke;
 }
 
+/* Hovering the momentum line reads it like a play log: the moment, the score,
+   both sides of the probability and the swing that caused it. */
+.e-wp-plot {
+  position: relative;
+  touch-action: pan-y;
+  outline: none;
+  cursor: crosshair;
+}
+
+.e-wp-plot:focus-visible {
+  outline: 1px solid var(--e-accent);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+.e-wp-guide {
+  stroke: rgba(255, 255, 255, 0.4);
+  stroke-width: 1;
+  stroke-dasharray: 2 2;
+}
+
+.e-wp-tip {
+  position: absolute;
+  top: calc(100% + 6px);
+  z-index: 3;
+  max-width: 190px;
+  padding: 7px 8px;
+  border: 1px solid var(--e-line);
+  border-radius: 6px;
+  background: rgba(9, 13, 19, 0.97);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.5);
+  pointer-events: none;
+}
+
+.e-wp-tip.is-right {
+  right: 0;
+}
+
+.e-wp-tip.is-left {
+  left: 0;
+}
+
+.e-wp-tip-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  font-family: var(--e-mono);
+  font-size: 8px;
+  color: var(--e-dim);
+}
+
+.e-wp-tip-head b {
+  font-weight: 600;
+  color: var(--e-text);
+  white-space: nowrap;
+}
+
+.e-wp-tip-line {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-top: 4px;
+  font-family: var(--e-mono);
+  font-size: 9.5px;
+}
+
+.e-wp-tip-pct {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.e-wp-tip-line em {
+  margin-left: auto;
+  font-style: normal;
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.e-wp-tip-line em.is-pos {
+  color: #4bd18b;
+}
+
+.e-wp-tip-line em.is-neg {
+  color: #ff6b6b;
+}
+
+.e-wp-tip-play {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  margin: 5px 0 0;
+  font-size: 8.5px;
+  line-height: 1.35;
+  color: #98a5b8;
+}
+
 /* ---------- shot chart ---------- */
 .e-shot {
   display: flex;
@@ -4356,6 +4454,41 @@ a:focus-visible {
 
 .e-lineup-head span:not(:first-child) {
   text-align: right;
+}
+
+.e-lineup-sort {
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: 2px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
+}
+
+.e-lineup-sort i {
+  min-width: 7px;
+  font-style: normal;
+  font-size: 8px;
+  color: var(--e-accent);
+}
+
+.e-lineup-sort:hover,
+.e-lineup-sort.is-active {
+  color: #cfd8e5;
+}
+
+.e-lineup-size {
+  padding-top: 0;
+}
+
+.e-lineup-size button {
+  font-size: 8px;
+  letter-spacing: 0.3px;
 }
 
 .e-lineup-list {

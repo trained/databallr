@@ -20,20 +20,42 @@ export const GAME_TAB_OPTIONS: { id: GameTabId; label: string }[] = [
   { id: 'line', label: 'Line' },
 ];
 
+export const LINEUP_PAD_OPTIONS: { value: number; label: string }[] = [
+  { value: 0, label: 'Raw — no padding' },
+  { value: 4, label: 'Light — 4 possessions' },
+  { value: 8, label: 'Standard — 8 possessions' },
+  { value: 16, label: 'Heavy — 16 possessions' },
+];
+
+export const LINEUP_MINIMUM_OPTIONS: { value: number; label: string }[] = [
+  { value: 0, label: 'Off — every group' },
+  { value: 60, label: '1 minute' },
+  { value: 120, label: '2 minutes' },
+  { value: 300, label: '5 minutes' },
+];
+
 export interface PanelPrefs {
   startView: StartView;
   gameTab: GameTabId;
   autoRefresh: boolean;
+  /** Possessions a lineup's rating is padded toward the team's night. */
+  lineupPad: number;
+  /** Seconds a lineup has to share the floor to appear at all. */
+  lineupMinSeconds: number;
 }
 
 const DEFAULTS: PanelPrefs = {
   startView: 'home',
   gameTab: 'game',
   autoRefresh: true,
+  lineupPad: 8,
+  lineupMinSeconds: 0,
 };
 
 const startViews = new Set<StartView>(START_VIEW_OPTIONS.map((option) => option.id));
 const gameTabs = new Set<GameTabId>(GAME_TAB_OPTIONS.map((option) => option.id));
+const lineupPads = new Set(LINEUP_PAD_OPTIONS.map((option) => option.value));
+const lineupMinimums = new Set(LINEUP_MINIMUM_OPTIONS.map((option) => option.value));
 
 function storage(): any {
   try {
@@ -50,6 +72,10 @@ function sanitize(value: unknown): PanelPrefs {
     startView: startViews.has(entry.startView as StartView) ? (entry.startView as StartView) : DEFAULTS.startView,
     gameTab: gameTabs.has(entry.gameTab as GameTabId) ? (entry.gameTab as GameTabId) : DEFAULTS.gameTab,
     autoRefresh: typeof entry.autoRefresh === 'boolean' ? entry.autoRefresh : DEFAULTS.autoRefresh,
+    lineupPad: lineupPads.has(Number(entry.lineupPad)) ? Number(entry.lineupPad) : DEFAULTS.lineupPad,
+    lineupMinSeconds: lineupMinimums.has(Number(entry.lineupMinSeconds))
+      ? Number(entry.lineupMinSeconds)
+      : DEFAULTS.lineupMinSeconds,
   };
 }
 
@@ -115,5 +141,7 @@ export function usePanelPrefs() {
     setStartView: useCallback((startView: StartView) => update({ startView }), [update]),
     setGameTab: useCallback((gameTab: GameTabId) => update({ gameTab }), [update]),
     setAutoRefresh: useCallback((autoRefresh: boolean) => update({ autoRefresh }), [update]),
+    setLineupPad: useCallback((lineupPad: number) => update({ lineupPad }), [update]),
+    setLineupMinSeconds: useCallback((lineupMinSeconds: number) => update({ lineupMinSeconds }), [update]),
   };
 }

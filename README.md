@@ -55,7 +55,7 @@ There is no banner: the tabs sit at the top of the panel, and refresh, auto-refr
 
 - **Live score flashes** — a score that moves pulses and floats the points above it, so the panel tells you what changed
 - **Game pulse** — live scoring runs and the biggest swing of the night
-- **Momentum** — ESPN win probability with biggest lead, lead changes and time ahead
+- **Momentum** — ESPN win probability with biggest lead, lead changes and time ahead; hover the line (or arrow-key along it) for the clock, score, both probabilities, the swing and the play that moved it
 - **Shot chart** — makes and misses by zone, in the selected team's colours: the floor wash, the paint, the made dots and the legend all follow the team, with its logo translucent behind the action. Hover or focus a shot for the shooter's headshot, result, period, clock, zone, distance and game totals
 - **Shot lab filters** — pick a shooter, dim everything but assisted or blocked attempts, and switch to a zone map shaded by FG%
 - **Zone table** — Rim, Paint, Mid, Corner 3 and Above-break 3 with makes, attempts, FG% and shot share, next to a shooting line for the night (FG, points and eFG%)
@@ -63,7 +63,7 @@ There is no banner: the tabs sit at the top of the panel, and refresh, auto-refr
 - **Six factors** — per-100 offensive rating, defensive rating, net rating, effective field-goal percentage, turnover rate and offensive-rebound rate, for both teams
 - **Season profile** — the same factors across a team's season, with league ranks and a basic-feed fallback
 - **Box score and team stats** — per-player lines you can sort by any column (tap a header for high-to-low, again for low-to-high, again for the lineup order), DNP handling and team comparison bars
-- **Lineups** — every five ESPN's starters and substitution log can reconstruct, with minutes and OFF/DEF/NET per 100 possessions, a quarter window, and player filters to see what the fives they share actually do together
+- **Lineups** — every group ESPN's starters and substitution log can reconstruct, at 2, 3, 4 or 5 men, with minutes and OFF/DEF/NET per 100 possessions, a quarter window, sortable columns and player filters to see what the groups they share actually do together
 - **Play-by-play** — the latest possessions as team-tinted tiles that slide in as they arrive; hover (or focus) one for the player's headshot, his line so far, the points on the play and the run it belongs to
 - **Player cards** — tonight's line led by points, rebounds and assists, season averages in their own block, a live badge when the player is on the floor, shooting splits and a player-specific shot chart
 - **Markets** — spread, total, moneyline, book prices and consensus fair value
