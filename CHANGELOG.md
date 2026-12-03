@@ -3,6 +3,13 @@
 All notable changes to ESPN Sideline are documented here. Releases follow
 [Semantic Versioning](https://semver.org/).
 
+## [2.24.1] - 2026-12-03
+
+### Fixed
+
+- TOP SCORERS only ever listed the home team. ESPN sends each side's leaders as its own group and the panel cut the combined list at four rows, so whichever team came first filled it: Luka Doncic's 45 in LAL's win, Jamal Murray's 39 and Michael Porter Jr.'s 35 were all missing while 24-point nights made the list. Both teams now keep their points, rebounds and assists, and ESPN's composite rating group is dropped as a duplicate of the scoring line.
+- The leader strip on a scores card showed two stat lines for the same team and none for the other; it now shows one scorer per side.
+
 ## [2.24.0] - 2026-12-03
 
 ### Fixed

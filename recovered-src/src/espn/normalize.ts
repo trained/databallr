@@ -53,21 +53,24 @@ function normalizeLeaders(competition: any): Leader[] {
   const out: Leader[] = [];
   asArray(competition?.competitors).forEach((competitor: any) => {
     const abbr = String(competitor?.team?.abbreviation || '').toUpperCase();
+    const own: Leader[] = [];
     asArray(competitor?.leaders).forEach((group: any) => {
+      const label = String(group?.displayName || group?.name || '').replace(/ Per Game$/i, '');
+      // ESPN also sends a composite "Rating" group whose numbers repeat the points line.
+      if (/^rating$/i.test(label)) return;
       const first = asArray(group?.leaders)[0];
       if (!first?.athlete) return;
       const name = first.athlete.shortName || first.athlete.displayName || '';
       const value = String(first.displayValue ?? first.value ?? '');
       if (!name || !value) return;
-      out.push({
-        teamAbbr: abbr,
-        name,
-        value,
-        label: String(group?.displayName || group?.name || '').replace(/ Per Game$/i, ''),
-      });
+      own.push({ teamAbbr: abbr, name, value, label });
     });
+    // Each side keeps its own points, rebounds and assists. Cutting the list
+    // once across both competitors filled it from the first team alone, so an
+    // away team's top scorer never reached the board.
+    out.push(...own.slice(0, 3));
   });
-  return out.slice(0, 4);
+  return out;
 }
 
 export function normalizeScoreboard(payload: any): GameCard[] {

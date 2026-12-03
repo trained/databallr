@@ -14,7 +14,8 @@ import {
 } from '../recovered-src/src/espn/odds';
 import { GameCard, PlayerLine } from '../recovered-src/src/espn/types';
 import { elapsedUpdated, liveStatus } from '../recovered-src/src/espn/client';
-import { normalizePlays } from '../recovered-src/src/espn/analysis';
+import { normalizePlays, topScorers } from '../recovered-src/src/espn/analysis';
+import { normalizeScoreboard } from '../recovered-src/src/espn/normalize';
 import { sortPlayers, statValue } from '../recovered-src/src/espn/boxSort';
 import { pinFavoriteGames } from '../recovered-src/src/espn/favorites';
 
@@ -111,6 +112,55 @@ test('odds: a book label names exactly one team', () => {
   assert.equal(matchTeam('Memphis', mem), 'away');
   assert.equal(matchTeam('76ers', mem), 'home');
   assert.equal(matchTeam('', mem), null);
+});
+
+test('leaders keep both teams, so the away scorer reaches TOP SCORERS', () => {
+  const group = (name: string, label: string, value: string) => ({
+    displayName: label,
+    leaders: [{ athlete: { shortName: name }, displayValue: value }],
+  });
+  const side = (abbr: string, score: string, homeAway: string, groups: any[]) => ({
+    homeAway,
+    team: { id: abbr, abbreviation: abbr, displayName: abbr, shortDisplayName: abbr, name: abbr },
+    score,
+    leaders: groups,
+  });
+  const payload = {
+    events: [
+      {
+        id: '401',
+        date: '2026-12-02T00:00:00Z',
+        competitions: [
+          {
+            status: { period: 4, displayClock: '0.0', type: { state: 'post', shortDetail: 'Final', detail: 'Final' } },
+            competitors: [
+              // ESPN lists the home side first here, which used to fill the list on its own.
+              side('NO', '123', 'home', [
+                group('B. McGowens', 'Points', '22'),
+                group('D. Queen', 'Rebounds', '10'),
+                group('J. Fears', 'Assists', '10'),
+                group('J. Fears', 'Rating', '20 PTS, 7 REB, 10 AST'),
+              ]),
+              side('LAL', '129', 'away', [
+                group('L. Doncic', 'Points', '45'),
+                group('L. Doncic', 'Rebounds', '12'),
+                group('L. Doncic', 'Assists', '11'),
+                group('L. Doncic', 'Rating', '45 PTS, 12 REB, 11 AST'),
+              ]),
+            ],
+          },
+        ],
+      },
+    ],
+  };
+  const [card] = normalizeScoreboard(payload);
+  assert.deepEqual(
+    card.leaders.map((leader) => `${leader.teamAbbr} ${leader.name} ${leader.label}`),
+    ['NO B. McGowens Points', 'NO D. Queen Rebounds', 'NO J. Fears Assists', 'LAL L. Doncic Points', 'LAL L. Doncic Rebounds', 'LAL L. Doncic Assists'],
+  );
+  const [best] = topScorers([card], 5);
+  assert.equal(best.name, 'L. Doncic');
+  assert.equal(best.points, '45');
 });
 
 test('updated label reads as time, not decimals', () => {

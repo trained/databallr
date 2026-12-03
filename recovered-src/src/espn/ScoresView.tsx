@@ -14,6 +14,13 @@ const LEADER_LABELS: Record<string, string> = {
   Blocks: 'BLK',
 };
 
+// One scoring line per side: the leaders are listed team by team, so a plain
+// cut showed two stat lines for the same team and none for the other.
+function stripLeaders(leaders: GameCard['leaders']): GameCard['leaders'] {
+  const points = leaders.filter((leader) => /^points$/i.test(leader.label));
+  return (points.length ? points : leaders).slice(0, 2);
+}
+
 function statusText(game: GameCard): string {
   if (game.state === 'in') {
     return liveStatus(game.period, game.clock || game.detail);
@@ -116,9 +123,9 @@ function GameRow({
           <ChevronRight className="e-chev" size={16} />
         </div>
       )}
-      {game.state !== 'pre' && game.leaders.length > 0 && (
+      {game.state !== 'pre' && stripLeaders(game.leaders).length > 0 && (
         <div className="e-leaders">
-          {game.leaders.slice(0, 2).map((leader, index) => (
+          {stripLeaders(game.leaders).map((leader, index) => (
             <span key={`${leader.name}-${index}`} className="e-leader">
               <b>{leader.teamAbbr}</b> {leader.name} {leader.value}{' '}
               <span className="e-leader-label">{LEADER_LABELS[leader.label] || leader.label}</span>
