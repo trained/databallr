@@ -21,6 +21,7 @@ import {
   playsInPeriod,
   topScorers,
 } from '../recovered-src/src/espn/analysis';
+import { normalizeRuns } from '../recovered-src/src/espn/factors';
 import { boxColumns, normalizeScoreboard } from '../recovered-src/src/espn/normalize';
 import {
   buildLineups,
@@ -837,6 +838,55 @@ test('lineups: smaller groups come off the same stints, and a column sorts them'
   assert.ok(byNet.slice(rated.length).every((unit) => lineupRatings(unit).net === null));
   // No sort means minutes, the default the tab opens with.
   assert.equal(sortLineups(five, null)[0].seconds, 360);
+});
+
+test('runs: a scoring run knows its trips, its stops and its five', () => {
+  const athlete = (id: string) => ({ starter: true, athlete: { id, shortName: `A${id}` } });
+  const roster = (ids: string[]) => ({ statistics: [{ athletes: ids.map(athlete) }] });
+  const shot = (id: string, clock: string, points: number, team: string, away: number, home: number) => ({
+    id,
+    period: { number: 1 },
+    clock: { displayValue: clock },
+    type: { text: points > 0 ? 'Made Shot' : 'Missed Shot' },
+    shootingPlay: true,
+    pointsAttempted: 2,
+    scoringPlay: points > 0,
+    scoreValue: points,
+    team: { id: team },
+    awayScore: away,
+    homeScore: home,
+  });
+  const payload = {
+    boxscore: {
+      teams: [
+        { homeAway: 'away', team: { id: '1', abbreviation: 'AAA', color: '1d428a' } },
+        { homeAway: 'home', team: { id: '2', abbreviation: 'BBB', color: 'c8102e' } },
+      ],
+      players: [
+        { team: { id: '1', abbreviation: 'AAA' }, ...roster(['11', '12', '13', '14', '15']) },
+        { team: { id: '2', abbreviation: 'BBB' }, ...roster(['21', '22', '23', '24', '25']) },
+      ],
+    },
+    plays: [
+      { id: '0', period: { number: 1 }, clock: { displayValue: '12:00' }, awayScore: 0, homeScore: 0 },
+      shot('1', '11:00', 2, '1', 2, 0),
+      shot('2', '10:45', 0, '2', 2, 0),
+      shot('3', '10:30', 2, '1', 4, 0),
+      shot('4', '10:15', 0, '2', 4, 0),
+      shot('5', '10:00', 3, '1', 7, 0),
+      shot('6', '9:00', 2, '2', 7, 2),
+    ],
+  };
+
+  const pulse = normalizeRuns(payload);
+  const run = pulse.biggest!;
+  assert.equal(run.points, 7);
+  // 11:00 to 10:00 is one minute of game clock in the same quarter.
+  assert.equal(run.seconds, 60);
+  assert.equal(run.possessions, 3);
+  // Two opponent misses inside the run are two stops.
+  assert.equal(run.stops, 2);
+  assert.deepEqual(run.lineup, ['A11', 'A12', 'A13', 'A14', 'A15']);
 });
 
 test('momentum: a win-prob point carries the play that moved it', () => {

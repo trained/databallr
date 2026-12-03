@@ -1,4 +1,5 @@
 import { parseNum, safeHex } from './client';
+import { buildStints, fiveDuring, gameSecond, possessionDelta } from './lineupModel';
 import { GamePulse, ScoringRun, SeasonFactors, TeamFactors } from './types';
 
 const asArray = (value: any): any[] => (Array.isArray(value) ? value : []);
@@ -189,6 +190,12 @@ export function normalizeSeasonFactors(
 
 const MIN_RUN = 5;
 
+interface RunWindow extends ScoringRun {
+  /** Game seconds of the run's first and last bucket. */
+  from: number;
+  to: number;
+}
+
 /**
  * Scoring runs from the play feed. ESPN leaves `play.team` empty on scoring
  * plays, so the run's team is read from the score delta instead.
@@ -207,23 +214,29 @@ export function normalizeRuns(payload: any): GamePulse {
     };
   };
 
-  const closed: ScoringRun[] = [];
+  // A run is tracked with its game seconds, so its trips, stops and the five on
+  // the floor can be read back out of the same log afterwards.
+  const closed: RunWindow[] = [];
   let side: 'away' | 'home' | null = null;
   let points = 0;
   let startClock = '';
   let startPeriod = 1;
+  let startFrom = 0;
+  let startTo = 0;
   let lastClock = '';
   let lastPeriod = 1;
   let prevAway = 0;
   let prevHome = 0;
 
-  const snapshot = (): ScoringRun => ({
+  const snapshot = (): RunWindow => ({
     ...sideInfo(side || 'home'),
     points,
     startClock,
     startPeriod,
     endClock: lastClock,
     endPeriod: lastPeriod,
+    from: startFrom,
+    to: startTo,
   });
 
   plays.forEach((play: any) => {
@@ -239,14 +252,17 @@ export function normalizeRuns(payload: any): GamePulse {
     const clock = String(play?.clock?.displayValue || '');
     const period = Number(play?.period?.number || 1);
 
+    const second = gameSecond(period, clock);
     if (nextSide !== side) {
       if (side && points >= MIN_RUN) closed.push(snapshot());
       side = nextSide;
       points = 0;
       startClock = clock;
       startPeriod = period;
+      startFrom = second;
     }
     points += deltaAway > 0 ? deltaAway : deltaHome;
+    startTo = second;
     lastClock = clock;
     lastPeriod = period;
   });
@@ -254,9 +270,45 @@ export function normalizeRuns(payload: any): GamePulse {
   const pending = side && points > 0 ? snapshot() : null;
   const all = pending ? [...closed, pending] : [...closed];
   const ranked = all.slice().sort((a, b) => b.points - a.points);
+
+  // How a run was built: trips it took, trips it stopped, who was on the floor.
+  const stints = buildStints(payload);
+  const names = new Map(stints.map((team) => [team.teamId, team.names]));
+  const enrich = (run: RunWindow): ScoringRun => {
+    const from = Math.min(run.from, run.to);
+    const to = Math.max(run.from, run.to);
+    let possessions = 0;
+    let tripsAgainst = 0;
+    let scoredAgainst = 0;
+    plays.forEach((play: any) => {
+      const second = gameSecond(play?.period?.number, play?.clock?.displayValue);
+      if (second < from || second > to) return;
+      const teamId = String(play?.team?.id || '');
+      if (!teamId) return;
+      const trip = possessionDelta(play);
+      if (trip <= 0) return;
+      if (teamId === run.teamId) {
+        possessions += trip;
+        return;
+      }
+      tripsAgainst += trip;
+      if (Boolean(play?.scoringPlay)) scoredAgainst += trip;
+    });
+    const five = fiveDuring(stints, run.teamId, from, to);
+    const lookup = names.get(run.teamId) || {};
+    const { from: _from, to: _to, ...rest } = run;
+    return {
+      ...rest,
+      seconds: Math.max(0, to - from),
+      possessions: Number(possessions.toFixed(1)),
+      stops: Math.max(0, Math.round(tripsAgainst - scoredAgainst)),
+      lineup: five ? five.map((id) => lookup[id] || '') : [],
+    };
+  };
+
   return {
-    current: pending && pending.points >= 4 ? pending : null,
-    biggest: ranked[0] && ranked[0].points >= MIN_RUN ? ranked[0] : null,
-    runs: ranked.slice(0, 3),
+    current: pending && pending.points >= 4 ? enrich(pending) : null,
+    biggest: ranked[0] && ranked[0].points >= MIN_RUN ? enrich(ranked[0]) : null,
+    runs: ranked.slice(0, 3).map(enrich),
   };
 }

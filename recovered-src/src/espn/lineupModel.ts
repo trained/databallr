@@ -25,6 +25,27 @@ export interface LineupUnit {
   stints: number;
 }
 
+/** One uninterrupted stretch with the same five on the floor. */
+export interface LineupStint {
+  players: string[];
+  startSecond: number;
+  endSecond: number;
+  seconds: number;
+  pointsFor: number;
+  pointsAgainst: number;
+  possessionsFor: number;
+  possessionsAgainst: number;
+}
+
+export interface TeamStints {
+  teamId: string;
+  abbr: string;
+  names: Record<string, string>;
+  /** The five on the floor at the end of the log. */
+  current: string[];
+  stints: LineupStint[];
+}
+
 export interface LineupRatings {
   off: number | null;
   def: number | null;
@@ -113,6 +134,22 @@ export function gameSecond(period: number, clock: string): number {
   return bounds.from + Math.max(0, PERIOD_SECONDS(Math.max(1, Math.min(Number(period) || 1, 9))) - left);
 }
 
+/**
+ * How many trips a play ends, the way a box score counts them: a shot attempt or
+ * a turnover ends one, a free throw is 0.44 of one, and a player offensive
+ * rebound un-ends one. Team rebounds are dead balls and never start a shot, so
+ * they are not counted — matching ESPN's own OREB total.
+ */
+export function possessionDelta(play: any): number {
+  const typeText = String(play?.type?.text || '');
+  if (/offensive rebound/i.test(typeText) && !/team rebound/i.test(String(play?.text || ''))) return -1;
+  if (/free throw/i.test(typeText)) return 0.44;
+  const attempt = Number(play?.pointsAttempted) || 0;
+  if (/turnover/i.test(typeText)) return 1;
+  if (Boolean(play?.shootingPlay) && attempt >= 1 && attempt <= 3) return 1;
+  return 0;
+}
+
 const cleanName = (value: string) => String(value || '').replace(/\s*\([^)]*\)\s*$/, '').trim().toLowerCase();
 
 /** "Quentin Grimes enters the game for Matisse Thybulle" → who came on, who left. */
@@ -148,37 +185,28 @@ function combinations(players: string[], size: number): string[][] {
   return out;
 }
 
-interface Stint {
-  players: string[];
-  seconds: number;
-  pointsFor: number;
-  pointsAgainst: number;
-  possessionsFor: number;
-  possessionsAgainst: number;
-}
-
 interface TeamState {
   teamId: string;
   abbr: string;
   onCourt: string[];
-  live: Stint & { startSecond: number };
-  stints: Stint[];
+  startSecond: number;
+  live: LineupStint;
+  stints: LineupStint[];
 }
 
 function closeStint(state: TeamState, second: number, clip: (value: number) => number) {
-  const { live } = state;
-  const seconds = Math.max(0, clip(second) - clip(live.startSecond));
+  const live = state.live;
   state.stints.push({
+    ...live,
+    endSecond: second,
+    seconds: Math.max(0, clip(second) - clip(live.startSecond)),
     players: live.players,
-    seconds,
-    pointsFor: live.pointsFor,
-    pointsAgainst: live.pointsAgainst,
-    possessionsFor: live.possessionsFor,
-    possessionsAgainst: live.possessionsAgainst,
   });
+  state.startSecond = second;
   state.live = {
     players: [...state.onCourt],
     startSecond: second,
+    endSecond: second,
     seconds: 0,
     pointsFor: 0,
     pointsAgainst: 0,
@@ -187,7 +215,154 @@ function closeStint(state: TeamState, second: number, clip: (value: number) => n
   };
 }
 
-function aggregate(stints: Stint[], size: number): LineupUnit[] {
+/**
+ * The walk: starters from the box score, every substitution closes a stint. This
+ * is the shared truth under the lineup tables and the run attribution.
+ */
+export function buildStints(payload: any, period?: number): TeamStints[] {
+  const box: any[] = asArray(payload?.boxscore?.players);
+  const plays: any[] = asArray(payload?.plays);
+  if (box.length < 2 || plays.length < 2) return [];
+
+  // A window counts only what happened inside it: stints are clipped to the
+  // period's edges, and plays are filtered by their own period so a buzzer
+  // bucket at 0:00 belongs to the quarter it ended, not the next one.
+  const window = period ? periodBounds(period) : null;
+  const clip = (second: number) => (window ? Math.max(window.from, Math.min(second, window.to)) : second);
+  const inWindow = (play: any) => !window || Number(play?.period?.number) === Number(period);
+
+  const namesById: Record<string, string> = {};
+  const idByName = new Map<string, string>();
+  const states = new Map<string, TeamState>();
+
+  box.forEach((entry: any) => {
+    const teamId = String(entry?.team?.id || '');
+    if (!teamId) return;
+    const athletes: any[] = asArray(asArray(entry?.statistics)[0]?.athletes).filter(
+      (row: any) => row?.athlete?.id && !row?.didNotPlay,
+    );
+    athletes.forEach((row: any) => {
+      const id = String(row.athlete.id);
+      const short = String(row.athlete.shortName || row.athlete.displayName || '');
+      const full = String(row.athlete.displayName || row.athlete.shortName || '');
+      namesById[id] = short;
+      if (short) idByName.set(cleanName(short), id);
+      if (full) idByName.set(cleanName(full), id);
+    });
+    const starterIds = athletes.filter((row: any) => row?.starter).map((row: any) => String(row.athlete.id));
+    const rest = athletes.map((row: any) => String(row.athlete.id)).filter((id) => !starterIds.includes(id));
+    const onCourt = [...starterIds, ...rest].slice(0, 5);
+    if (onCourt.length < 5) return;
+    states.set(teamId, {
+      teamId,
+      abbr: String(entry?.team?.abbreviation || '').toUpperCase(),
+      onCourt,
+      startSecond: 0,
+      stints: [],
+      live: {
+        players: onCourt,
+        startSecond: 0,
+        endSecond: 0,
+        seconds: 0,
+        pointsFor: 0,
+        pointsAgainst: 0,
+        possessionsFor: 0,
+        possessionsAgainst: 0,
+      },
+    });
+  });
+
+  if (states.size < 2) return [];
+
+  let lastSecond = 0;
+
+  plays.forEach((play: any) => {
+    const second = gameSecond(play?.period?.number, play?.clock?.displayValue);
+    lastSecond = Math.max(lastSecond, second);
+
+    if (Boolean(play?.scoringPlay) && Number(play?.scoreValue) > 0 && inWindow(play)) {
+      const points = Number(play.scoreValue);
+      const scorerId = String(play?.team?.id || '');
+      states.forEach((state) => {
+        if (state.teamId === scorerId) state.live.pointsFor += points;
+        else state.live.pointsAgainst += points;
+      });
+    }
+
+    const trip = possessionDelta(play);
+    if (trip !== 0 && inWindow(play)) {
+      const offenceId = String(play?.team?.id || '');
+      states.forEach((state) => {
+        if (state.teamId === offenceId) state.live.possessionsFor += trip;
+        else state.live.possessionsAgainst += trip;
+      });
+    }
+
+    const isSub = /substitut/i.test(String(play?.type?.text || '')) || /enters the game for/i.test(String(play?.text || ''));
+    if (!isSub) return;
+    const state = states.get(String(play?.team?.id || ''));
+    if (!state) return;
+    const pair = subPair(play, idByName);
+    if (!pair) return;
+    // A sub that names someone already on the floor, or takes off someone who is
+    // not out there, means the log drifted: leave the five alone rather than
+    // inventing a four-man lineup.
+    if (state.onCourt.includes(pair.inId) || !state.onCourt.includes(pair.outId)) return;
+
+    closeStint(state, second, clip);
+    state.onCourt = state.onCourt.map((id) => (id === pair.outId ? pair.inId : id));
+    state.live = {
+      players: [...state.onCourt],
+      startSecond: second,
+      endSecond: second,
+      seconds: 0,
+      pointsFor: 0,
+      pointsAgainst: 0,
+      possessionsFor: 0,
+      possessionsAgainst: 0,
+    };
+  });
+
+  return [...states.values()].map((state) => {
+    closeStint(state, lastSecond, clip);
+    return {
+      teamId: state.teamId,
+      abbr: state.abbr,
+      names: { ...namesById },
+      current: [...state.onCourt],
+      stints: state.stints,
+    };
+  });
+}
+
+/**
+ * The five that spent the most time on the floor between two game seconds. Used
+ * to attribute a scoring run to the group that built it.
+ */
+export function fiveDuring(
+  teams: TeamStints[],
+  teamId: string,
+  from: number,
+  to: number,
+): string[] | null {
+  const team = teams.find((entry) => entry.teamId === teamId);
+  if (!team || team.stints.length === 0) return null;
+  let best: LineupStint | null = null;
+  let bestOverlap = 0;
+  team.stints.forEach((stint) => {
+    const overlap = Math.min(stint.endSecond, to) - Math.max(stint.startSecond, from);
+    if (overlap > bestOverlap) {
+      bestOverlap = overlap;
+      best = stint;
+    }
+  });
+  if (best) return best.players;
+  // Runs that start and end on the same possession have no overlap to measure.
+  const atEnd = team.stints.filter((stint) => stint.startSecond <= to).pop();
+  return atEnd ? atEnd.players : null;
+}
+
+function aggregate(stints: LineupStint[], size: number): LineupUnit[] {
   const map = new Map<string, LineupUnit>();
   stints.forEach((stint) => {
     combinations(stint.players, size).forEach((players) => {
@@ -218,130 +393,12 @@ function aggregate(stints: Stint[], size: number): LineupUnit[] {
 }
 
 export function buildLineups(payload: any, period?: number, size = 5): TeamLineups[] {
-  const box: any[] = asArray(payload?.boxscore?.players);
-  const plays: any[] = asArray(payload?.plays);
-  if (box.length < 2 || plays.length < 2) return [];
-
-  // A window counts only what happened inside it: stints are clipped to the
-  // period's edges, and plays are filtered by their own period so a buzzer
-  // bucket at 0:00 belongs to the quarter it ended, not the next one.
-  const window = period ? periodBounds(period) : null;
-  const clip = (second: number) => (window ? Math.max(window.from, Math.min(second, window.to)) : second);
-  const inWindow = (play: any) => !window || Number(play?.period?.number) === Number(period);
-
   const unitSize = Math.max(2, Math.min(5, Math.round(size) || 5));
-  const namesById: Record<string, string> = {};
-  const idByName = new Map<string, string>();
-  const states = new Map<string, TeamState>();
-
-  box.forEach((entry: any) => {
-    const teamId = String(entry?.team?.id || '');
-    if (!teamId) return;
-    const athletes: any[] = asArray(asArray(entry?.statistics)[0]?.athletes).filter(
-      (row: any) => row?.athlete?.id && !row?.didNotPlay,
-    );
-    athletes.forEach((row: any) => {
-      const id = String(row.athlete.id);
-      const short = String(row.athlete.shortName || row.athlete.displayName || '');
-      const full = String(row.athlete.displayName || row.athlete.shortName || '');
-      namesById[id] = short;
-      if (short) idByName.set(cleanName(short), id);
-      if (full) idByName.set(cleanName(full), id);
-    });
-    const starterIds = athletes.filter((row: any) => row?.starter).map((row: any) => String(row.athlete.id));
-    const rest = athletes.map((row: any) => String(row.athlete.id)).filter((id) => !starterIds.includes(id));
-    const onCourt = [...starterIds, ...rest].slice(0, 5);
-    if (onCourt.length < 5) return;
-    states.set(teamId, {
-      teamId,
-      abbr: String(entry?.team?.abbreviation || '').toUpperCase(),
-      onCourt,
-      stints: [],
-      live: {
-        players: onCourt,
-        startSecond: 0,
-        seconds: 0,
-        pointsFor: 0,
-        pointsAgainst: 0,
-        possessionsFor: 0,
-        possessionsAgainst: 0,
-      },
-    });
-  });
-
-  if (states.size < 2) return [];
-
-  let lastSecond = 0;
-
-  plays.forEach((play: any) => {
-    const second = gameSecond(play?.period?.number, play?.clock?.displayValue);
-    lastSecond = Math.max(lastSecond, second);
-
-    const scoring = Boolean(play?.scoringPlay) && Number(play?.scoreValue) > 0 && inWindow(play);
-    if (scoring) {
-      const points = Number(play.scoreValue);
-      const scorerId = String(play?.team?.id || '');
-      states.forEach((state) => {
-        if (state.teamId === scorerId) state.live.pointsFor += points;
-        else state.live.pointsAgainst += points;
-      });
-    }
-
-    // Possessions are estimated the way a box score does it: a shot attempt or a
-    // turnover ends a trip, a free throw counts 0.44, and a player offensive
-    // rebound un-ends it. Without that last term a putback counted as two trips
-    // and every team ran 10–18% hot against ESPN's own totals. Team rebounds are
-    // left alone: they are dead balls and ESPN's OREB total excludes them.
-    const typeText = String(play?.type?.text || '');
-    const attempt = Number(play?.pointsAttempted) || 0;
-    const offensiveRebound =
-      /offensive rebound/i.test(typeText) && !/team rebound/i.test(String(play?.text || ''));
-    const possession = /free throw/i.test(typeText)
-      ? 0.44
-      : /turnover/i.test(typeText) || (Boolean(play?.shootingPlay) && attempt >= 1 && attempt <= 3)
-        ? 1
-        : 0;
-    const trip = offensiveRebound ? -1 : possession;
-    if (trip !== 0 && inWindow(play)) {
-      const offenceId = String(play?.team?.id || '');
-      states.forEach((state) => {
-        if (state.teamId === offenceId) state.live.possessionsFor += trip;
-        else state.live.possessionsAgainst += trip;
-      });
-    }
-
-    const isSub = /substitut/i.test(String(play?.type?.text || '')) || /enters the game for/i.test(String(play?.text || ''));
-    if (!isSub) return;
-    const state = states.get(String(play?.team?.id || ''));
-    if (!state) return;
-    const pair = subPair(play, idByName);
-    if (!pair) return;
-    // A sub that names someone already on the floor, or takes off someone who is
-    // not out there, means the log drifted: leave the five alone rather than
-    // inventing a four-man lineup.
-    if (state.onCourt.includes(pair.inId) || !state.onCourt.includes(pair.outId)) return;
-
-    closeStint(state, second, clip);
-    state.onCourt = state.onCourt.map((id) => (id === pair.outId ? pair.inId : id));
-    state.live = {
-      players: [...state.onCourt],
-      startSecond: second,
-      seconds: 0,
-      pointsFor: 0,
-      pointsAgainst: 0,
-      possessionsFor: 0,
-      possessionsAgainst: 0,
-    };
-  });
-
-  return [...states.values()].map((state) => {
-    closeStint(state, lastSecond, clip);
-    return {
-      teamId: state.teamId,
-      abbr: state.abbr,
-      units: aggregate(state.stints, unitSize),
-      current: [...state.onCourt],
-      names: { ...namesById },
-    };
-  });
+  return buildStints(payload, period).map((team) => ({
+    teamId: team.teamId,
+    abbr: team.abbr,
+    units: aggregate(team.stints, unitSize),
+    current: team.current,
+    names: team.names,
+  }));
 }

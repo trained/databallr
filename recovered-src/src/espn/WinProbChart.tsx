@@ -31,6 +31,23 @@ export function WinProbChart({
     .map(({ index }) => x(index));
   const current = points[last].homePct;
 
+  // The biggest single swing of the night is what the card reads out when no one
+  // is hovering, so the strip is information rather than empty space.
+  let peak = last;
+  let peakSwing = 0;
+  for (let index = 1; index <= last; index += 1) {
+    const delta = Math.abs(points[index].homePct - points[index - 1].homePct);
+    if (delta > peakSwing) {
+      peakSwing = delta;
+      peak = index;
+    }
+  }
+
+  const shown = hover ?? peak;
+  const point = points[shown];
+  const previous = shown > 0 ? points[shown - 1] : null;
+  const swing = previous ? point.homePct - previous.homePct : null;
+
   /** The nearest play to the pointer, which is what the chart is drawn from. */
   const trace = (event: React.PointerEvent<HTMLDivElement>) => {
     const rect = event.currentTarget.getBoundingClientRect();
@@ -44,13 +61,6 @@ export function WinProbChart({
       const next = (currentIndex ?? last) + delta;
       return Math.max(0, Math.min(last, next));
     });
-
-  const point = hover === null ? null : points[hover];
-  const previous = hover !== null && hover > 0 ? points[hover - 1] : null;
-  const swing = point && previous ? point.homePct - previous.homePct : null;
-  // The tip sits on the opposite half from the pointer, so it never covers the
-  // moment it is describing.
-  const edge = hover === null ? '' : hover / last < 0.5 ? ' is-right' : ' is-left';
 
   return (
     <div className="e-wp">
@@ -111,33 +121,32 @@ export function WinProbChart({
             <circle cx={W - 1.5} cy={y(current)} r="2.2" fill="#fff" />
           )}
         </svg>
-        {point && (
-          <div className={`e-wp-tip${edge}`} role="status">
-            <div className="e-wp-tip-head">
-              <span>
-                {periodLabel(point.period)} {point.clock}
-              </span>
-              <b>
-                {away.abbr} {point.awayScore}–{point.homeScore} {home.abbr}
-              </b>
-            </div>
-            <div className="e-wp-tip-line">
-              <span className="e-wp-tip-pct" style={{ color: readableTeamColor(home.color) }}>
-                {home.abbr} {Math.round(point.homePct)}%
-              </span>
-              <span className="e-wp-tip-pct" style={{ color: readableTeamColor(away.color) }}>
-                {away.abbr} {Math.round(100 - point.homePct)}%
-              </span>
-              {swing !== null && Math.abs(swing) >= 0.1 && (
-                <em className={swing > 0 ? 'is-pos' : 'is-neg'}>
-                  {swing > 0 ? '+' : '−'}
-                  {Math.abs(swing).toFixed(1)}
-                </em>
-              )}
-            </div>
-            {point.text && <p className="e-wp-tip-play">{point.text}</p>}
-          </div>
-        )}
+      </div>
+      <div className="e-wp-read">
+        <div className="e-wp-read-head">
+          <span>
+            {hover === null ? 'PEAK SWING · ' : ''}
+            {periodLabel(point.period)} {point.clock}
+          </span>
+          <b>
+            {away.abbr} {point.awayScore}–{point.homeScore} {home.abbr}
+          </b>
+        </div>
+        <div className="e-wp-read-line">
+          <span className="e-wp-read-pct" style={{ color: readableTeamColor(home.color) }}>
+            {home.abbr} {Math.round(point.homePct)}%
+          </span>
+          <span className="e-wp-read-pct" style={{ color: readableTeamColor(away.color) }}>
+            {away.abbr} {Math.round(100 - point.homePct)}%
+          </span>
+          {swing !== null && Math.abs(swing) >= 0.1 && (
+            <em className={swing > 0 ? 'is-pos' : 'is-neg'}>
+              {swing > 0 ? '+' : '−'}
+              {Math.abs(swing).toFixed(1)}
+            </em>
+          )}
+        </div>
+        {point.text && <p className="e-wp-read-play">{point.text}</p>}
       </div>
     </div>
   );

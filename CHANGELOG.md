@@ -3,6 +3,20 @@
 All notable changes to ESPN Sideline are documented here. Releases follow
 [Semantic Versioning](https://semver.org/).
 
+## [2.29.0] - 2026-12-03
+
+### Added
+
+- GamePulse explains a run instead of only sizing it: how long it took, the trips it used, points per possession, the opponent trips it stopped, and the five that were on the floor while it happened. The attribution runs off the same stint walk as the lineups tab, so a run and a lineup can never disagree.
+
+### Changed
+
+- The momentum readout moved into the flow under the chart, so it no longer covers biggest lead, lead changes and time ahead. With nothing hovered it reads out the biggest swing of the night instead of leaving dead space, and hovering never shifts the card.
+
+### Fixed
+
+- A finished game's GamePulse stops rendering an empty latest-run column beside the biggest run; the biggest run takes the full width.
+
 ## [2.28.0] - 2026-12-03
 
 ### Added

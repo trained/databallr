@@ -287,6 +287,14 @@ export interface ScoringRun {
   startPeriod: number;
   endClock: string;
   endPeriod: number;
+  /** Game seconds from the run's first bucket to its last. */
+  seconds?: number;
+  /** Trips the run's team used to score those points. */
+  possessions?: number;
+  /** Opponent trips during the run that produced nothing. */
+  stops?: number;
+  /** Short names of the five on the floor for most of the run. */
+  lineup?: string[];
 }
 
 export interface SeasonFactors {

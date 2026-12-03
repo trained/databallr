@@ -2881,78 +2881,66 @@ a:focus-visible {
   stroke-dasharray: 2 2;
 }
 
-.e-wp-tip {
-  position: absolute;
-  top: calc(100% + 6px);
-  z-index: 3;
-  max-width: 190px;
-  padding: 7px 8px;
-  border: 1px solid var(--e-line);
-  border-radius: 6px;
-  background: rgba(9, 13, 19, 0.97);
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.5);
-  pointer-events: none;
+/* The readout sits in the flow under the chart: it never covers the facts below,
+   and when nothing is hovered it reads out the biggest swing of the night. */
+.e-wp-read {
+  min-height: 52px;
+  padding-top: 7px;
+  border-top: 1px solid var(--e-line-soft);
 }
 
-.e-wp-tip.is-right {
-  right: 0;
-}
-
-.e-wp-tip.is-left {
-  left: 0;
-}
-
-.e-wp-tip-head {
+.e-wp-read-head {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
   gap: 8px;
   font-family: var(--e-mono);
   font-size: 8px;
+  letter-spacing: 0.3px;
   color: var(--e-dim);
 }
 
-.e-wp-tip-head b {
+.e-wp-read-head b {
   font-weight: 600;
   color: var(--e-text);
   white-space: nowrap;
 }
 
-.e-wp-tip-line {
+.e-wp-read-line {
   display: flex;
   align-items: baseline;
-  gap: 8px;
-  margin-top: 4px;
+  gap: 10px;
+  margin-top: 3px;
   font-family: var(--e-mono);
   font-size: 9.5px;
 }
 
-.e-wp-tip-pct {
+.e-wp-read-pct {
   font-weight: 600;
   white-space: nowrap;
 }
 
-.e-wp-tip-line em {
+.e-wp-read-line em {
   margin-left: auto;
   font-style: normal;
   font-size: 9px;
   font-weight: 700;
 }
 
-.e-wp-tip-line em.is-pos {
+.e-wp-read-line em.is-pos {
   color: #4bd18b;
 }
 
-.e-wp-tip-line em.is-neg {
+.e-wp-read-line em.is-neg {
   color: #ff6b6b;
 }
 
-.e-wp-tip-play {
+.e-wp-read-play {
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   overflow: hidden;
-  margin: 5px 0 0;
+  margin: 3px 0 0;
   font-size: 8.5px;
   line-height: 1.35;
   color: #98a5b8;
@@ -4764,6 +4752,12 @@ a:focus-visible {
   gap: 12px;
 }
 
+/* A finished game has no live run, so the biggest run takes the whole row
+   instead of leaving half the card blank. */
+.e-pulse-top.is-solo {
+  grid-template-columns: 1fr;
+}
+
 .e-pulse-stat {
   display: flex;
   flex-direction: column;
@@ -4823,9 +4817,53 @@ a:focus-visible {
   color: var(--e-text);
 }
 
-.e-pulse-list span:last-child {
+.e-pulse-list li > span:nth-child(3) {
   text-align: right;
   color: var(--e-faint);
+}
+
+/* How the run was built: trips, efficiency and stops, then the five that did it. */
+.e-pulse-build {
+  grid-column: 1 / -1;
+  padding-left: 12px;
+  font-family: var(--e-mono);
+  font-size: 8.5px;
+  line-height: 1.4;
+  color: #8d9aad;
+}
+
+.e-pulse-five {
+  grid-column: 1 / -1;
+  padding-left: 12px;
+  font-size: 8.5px;
+  line-height: 1.4;
+  color: #7d8a9d;
+}
+
+.e-pulse-five i {
+  margin-right: 5px;
+  font-style: normal;
+  font-family: var(--e-mono);
+  font-size: 7.5px;
+  letter-spacing: 0.6px;
+  color: #59667a;
+}
+
+.e-pulse-stat .e-pulse-build {
+  padding-left: 0;
+  margin-top: 1px;
+}
+
+.e-pulse-stat .e-pulse-five {
+  padding-left: 0;
+}
+
+.e-pulse-stat .e-pulse-five b {
+  font-family: var(--e-font);
+  font-size: 8.5px;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: #a9b5c5;
 }
 
 .e-pulse-dot {
