@@ -10,6 +10,7 @@ import {
   isToday,
   elapsedShort,
   elapsedUpdated,
+  shortDate,
   ymd,
 } from './client';
 import { normalizeScoreboard } from './normalize';
@@ -309,7 +310,13 @@ export default function EspnApp() {
           <div className="e-tabbar-right">
             {tab !== 'standings' && (
               <span className="e-tabbar-meta">
-                <UpdatedClock at={updatedAt} />
+                {isToday(date) ? (
+                  <UpdatedClock at={updatedAt} />
+                ) : (
+                  // A finished night does not change, so the bar names the night
+                  // instead of counting seconds since the last fetch.
+                  <span title={`${dateHeading(date)} · selected night`}>{shortDate(date)}</span>
+                )}
               </span>
             )}
             <PanelMenu

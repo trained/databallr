@@ -4262,7 +4262,7 @@ a:focus-visible {
   display: inline-block;
 }
 
-.e-hero.is-final .e-hero-team-score.is-win {
+.e-hero.is-fresh .e-hero-team-score.is-win {
   animation: winGlow 1.5s ease-out 1;
   text-shadow: 0 0 18px rgba(255, 217, 102, 0.45);
 }
@@ -4311,6 +4311,41 @@ a:focus-visible {
     transform: translateY(160px) rotate(220deg);
     opacity: 0;
   }
+}
+
+/* ---------- play-by-play period filter ---------- */
+/* Only a finished game gets this row: its log is complete, so "latest" stops
+   meaning anything and a quarter jump is the useful control. */
+.e-play-filter {
+  display: flex;
+  gap: 4px;
+  padding: 0 8px 8px;
+}
+
+.e-play-filter button {
+  flex: 1 1 0;
+  min-width: 0;
+  background: #283240;
+  border: 1px solid var(--e-line);
+  border-radius: 6px;
+  padding: 6px 0;
+  color: var(--e-muted);
+  font-size: 8.5px;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.e-play-filter button:hover {
+  color: #d3dae5;
+  border-color: #3c4a5c;
+}
+
+.e-play-filter button.is-active {
+  background: #fff;
+  color: #171d27;
+  border-color: #fff;
 }
 
 /* ---------- six factors ---------- */
@@ -4650,7 +4685,7 @@ a:focus-visible {
 
   .e-clutch,
   .e-toast,
-  .e-hero.is-final .e-hero-team-score.is-win {
+  .e-hero.is-fresh .e-hero-team-score.is-win {
     animation: none !important;
   }
 }

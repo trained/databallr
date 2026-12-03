@@ -223,6 +223,11 @@ export function dateHeading(date: Date): string {
   return `${DAYS[date.getDay()]}, ${MONTHS[date.getMonth()]} ${date.getDate()}`;
 }
 
+/** "DEC 2" — as much of a date as the tab bar has room for. */
+export function shortDate(date: Date): string {
+  return `${MONTHS[date.getMonth()]} ${date.getDate()}`;
+}
+
 export function clockLabel(iso: string): string {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return '';
@@ -250,6 +255,15 @@ export function liveStatus(period: number, clock: string): string {
   if (period === 2) return 'HALF';
   if (period >= 5) return 'END OT';
   return `END ${label}`;
+}
+
+/**
+ * ESPN sends "Final/OT" when a game needed extra periods, so a finished game's
+ * chip keeps the overtimes instead of flattening every result to "FINAL".
+ */
+export function finalStatus(detail: string): string {
+  const overtime = String(detail || '').match(/(\d?OT)\b/i);
+  return overtime ? `FINAL/${overtime[1].toUpperCase()}` : 'FINAL';
 }
 
 export function parseNum(value: string | undefined | null): number | null {

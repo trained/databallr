@@ -160,7 +160,7 @@ function TonightBlock({ target }: { target: PlayerTarget }) {
                 {game.status || 'LIVE'}
               </>
             ) : (
-              <b>{game.state === 'post' ? 'FINAL' : 'TONIGHT'}</b>
+              <b>{game.state === 'post' ? game.status || 'FINAL' : 'TONIGHT'}</b>
             )}
           </span>
         )}
@@ -313,9 +313,9 @@ export function PlayerSheet({ target, onClose }: { target: PlayerTarget; onClose
                       <b>LIVE</b>
                     </>
                   ) : (
-                    <b>{target.game.state === 'post' ? 'FINAL' : 'TONIGHT'}</b>
+                    <b>{target.game.state === 'post' ? target.game.status || 'FINAL' : 'TONIGHT'}</b>
                   )}
-                  {target.game.status ? <span>{target.game.status}</span> : null}
+                  {target.game.state === 'in' && target.game.status ? <span>{target.game.status}</span> : null}
                   {target.game.opponent ? <span>vs {target.game.opponent}</span> : null}
                 </div>
               )}

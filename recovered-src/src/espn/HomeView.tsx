@@ -1,6 +1,17 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { ChevronRight } from 'lucide-react';
-import { ENDPOINTS, TTL, addDays, clockLabel, dateHeading, espnJson, liveStatus, withAlpha, ymd } from './client';
+import {
+  ENDPOINTS,
+  TTL,
+  addDays,
+  clockLabel,
+  dateHeading,
+  espnJson,
+  finalStatus,
+  liveStatus,
+  withAlpha,
+  ymd,
+} from './client';
 import { normalizeScoreboard, normalizeStandings } from './normalize';
 import { normalizePredictor, topScorers } from './analysis';
 import { BoardLine } from './odds';
@@ -12,7 +23,7 @@ import { HOME_SECTIONS, useSectionPrefs, visibleSections } from './prefs';
 
 function statusOf(game: GameCard): string {
   if (game.state === 'in') return liveStatus(game.period, game.clock || game.detail);
-  if (game.state === 'post') return 'FINAL';
+  if (game.state === 'post') return finalStatus(game.detail);
   return clockLabel(game.date);
 }
 

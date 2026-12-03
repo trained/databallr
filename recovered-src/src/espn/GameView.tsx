@@ -10,7 +10,7 @@ import {
   Table,
   Target,
 } from 'lucide-react';
-import { ENDPOINTS, TTL, espnJson, liveStatus, ordinal, withAlpha } from './client';
+import { ENDPOINTS, TTL, espnJson, finalStatus, liveStatus, ordinal, withAlpha } from './client';
 import { readableTeamColor } from './shotColor';
 import { boxColumns, normalizeBoxscore, normalizeCompare, normalizeScoreboard } from './normalize';
 import { BoxTeam, CompareRow, GameCard, PlayerTarget } from './types';
@@ -35,7 +35,15 @@ import {
   normalizeSeries,
   normalizeShots,
   normalizeWinProb,
+  playPeriods,
+  playsInPeriod,
 } from './analysis';
+
+/** A result older than this is history: its confetti has already fallen. */
+const CELEBRATION_WINDOW = 30 * 60_000;
+// Each game celebrates at most once per session, so leaving and coming back
+// to a final no longer replays the buzzer.
+const celebratedGames = new Set<string>();
 
 const GAME_TABS = [
   { id: 'game', label: 'GAME', Icon: Activity },
@@ -47,7 +55,7 @@ const GAME_TABS = [
 
 function heroStatus(card: GameCard): string {
   if (card.state === 'in') return liveStatus(card.period, card.clock || card.detail);
-  if (card.state === 'post') return 'FINAL';
+  if (card.state === 'post') return finalStatus(card.detail);
   return new Date(card.date).toLocaleString(undefined, {
     weekday: 'short',
     hour: 'numeric',
@@ -246,6 +254,7 @@ export function GameView({
       return null;
     });
   const [tab, setTab] = useState<GameTabId>('game');
+  const [playPeriod, setPlayPeriod] = useState<number | 'all'>('all');
   const dockRef = useRef<HTMLDivElement>(null);
   const appliedDefaultTab = useRef(false);
   const sections = useSectionPrefs();
@@ -320,6 +329,21 @@ export function GameView({
     return () => window.clearTimeout(timer);
   }, [scoreSig]);
 
+  // The celebration belongs to the buzzer, not to every later visit: confetti
+  // and the winner's glow fire once, for a result that just landed.
+  const [freshFinal, setFreshFinal] = useState(false);
+  const celebrated = useRef(false);
+  useEffect(() => {
+    if (celebrated.current || !card || card.state !== 'post' || !data) return;
+    celebrated.current = true;
+    if (celebratedGames.has(gameId)) return;
+    const last = Array.isArray(data?.plays) ? data.plays[data.plays.length - 1] : null;
+    const endedAt = Date.parse(String(last?.wallclock || ''));
+    if (!Number.isFinite(endedAt) || Date.now() - endedAt > CELEBRATION_WINDOW) return;
+    celebratedGames.add(gameId);
+    setFreshFinal(true);
+  }, [card?.state, data, gameId]);
+
   const bumpKey = (side: 'away' | 'home') => (bump && bump[side] ? `${side}-${bump.id}` : `${side}-rest`);
 
   const box = useMemo<BoxTeam[]>(() => (data ? normalizeBoxscore(data) : []), [data]);
@@ -327,7 +351,14 @@ export function GameView({
   const shots = useMemo(() => (data ? normalizeShots(data) : []), [data]);
   const winProb = useMemo(() => (data ? normalizeWinProb(data) : []), [data]);
   const momentum = useMemo(() => (data ? normalizeMomentum(data) : null), [data]);
-  const plays = useMemo(() => (data ? normalizePlays(data, 18) : []), [data]);
+  // A live game only needs the latest possessions; a finished one has the whole
+  // log already in memory, so previous games keep all of it.
+  const plays = useMemo(
+    () => (data ? normalizePlays(data, card?.state === 'post' ? 0 : 18) : []),
+    [data, card?.state],
+  );
+  const periods = useMemo(() => playPeriods(plays), [plays]);
+  const visiblePlays = useMemo(() => playsInPeriod(plays, playPeriod), [plays, playPeriod]);
   const injuries = useMemo(() => (data ? normalizeInjuries(data) : []), [data]);
   const series = useMemo(() => (data ? normalizeSeries(data) : null), [data]);
   const factors = useMemo(() => (data ? normalizeFactors(data) : []), [data]);
@@ -383,7 +414,7 @@ export function GameView({
   return (
     <div className="e-game-view">
       <section
-        className={`e-hero${card.state === 'post' ? ' is-final' : ''}${card.state === 'in' ? ' is-live' : ''}`}
+        className={`e-hero${card.state === 'post' ? ' is-final' : ''}${card.state === 'in' ? ' is-live' : ''}${freshFinal ? ' is-fresh' : ''}`}
         style={{
           backgroundImage: `linear-gradient(130deg, ${withAlpha(readableTeamColor(card.away.color), 0.85)} 0%, #0b0b0d 46%, ${withAlpha(
             readableTeamColor(card.home.color),
@@ -458,7 +489,7 @@ export function GameView({
         </div>
         {!isPre && <Linescore card={card} />}
         {broadcast && <div className="e-hero-meta"><span>{broadcast}</span></div>}
-        {card.state === 'post' && (
+        {card.state === 'post' && freshFinal && (
           <span className="e-confetti" aria-hidden="true">
             {Array.from({ length: 16 }).map((_, index) => (
               <i
@@ -577,7 +608,9 @@ export function GameView({
                   <SectionLabel>GAME TRACKING</SectionLabel>
                   <div className="e-card e-card-pad">
                     <p className="e-note">
-                      Tip-off. Win probability, shot locations and plays appear as the game moves.
+                      {card.state === 'post'
+                        ? "ESPN didn't publish win probability, shot locations or plays for this game."
+                        : 'Tip-off. Win probability, shot locations and plays appear as the game moves.'}
                     </p>
                   </div>
                 </section>
@@ -647,7 +680,11 @@ export function GameView({
               {sections.on('shots') && (
                 <section className="e-block">
                   <SectionLabel
-                    right={<span className="e-meta">{shots.length ? `${shots.length} FGA` : 'LIVE'}</span>}
+                    right={
+                      <span className="e-meta">
+                        {shots.length ? `${shots.length} FGA` : card.state === 'in' ? 'LIVE' : 'NOT POSTED'}
+                      </span>
+                    }
                   >
                     SHOT CHART
                   </SectionLabel>
@@ -655,7 +692,11 @@ export function GameView({
                     {shots.length > 0 ? (
                       <ShotChart shots={shots} away={card.away} home={card.home} box={box} />
                     ) : (
-                      <p className="e-note">Shot locations appear once the first shot goes up.</p>
+                      <p className="e-note">
+                        {card.state === 'in'
+                          ? 'Shot locations appear once the first shot goes up.'
+                          : "ESPN didn't publish shot locations for this game."}
+                      </p>
                     )}
                   </div>
                 </section>
@@ -731,7 +772,11 @@ export function GameView({
                               game: {
                                 state: card.state,
                                 status:
-                                  card.state === 'in' ? liveStatus(card.period, card.clock || card.detail) : '',
+                                  card.state === 'in'
+                                    ? liveStatus(card.period, card.clock || card.detail)
+                                    : card.state === 'post'
+                                      ? finalStatus(card.detail)
+                                      : '',
                                 opponent: player.teamId === card.home.id ? card.away.abbr : card.home.abbr,
                               },
                             })
@@ -761,16 +806,51 @@ export function GameView({
             (sections.on('plays') ? (
               plays.length > 0 ? (
                 <section className="e-block">
-                  <SectionLabel right={<span className="e-meta">LATEST</span>}>PLAY BY PLAY</SectionLabel>
+                  <SectionLabel
+                    right={
+                      <span className="e-meta">
+                        {card.state === 'post' ? `${visiblePlays.length} PLAYS` : 'LATEST'}
+                      </span>
+                    }
+                  >
+                    PLAY BY PLAY
+                  </SectionLabel>
+                  {card.state === 'post' && periods.length > 1 && (
+                    <div className="e-play-filter" role="group" aria-label="Filter plays by period">
+                      <button
+                        type="button"
+                        className={playPeriod === 'all' ? 'is-active' : ''}
+                        aria-pressed={playPeriod === 'all'}
+                        onClick={() => setPlayPeriod('all')}
+                      >
+                        ALL
+                      </button>
+                      {periods.map((period) => (
+                        <button
+                          key={period}
+                          type="button"
+                          className={playPeriod === period ? 'is-active' : ''}
+                          aria-pressed={playPeriod === period}
+                          onClick={() => setPlayPeriod(period)}
+                        >
+                          {ordinal(period)}
+                        </button>
+                      ))}
+                    </div>
+                  )}
                   <div className="e-card">
-                    <PlaysFeed plays={plays} away={card.away} home={card.home} box={box} />
+                    <PlaysFeed plays={visiblePlays} away={card.away} home={card.home} box={box} />
                   </div>
                 </section>
               ) : (
                 <section className="e-block">
                   <SectionLabel>PLAY BY PLAY</SectionLabel>
                   <div className="e-card e-card-pad">
-                    <p className="e-note">Play by play appears as the game moves.</p>
+                    <p className="e-note">
+                      {card.state === 'post'
+                        ? "ESPN didn't publish play by play for this game."
+                        : 'Play by play appears as the game moves.'}
+                    </p>
                   </div>
                 </section>
               )

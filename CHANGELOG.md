@@ -3,6 +3,20 @@
 All notable changes to ESPN Sideline are documented here. Releases follow
 [Semantic Versioning](https://semver.org/).
 
+## [2.25.0] - 2026-12-03
+
+### Added
+
+- A finished game's play-by-play can be filtered by period. ESPN ships the whole log — a four-quarter game runs to roughly 530 plays — and the panel was cutting it to the last 18; a previous game now keeps all of it, with an ALL / Q1–Q4 / OT row above the feed to jump to a quarter. The section reads "530 PLAYS" instead of "LATEST" once the game is over.
+
+### Fixed
+
+- Overtime was invisible: every result was flattened to FINAL. The scores cards, HOME's results and spotlight rows, the game hero and the player card now read FINAL/OT (and FINAL/2OT) from ESPN's own final detail.
+- The SHOTS tab wore a LIVE chip on a finished game with no shot locations, and its empty copy promised shots "once the first shot goes up" on a game that ended hours ago.
+- A finished game with no tracking data still said "Tip-off. Win probability, shot locations and plays appear as the game moves."
+- Confetti and the winner's glow replayed every time an old game was opened, so a celebration became a loop. They now fire once, for a result that landed in the last half hour, and never again for that game in the session.
+- A past date in the tab bar kept counting seconds since the last fetch, as if the night could still change. It now names the selected night instead.
+
 ## [2.24.3] - 2026-12-03
 
 ### Fixed

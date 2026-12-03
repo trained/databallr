@@ -1,7 +1,7 @@
 import React from 'react';
 import { ChevronRight, Star } from 'lucide-react';
 import { GameCard } from './types';
-import { clockLabel, liveStatus, withAlpha } from './client';
+import { clockLabel, finalStatus, liveStatus, withAlpha } from './client';
 import { BoardLine, formatSpread } from './odds';
 import { pinFavoriteGames } from './favorites';
 import { readableTeamColor } from './shotColor';
@@ -26,7 +26,7 @@ function statusText(game: GameCard): string {
   if (game.state === 'in') {
     return liveStatus(game.period, game.clock || game.detail);
   }
-  if (game.state === 'post') return 'FINAL';
+  if (game.state === 'post') return finalStatus(game.detail);
   return clockLabel(game.date);
 }
 

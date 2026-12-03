@@ -13,8 +13,8 @@ import {
   normalizeFanDuel,
 } from '../recovered-src/src/espn/odds';
 import { GameCard, PlayerLine } from '../recovered-src/src/espn/types';
-import { elapsedUpdated, liveStatus } from '../recovered-src/src/espn/client';
-import { normalizePlays, topScorers } from '../recovered-src/src/espn/analysis';
+import { elapsedUpdated, finalStatus, liveStatus } from '../recovered-src/src/espn/client';
+import { normalizePlays, playPeriods, playsInPeriod, topScorers } from '../recovered-src/src/espn/analysis';
 import { normalizeScoreboard } from '../recovered-src/src/espn/normalize';
 import { sortPlayers, statValue } from '../recovered-src/src/espn/boxSort';
 import { pinFavoriteGames } from '../recovered-src/src/espn/favorites';
@@ -447,4 +447,37 @@ test('scores: favorite teams float to the top and nothing else moves', () => {
   );
   // No favorites is the board untouched, same array.
   assert.equal(pinFavoriteGames(board, []), board);
+});
+
+test('finals: overtime survives the label', () => {
+  assert.equal(finalStatus('Final'), 'FINAL');
+  assert.equal(finalStatus('Final/OT'), 'FINAL/OT');
+  assert.equal(finalStatus('Final/2OT'), 'FINAL/2OT');
+  assert.equal(finalStatus(''), 'FINAL');
+});
+
+test('plays: a finished game keeps its whole log and can split it by period', () => {
+  const payload = {
+    plays: [
+      { id: '1', text: 'miss', period: { number: 1 }, clock: { displayValue: '9:00' } },
+      { id: '2', text: 'layup', period: { number: 1 }, clock: { displayValue: '1:00' }, scoringPlay: true, scoreValue: 2 },
+      { id: '3', text: 'three', period: { number: 2 }, clock: { displayValue: '5:00' }, scoringPlay: true, scoreValue: 3 },
+      { id: '4', text: 'buzzer', period: { number: 2 }, clock: { displayValue: '0.0' }, scoringPlay: true, scoreValue: 3 },
+    ],
+  };
+  // 0 means all of it, still newest first.
+  const all = normalizePlays(payload, 0);
+  assert.equal(all.length, 4);
+  assert.equal(all[0].id, '4');
+  assert.deepEqual(playPeriods(all), [1, 2]);
+  assert.deepEqual(
+    playsInPeriod(all, 2).map((play) => play.id),
+    ['4', '3'],
+  );
+  assert.equal(playsInPeriod(all, 'all').length, 4);
+  // A live game still asks for a short tail.
+  assert.deepEqual(
+    normalizePlays(payload, 2).map((play) => play.id),
+    ['4', '3'],
+  );
 });

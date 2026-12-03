@@ -135,6 +135,16 @@ export function normalizePlays(payload: any, limit = 10): PlayRow[] {
   return rows.slice(-limit).reverse();
 }
 
+/** The periods a log covers, in playing order, for the finished-game filter. */
+export function playPeriods(plays: PlayRow[]): number[] {
+  return [...new Set(plays.map((play) => play.period).filter((period) => period > 0))].sort((a, b) => a - b);
+}
+
+/** The log for one period, or the whole game for 'all'. */
+export function playsInPeriod(plays: PlayRow[], period: number | 'all'): PlayRow[] {
+  return period === 'all' ? plays : plays.filter((play) => play.period === period);
+}
+
 function statMap(team: any): Record<string, string> {
   const map: Record<string, string> = {};
   asArray(team?.statistics).forEach((stat: any) => {
