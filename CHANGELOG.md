@@ -3,6 +3,13 @@
 All notable changes to ESPN Sideline are documented here. Releases follow
 [Semantic Versioning](https://semver.org/).
 
+## [2.15.0] - 2026-12-03
+
+### Changed
+
+- Play-by-play tiles wear the panel's kit: each play runs its team's colour across the tile, deeper when the play scored, with that team's logo tilted faintly behind it. The hover line with the player's night is unchanged.
+- The README's play-by-play screenshot was re-shot on the current build.
+
 ## [2.14.0] - 2026-12-03
 
 ### Changed

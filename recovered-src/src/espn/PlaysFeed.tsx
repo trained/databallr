@@ -1,5 +1,6 @@
 import React from 'react';
-import { ordinal } from './client';
+import { ordinal, withAlpha } from './client';
+import { TeamArt } from './bits';
 import { BoxTeam, PlayRow, TeamSide } from './types';
 
 type PlayActor = {
@@ -63,12 +64,20 @@ export function PlaysFeed({
               style={
                 {
                   '--play-color': side?.color || '#7a889d',
+                  '--play-tint': withAlpha(side?.color || '#7a889d', play.scoring ? 0.5 : 0.34),
                   animationDelay: `${Math.min(index, 8) * 40}ms`,
                 } as React.CSSProperties
               }
               tabIndex={0}
               aria-label={`${play.clock}, ${play.text}, ${play.awayScore} to ${play.homeScore}`}
             >
+              {side && (
+                <TeamArt
+                  away={isAway ? side.logo : undefined}
+                  home={isAway ? undefined : side.logo}
+                  size="xs"
+                />
+              )}
               <div className="e-play-top">
                 <span className="e-play-clock">{play.clock}</span>
                 {side && <span className="e-play-team">{side.abbr}</span>}

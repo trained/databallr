@@ -38,7 +38,7 @@ export function TeamArt({
 }: {
   away?: string;
   home?: string;
-  size?: 'sm' | 'md' | 'lg';
+  size?: 'xs' | 'sm' | 'md' | 'lg';
 }) {
   if (!away && !home) return null;
   return (
