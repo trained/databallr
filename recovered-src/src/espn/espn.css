@@ -2327,8 +2327,8 @@ a:focus-visible {
 .e-odds-table th {
   position: static;
   top: auto;
-  padding: 7px 8px;
-  font-size: 8px;
+  padding: 6px 6px;
+  font-size: 7.5px;
   font-weight: 700;
   letter-spacing: 0.8px;
   color: var(--e-dim);
@@ -2343,7 +2343,7 @@ a:focus-visible {
   position: sticky;
   left: 0;
   z-index: 1;
-  min-width: 104px;
+  min-width: 86px;
   text-align: left;
   background: var(--e-panel);
 }
@@ -2358,9 +2358,9 @@ a:focus-visible {
 }
 
 .e-odds-table td {
-  padding: 7px 8px;
+  padding: 6px 6px;
   font-family: var(--e-mono);
-  font-size: 11.5px;
+  font-size: 10.5px;
   font-weight: 500;
   color: var(--e-body);
   text-align: right;
@@ -3306,6 +3306,98 @@ a:focus-visible {
   .e-shot-miss {
     transition: none;
   }
+}
+
+/* ---------- line movement + injuries on the LINE tab ---------- */
+.e-move,
+.e-line-injuries {
+  margin: 0 12px 10px;
+  padding: 9px 10px 8px;
+  border: 1px solid var(--e-line);
+  border-radius: 9px;
+  background: #1d2530;
+}
+
+.e-move-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+  font-family: var(--e-mono);
+  font-size: 8px;
+  letter-spacing: 0.8px;
+  color: var(--e-dim);
+}
+
+.e-move-head em {
+  font-style: normal;
+  font-size: 8px;
+  letter-spacing: 0.4px;
+  color: var(--e-faint);
+  text-transform: uppercase;
+}
+
+.e-move-row {
+  display: grid;
+  grid-template-columns: 62px 1fr 10px 1fr auto;
+  gap: 6px;
+  align-items: center;
+  padding: 4px 0;
+  border-top: 1px solid var(--e-line-soft);
+  font-family: var(--e-mono);
+  font-size: 10.5px;
+}
+
+.e-move-row:first-of-type {
+  border-top: 0;
+}
+
+.e-move-row em {
+  font-style: normal;
+  font-size: 8px;
+  letter-spacing: 0.7px;
+  color: var(--e-dim);
+}
+
+.e-move-row i {
+  font-style: normal;
+  color: var(--e-faint);
+  text-align: center;
+}
+
+.e-move-row b {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.e-move-row b.is-open {
+  color: var(--e-muted);
+}
+
+.e-move-row b.is-now {
+  color: var(--e-text);
+}
+
+.e-move-delta {
+  min-width: 34px;
+  text-align: right;
+  font-size: 9px;
+  letter-spacing: 0.2px;
+  color: var(--e-faint);
+  font-variant-numeric: tabular-nums;
+}
+
+.e-move-delta.is-up {
+  color: var(--e-accent);
+}
+
+.e-move-delta.is-down {
+  color: var(--e-red-bright);
+}
+
+.e-line-injuries .e-injuries {
+  margin: 0;
 }
 
 /* ---------- play by play ---------- */

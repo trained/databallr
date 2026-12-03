@@ -14,7 +14,7 @@ import {
   mergeQuotes,
   normalizeEspn,
 } from './odds';
-import { GameCard } from './types';
+import { GameCard, InjuryRow } from './types';
 
 function BookCell({ quote }: { quote: OddsQuote }) {
   const body = (
@@ -40,14 +40,22 @@ function BookCell({ quote }: { quote: OddsQuote }) {
 // A missing price reads as a dot, never as a dash: a dash looks like a value.
 const orDot = (text: string) => (text === '—' ? '·' : text);
 
-export function OddsPanel({ card, pickcenter }: { card: GameCard; pickcenter?: any[] }) {
-  const { dkQuote, markets, loading, delayed } = useGameMarkets(card);
+export function OddsPanel({
+  card,
+  pickcenter,
+  injuries,
+}: {
+  card: GameCard;
+  pickcenter?: any[];
+  injuries?: InjuryRow[];
+}) {
+  const { dkQuote, bookQuotes, moves, markets, loading, delayed } = useGameMarkets(card);
   const espnQuotes = useMemo(() => normalizeEspn(pickcenter, Date.now()), [pickcenter]);
   // A quote with no spread, total or moneyline is not a row: it is the absence
   // of a line, and the section says so in one line instead.
   const quotes = useMemo(
-    () => mergeQuotes(espnQuotes, dkQuote ? [dkQuote] : []).filter(hasNumbers),
-    [espnQuotes, dkQuote],
+    () => mergeQuotes(espnQuotes, bookQuotes, dkQuote ? [dkQuote] : []).filter(hasNumbers),
+    [espnQuotes, bookQuotes, dkQuote],
   );
   const consensus = useMemo(() => buildConsensus(quotes), [quotes]);
   const cover = useMemo(() => coverFlags(card, consensus), [card, consensus]);
@@ -59,6 +67,55 @@ export function OddsPanel({ card, pickcenter }: { card: GameCard; pickcenter?: a
     }),
     [quotes],
   );
+
+  // Where the line opened against where it sits now, from the book that has
+  // the most complete open book (DraftKings in practice).
+  const primaryMove = useMemo(
+    () =>
+      moves.find((move) => move.bookId === 'draftkings' && (move.openSpread !== null || move.openTotal !== null)) ||
+      moves.find((move) => move.openSpread !== null || move.openTotal !== null || move.openHomeML !== null) ||
+      null,
+    [moves],
+  );
+
+  const moveRows = useMemo(() => {
+    if (!primaryMove) return [];
+    const rows = [
+      {
+        label: 'SPREAD',
+        open: primaryMove.openSpread !== null ? formatSpread(primaryMove.openSpread) : '',
+        now: primaryMove.spread !== null ? formatSpread(primaryMove.spread) : '',
+        delta:
+          primaryMove.openSpread !== null && primaryMove.spread !== null
+            ? primaryMove.spread - primaryMove.openSpread
+            : null,
+      },
+      {
+        label: 'TOTAL',
+        open: primaryMove.openTotal !== null ? String(primaryMove.openTotal) : '',
+        now: primaryMove.total !== null ? String(primaryMove.total) : '',
+        delta:
+          primaryMove.openTotal !== null && primaryMove.total !== null
+            ? primaryMove.total - primaryMove.openTotal
+            : null,
+      },
+      {
+        label: 'MONEYLINE',
+        open:
+          primaryMove.openAwayML !== null && primaryMove.openHomeML !== null
+            ? `${orDot(formatML(primaryMove.openAwayML))} / ${orDot(formatML(primaryMove.openHomeML))}`
+            : '',
+        now:
+          primaryMove.awayML !== null && primaryMove.homeML !== null
+            ? `${orDot(formatML(primaryMove.awayML))} / ${orDot(formatML(primaryMove.homeML))}`
+            : '',
+        delta: null as number | null,
+      },
+    ];
+    return rows.filter((row) => row.open && row.now);
+  }, [primaryMove]);
+
+  const injuryRows = useMemo(() => (injuries || []).slice(0, 8), [injuries]);
 
   const label = card.state === 'pre' ? 'ODDS' : card.state === 'in' ? 'LIVE LINE' : 'CLOSING LINE';
   const hasEspn = Boolean(pickcenter && pickcenter.length);
@@ -129,6 +186,46 @@ export function OddsPanel({ card, pickcenter }: { card: GameCard; pickcenter?: a
         </>
       )}
 
+      {moveRows.length > 0 && (
+        <div className="e-move">
+          <div className="e-move-head">
+            <span>LINE MOVEMENT</span>
+            <em>{primaryMove?.bookName} · OPEN → NOW</em>
+          </div>
+          {moveRows.map((row) => (
+            <div key={row.label} className="e-move-row">
+              <em>{row.label}</em>
+              <b className="is-open">{row.open}</b>
+              <i aria-hidden="true">→</i>
+              <b className="is-now">{row.now}</b>
+              {row.delta !== null && row.delta !== 0 && (
+                <span className={`e-move-delta${row.delta > 0 ? ' is-up' : ' is-down'}`}>
+                  {`${row.delta > 0 ? '+' : '−'}${Math.abs(row.delta).toFixed(Math.abs(row.delta) % 1 ? 1 : 0)}`}
+                </span>
+              )}
+              {row.delta === 0 && <span className="e-move-delta">held</span>}
+            </div>
+          ))}
+        </div>
+      )}
+
+      {injuryRows.length > 0 && card.state !== 'pre' && (
+        <div className="e-line-injuries">
+          <div className="e-move-head">
+            <span>INJURY REPORT</span>
+            <em>{injuryRows.length} LISTED</em>
+          </div>
+          <ul className="e-injuries">
+            {injuryRows.map((row) => (
+              <li key={`${row.teamAbbr}-${row.name}`}>
+                <b>{row.teamAbbr}</b> {row.name}
+                <em>{row.detail ? `${row.status} · ${row.detail}` : row.status}</em>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
       {quotes.length > 0 && (
         <div className="e-odds-scroll">
           <table className="e-table e-odds-table">
@@ -139,7 +236,6 @@ export function OddsPanel({ card, pickcenter }: { card: GameCard; pickcenter?: a
                 <th>TOTAL</th>
                 <th>{card.away.abbr} ML</th>
                 <th>{card.home.abbr} ML</th>
-                <th>HOLD</th>
               </tr>
             </thead>
             <tbody>
@@ -148,6 +244,7 @@ export function OddsPanel({ card, pickcenter }: { card: GameCard; pickcenter?: a
                   <tr key={quote.bookId}>
                     <td className="e-col-name">
                       <BookCell quote={quote} />
+                      {quote.holdPct !== null && <em className="e-odds-hold">hold {fmtPct(quote.holdPct)}</em>}
                     </td>
                     <td className={bestClass(quote.spreadPrice, best.homeSpread)}>
                       <b>{quote.spread !== null ? formatSpread(quote.spread) : ''}</b>
@@ -155,13 +252,8 @@ export function OddsPanel({ card, pickcenter }: { card: GameCard; pickcenter?: a
                     </td>
                     <td>
                       <b>{quote.total !== null ? quote.total : ''}</b>
-                      {(quote.overPrice !== null || quote.underPrice !== null) && (
-                        <em>
-                          {quote.overPrice !== null ? `O ${formatML(quote.overPrice)}` : ''}
-                          {quote.overPrice !== null && quote.underPrice !== null ? ' / ' : ''}
-                          {quote.underPrice !== null ? `U ${formatML(quote.underPrice)}` : ''}
-                        </em>
-                      )}
+                      {quote.overPrice !== null && <em>O {formatML(quote.overPrice)}</em>}
+                      {quote.underPrice !== null && <em>U {formatML(quote.underPrice)}</em>}
                     </td>
                     <td className={bestClass(quote.awayML, best.awayML)}>
                       <b>{quote.awayML !== null ? formatML(quote.awayML) : ''}</b>
@@ -169,9 +261,7 @@ export function OddsPanel({ card, pickcenter }: { card: GameCard; pickcenter?: a
                     <td className={bestClass(quote.homeML, best.homeML)}>
                       <b>{quote.homeML !== null ? formatML(quote.homeML) : ''}</b>
                     </td>
-                    <td>
-                      <b>{quote.holdPct !== null ? fmtPct(quote.holdPct) : ''}</b>
-                    </td>
+
                   </tr>
                 );
               })}

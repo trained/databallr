@@ -4,7 +4,7 @@
 
 **Data from ESPN's public endpoints. No account, no payment, no API key, no tracking.**
 
-**Version 2.16.0** · Manifest V3 · Chromium 120+ · [Release notes](CHANGELOG.md)
+**Version 2.17.0** · Manifest V3 · Chromium 120+ · [Release notes](CHANGELOG.md)
 
 Sideline turns the space beside the game into a live control room: scores, win probability, shot maps, six-factor rates, play-by-play, box scores and market lines — without leaving the tab you're watching.
 
@@ -30,7 +30,7 @@ Every live or finished game is split into five sticky tabs:
 | **SHOTS** | Shot lab: shooter chips, shots or shaded-zones view, assisted and blocked filters, a five-zone table, PNG/copy export, a scouting card on every attempt, plus six-factor rates |
 | **STATS** | Box score for either team and a side-by-side team comparison |
 | **PLAYS** | Team-coloured play tiles with the team's logo tilted behind, clock, score and points, and a hover line for the player involved |
-| **LINE** | Closing spread, total and moneyline, book comparison, fair price and edges |
+| **LINE** | Spread, total and moneyline with fair price, open-to-now line movement, the injury report, a book-by-book table with hold, and prediction markets |
 
 Only the active panel is mounted, the tab deck stays pinned under the scoreboard, and switching tabs pulls the new panel back under the deck. Pregame games keep a compact matchup-and-line page.
 
@@ -92,7 +92,7 @@ Every shot below is the real panel at 320 px, rendered against live ESPN data.
 
 | Game deck | Closing line |
 | --- | --- |
-| ![Game view with the team-coloured hero score, linescore, game pulse and win-probability momentum](docs/screenshots/game-deck-v3.png) | ![Closing spread, total, moneyline and fair price inside the LINE tab](docs/screenshots/closing-line.png) |
+| ![Game view with the team-coloured hero score, linescore, game pulse and win-probability momentum](docs/screenshots/game-deck-v3.png) | ![Live line with movement, injury report and the book table inside the LINE tab](docs/screenshots/closing-line-v2.png) |
 
 | Play-by-play | Box score |
 | --- | --- |
@@ -121,7 +121,7 @@ Works best in a recent Chrome or Edge (Chromium 120+). The panel is designed for
 
 ## Version and updates
 
-Current release: **2.16.0** · [Changelog](CHANGELOG.md) · [Release process](docs/RELEASING.md)
+Current release: **2.17.0** · [Changelog](CHANGELOG.md) · [Release process](docs/RELEASING.md)
 
 Sideline follows semantic versioning. Chrome Web Store installs update automatically after a new version is published and reviewed. Unpacked installs do not update themselves — pull the latest repository and click **Reload** on `chrome://extensions`. There is no background update service.
 

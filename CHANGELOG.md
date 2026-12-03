@@ -3,6 +3,17 @@
 All notable changes to ESPN Sideline are documented here. Releases follow
 [Semantic Versioning](https://semver.org/).
 
+## [2.17.0] - 2026-12-03
+
+### Added
+
+- The LINE tab now reads ESPN's core odds feed as well as the summary, which brings the open line next to the current one: a LINE MOVEMENT block shows where the spread, total and moneyline opened against where they sit now, with the move called out.
+- The injury report sits under the line, per team, code and return detail included, so a line can be read against who is actually available.
+
+### Changed
+
+- The book table fits the panel without sideways scrolling: the hold moved under the book name and the over/under prices stack, so every column is visible at 320 px.
+
 ## [2.16.0] - 2026-12-03
 
 ### Changed

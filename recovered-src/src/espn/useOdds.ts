@@ -3,10 +3,12 @@ import { HttpError, TTL, requestJson } from './client';
 import {
   BoardLine,
   ExchangeQuote,
+  LineMove,
   ODDS_ENDPOINTS,
   OddsQuote,
   dkBoardFrom,
   kalshiTicker,
+  normalizeCoreOdds,
   normalizeDkEvent,
   normalizeKalshi,
   normalizePoly,
@@ -22,6 +24,8 @@ import { usePanelPrefs } from './panelPrefs';
  */
 export function useGameMarkets(card: GameCard | null) {
   const [dkQuote, setDkQuote] = useState<OddsQuote | null>(null);
+  const [bookQuotes, setBookQuotes] = useState<OddsQuote[]>([]);
+  const [moves, setMoves] = useState<LineMove[]>([]);
   const [markets, setMarkets] = useState<ExchangeQuote[]>([]);
   const [loading, setLoading] = useState(false);
   const [delayed, setDelayed] = useState(false);
@@ -55,11 +59,17 @@ export function useGameMarkets(card: GameCard | null) {
         : requestJson(ODDS_ENDPOINTS.polyEvent(polySlug(card)), TTL.odds)
             .then((payload) => normalizePoly(payload, card, now))
             .catch(() => null);
+      // Open/current lines per book; also the widest list of books ESPN carries.
+      const core = requestJson(ODDS_ENDPOINTS.coreOdds(card.id), TTL.odds)
+        .then((payload) => normalizeCoreOdds(payload?.items, now))
+        .catch(() => null);
 
-      Promise.all([dk, kalshi, poly])
-        .then(([dkResult, kalshiQuote, polyQuote]) => {
+      Promise.all([dk, kalshi, poly, core])
+        .then(([dkResult, kalshiQuote, polyQuote, coreResult]) => {
           if (cancelled) return;
           setDkQuote(dkResult);
+          setBookQuotes(coreResult?.quotes || []);
+          setMoves(coreResult?.moves || []);
           setMarkets([kalshiQuote, polyQuote].filter(Boolean) as ExchangeQuote[]);
         })
         .finally(() => {
@@ -79,7 +89,7 @@ export function useGameMarkets(card: GameCard | null) {
     // card.state: a game that tips off or ends must stop being treated as it was.
   }, [cardId, card?.state, autoRefresh]);
 
-  return { dkQuote, markets, loading, delayed };
+  return { dkQuote, bookQuotes, moves, markets, loading, delayed };
 }
 
 /** Inline spread/total for the scores list, sourced from one DraftKings league call. */

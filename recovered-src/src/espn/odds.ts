@@ -138,10 +138,27 @@ export interface CoverFlags {
   totalResult: 'over' | 'under' | 'push' | null;
 }
 
+export interface LineMove {
+  bookId: string;
+  bookName: string;
+  /** Home-team spread: where it opened and where it sits now. */
+  openSpread: number | null;
+  spread: number | null;
+  openTotal: number | null;
+  total: number | null;
+  openAwayML: number | null;
+  awayML: number | null;
+  openHomeML: number | null;
+  homeML: number | null;
+}
+
 export const ODDS_ENDPOINTS = {
   // Unofficial + unstable: DraftKings' public sportscontent endpoint. No key
   // required today, CORS-locked, shape can change without notice.
   dkLeague: 'https://sportsbook-nash.draftkings.com/api/sportscontent/dkusva/v1/leagues/42648',
+  // ESPN's core odds feed is the only place that carries open/current/close per book.
+  coreOdds: (eventId: string) =>
+    `https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/events/${eventId}/competitions/${eventId}/odds?limit=100`,
   kalshiEvent: (ticker: string) =>
     `https://api.elections.kalshi.com/trade-api/v2/events/${ticker}?with_nested_markets=true`,
   polyEvent: (slug: string) => `https://gamma-api.polymarket.com/events?slug=${slug}`,
@@ -256,6 +273,65 @@ export function normalizeEspn(pickcenter: any[] | undefined, updatedAt: number):
     );
   });
   return quotes;
+}
+
+/** Odds blocks come back as {american: "-110"} or {alternateDisplayValue: "-3.5"}. */
+const blockNum = (block: any): number | null =>
+  num(block?.alternateDisplayValue ?? block?.american ?? block?.displayValue ?? block?.value);
+
+/**
+ * The core odds items carry the open line next to the current one, so the LINE
+ * tab can show the move instead of a single frozen number.
+ */
+export function normalizeCoreOdds(
+  items: any[] | undefined,
+  updatedAt: number,
+): { quotes: OddsQuote[]; moves: LineMove[] } {
+  const quotes: OddsQuote[] = [];
+  const moves: LineMove[] = [];
+  (Array.isArray(items) ? items : []).forEach((entry: any) => {
+    const provider = entry?.provider || {};
+    const providerId = provider.id !== undefined ? String(provider.id) : '';
+    const key = bookKey(provider.name || '', providerId);
+    const book = BOOKS[key];
+    const name = book?.name || provider.name || `Book #${providerId || '?'}`;
+    const homeOdds = entry?.homeTeamOdds || {};
+    const awayOdds = entry?.awayTeamOdds || {};
+    quotes.push(
+      quoteFrom(
+        key,
+        name,
+        'sportsbook',
+        {
+          spread: num(entry?.spread),
+          spreadPrice: num(homeOdds?.spreadOdds),
+          awaySpreadPrice: num(awayOdds?.spreadOdds),
+          total: num(entry?.overUnder),
+          overPrice: num(entry?.overOdds),
+          underPrice: num(entry?.underOdds),
+          homeML: num(homeOdds?.moneyLine),
+          awayML: num(awayOdds?.moneyLine),
+          updatedAt,
+        },
+        book ? book.deeplink({}) : null,
+      ),
+    );
+    // ESPN states the away spread, so the home open is its mirror image.
+    const awayOpen = blockNum(awayOdds?.open?.pointSpread);
+    moves.push({
+      bookId: key,
+      bookName: name,
+      openSpread: awayOpen !== null ? -awayOpen : null,
+      spread: num(entry?.spread),
+      openTotal: blockNum(entry?.open?.total),
+      total: num(entry?.overUnder),
+      openAwayML: blockNum(awayOdds?.open?.moneyLine),
+      awayML: num(awayOdds?.moneyLine),
+      openHomeML: blockNum(homeOdds?.open?.moneyLine),
+      homeML: num(homeOdds?.moneyLine),
+    });
+  });
+  return { quotes, moves };
 }
 
 function findDkEvent(payload: any, card: GameCard): any | null {

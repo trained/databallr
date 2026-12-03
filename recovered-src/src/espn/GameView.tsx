@@ -737,7 +737,7 @@ export function GameView({
               </section>
             ))}
 
-          {tab === 'line' && <OddsPanel card={card} pickcenter={data?.pickcenter} />}
+          {tab === 'line' && <OddsPanel card={card} pickcenter={data?.pickcenter} injuries={injuries} />}
         </div>
       )}
 
